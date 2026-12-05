@@ -37,3 +37,4 @@ for ch in d.get('items', []):
     print(f'КАНАЛ: «{ch["snippet"]["title"]}» (id {ch["id"]}), видео: {s.get("videoCount")}, подписчиков: {s.get("subscriberCount", "скрыто")}')
 if not d.get('items'):
     sys.exit('Доступ есть, но канал не найден — возможно, при входе выбран аккаунт без канала')
+# check 1796492984
