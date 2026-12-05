@@ -209,3 +209,6 @@ for fi in range(n_frames):
 
 ff.stdin.close(); ff.wait()
 print(qa.report())
+
+if qa.errors:
+    sys.exit("Проверка качества не пройдена — серия не публикуется")
