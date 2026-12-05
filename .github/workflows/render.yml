@@ -1,0 +1,50 @@
+# Параллельный рендер серии: каждая сцена — на своём бесплатном сервере GitHub.
+name: render-episode
+on:
+  workflow_dispatch:
+    inputs:
+      episode:
+        description: "Папка эпизода (episodes/<id>)"
+        required: true
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      scenes: ${{ steps.list.outputs.scenes }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: list
+        run: echo "scenes=$(python3 agent/list_scenes.py ${{ inputs.episode }})" >> "$GITHUB_OUTPUT"
+
+  render:
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        scene: ${{ fromJson(needs.plan.outputs.scenes) }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu libraqm0
+      - run: pip install pillow numpy scipy pyyaml
+      - name: Render scene with per-frame QA
+        run: python3 agent/render_scene.py ${{ inputs.episode }} ${{ matrix.scene }} out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scene-${{ matrix.scene }}
+          path: out/
+
+  assemble:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: scenes/ }
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python3 agent/assemble.py ${{ inputs.episode }} scenes/ episode.mp4
+      - uses: actions/upload-artifact@v4
+        with: { name: episode, path: episode.mp4 }

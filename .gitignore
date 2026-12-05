@@ -1,0 +1,10 @@
+cache/
+output/
+style_test/*.png
+assets_library/raw/
+*.mp4
+*.png
+!docs/*.png
+__pycache__/
+*.pyc
+secrets/

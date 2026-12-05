@@ -1,0 +1,58 @@
+# Настройки агента-мультипликатора
+
+video:
+  width: 1280
+  height: 720
+  fps: 24
+  supersample: 2          # рисуем в 2x и уменьшаем — сглаженные края
+
+voice:
+  # edge_tts (бесплатно, нужен интернет) | elevenlabs | openai | babble (офлайн "мультяшный лепет")
+  backend: edge_tts
+  fallback: babble
+  elevenlabs_model: eleven_multilingual_v2
+  openai_model: gpt-4o-mini-tts
+
+audio:
+  music: true
+  music_volume: 0.18
+  sfx: true
+
+# Постоянные персонажи канала. Сценарист пишет эпизоды только с ними,
+# поэтому герои выглядят одинаково из серии в серию.
+cast:
+  pip:
+    name: Пип
+    color: "#4FA3F7"
+    shape: round
+    height: 0.24
+    accessory: antenna
+    voice:
+      edge_tts: ru-RU-SvetlanaNeural
+      edge_pitch: "+25Hz"
+      edge_rate: "+8%"
+      elevenlabs_voice_id: ""
+      openai_voice: shimmer
+      babble_pitch: 430
+  toto:
+    name: Тото
+    color: "#7BC96F"
+    shape: bean
+    height: 0.34
+    accessory: leaf
+    voice:
+      edge_tts: ru-RU-DmitryNeural
+      edge_pitch: "-5Hz"
+      edge_rate: "-5%"
+      elevenlabs_voice_id: ""
+      openai_voice: onyx
+      babble_pitch: 210
+
+youtube:
+  category_id: "1"            # Film & Animation
+  made_for_kids: false        # «для всех возрастов», не «для детей»
+  privacy: public
+  default_language: ru
+  contains_synthetic_media: false   # мультфильм не выдаёт себя за реальную съёмку
+
+output_dir: output

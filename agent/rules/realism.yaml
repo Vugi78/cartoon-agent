@@ -1,0 +1,50 @@
+# Правила реализма. Агент проверяет каждую сцену по этим правилам ДО рендера.
+# Любое нарушение = сцена не рисуется, агент обязан переставить героев/предметы.
+
+ground:
+  # Земля под открытым небом — только естественная: песок или утоптанная земля.
+  # Кирпич, плитка и брусчатка на земле запрещены.
+  outdoor_allowed: [sand, packed_earth]
+  outdoor_forbidden: [brick, tile, paving]
+  # В помещении: глиняный пол, доски, ковры, циновки.
+  indoor_allowed: [clay_floor, wood_planks, rug, mat]
+  # Отдельные каменные предметы допустимы: порог у двери, ступени, кладка колодца.
+  stone_objects_allowed: [door_threshold, steps, well_masonry]
+  sand_details: [ripples, pebbles, footprints, dry_grass_near_walls, sand_drift_at_wall_base]
+
+support:
+  # Ни человек, ни животное, ни предмет не висит в воздухе.
+  every_actor_feet_on_ground: true
+  every_object_rests_on_surface_or_in_hand: true
+  forbidden: [flying, walking_on_air, walking_on_void, floating, levitation, passing_through_walls]
+
+liquids:
+  # Жидкость подчиняется гравитации.
+  pour:
+    stream_shape: parabola          # струя падает по параболе, а не по произвольной кривой
+    exits_from: lowest_point_of_lip # вытекает из самой низкой точки края наклонённой ёмкости
+    tilt_toward_target: true        # ёмкость наклонена в сторону, куда льётся вода
+    min_tilt_deg: 25                # при малом наклоне вода не льётся
+    target_below_lip: true          # приёмник всегда НИЖЕ края
+    lands_inside_opening: true      # струя попадает внутрь горлышка приёмника, не мимо
+    max_fall_px: 360                # высота падения небольшая (в 2x-координатах)
+    max_horizontal_speed: 260       # струя не «летит» вбок
+    receiver_opening_up: true       # чаша открытым краем вверх
+    stream_narrows_when_falling: true
+    receiver_fills_over_time: true  # уровень в чаше растёт, в ведре — падает
+  surface_always_horizontal: true   # поверхность воды в сосуде всегда горизонтальна
+
+actions:
+  # Сложные действия — только из готовых правильных шаблонов.
+  well_draw_water: [stand_outside_well, lower_bucket_on_rope, turn_crank, lift_bucket, set_bucket_on_rim, pour_into_vessel]
+  drink: [hold_cup_with_hands, raise_to_head, tilt_cup, lower_cup]
+  carry: [object_in_hands_or_on_shoulder]
+  forbidden: [descend_into_well, drink_directly_from_well, stand_on_water]
+
+holding:
+  object_attached_to_hand: true     # предмет в руке не отрывается и не прыгает между кадрами
+  both_hands_for_heavy: [bucket_full, big_jar]
+
+scale:
+  child_height_vs_adult: [0.55, 0.75]
+  door_height_vs_adult: [1.25, 1.6]

@@ -1,0 +1,47 @@
+# Откуда агенту можно брать готовые картинки и на каких условиях.
+# Правило: картинка попадает в мультфильм, только если её лицензия разрешает
+# (1) коммерческое использование на YouTube и (2) изменение — иначе мы не сможем
+# заменить лица точками и подогнать стиль.
+
+allowed:
+  pixabay:
+    how: api                      # https://pixabay.com/api/ — нужен бесплатный ключ
+    license: Pixabay Content License
+    attribution: false
+    modify: true
+    notes: "Нельзя продавать картинку саму по себе; избегать логотипов и брендов. Файлы скачиваются к себе (без хотлинка)."
+  openverse:
+    how: api                      # https://api.openverse.org/v1/images/ — ключ не обязателен
+    accept_licenses: [cc0, pdm, by, by-sa]
+    attribution: by_license       # cc0/pdm — не нужна; by/by-sa — строка об авторе в описании
+    modify: true
+    notes: "Каждый результат перепроверять по странице-источнику (foreign_landing_url)."
+  kenney:
+    how: packs                    # готовые наборы с kenney.nl
+    license: CC0
+    attribution: false
+    modify: true
+  freepik:
+    how: manual                   # скачивает человек на бесплатном тарифе
+    license: Freepik Free License
+    attribution: "Designed by Freepik — https://www.freepik.com"
+    modify: true
+  vecteezy:
+    how: manual
+    license: Vecteezy Free License
+    attribution: "Vecteezy.com — ссылка на страницу файла"
+    modify: true
+
+forbidden_licenses: [by-nc, by-nc-sa, by-nd, by-nc-nd]   # NC — нельзя монетизировать, ND — нельзя менять
+forbidden_sources: [shutterstock, gettyimages, istockphoto, adobestock, depositphotos, google_images_unfiltered]
+
+# Что должно быть в картинке, чтобы её взяли (проверка тегов + просмотр «глазами»)
+content_filter:
+  reject_if:
+    - изображение Пророка ﷺ, пророков, сподвижников, ангелов
+    - музыкальные инструменты на переднем плане
+    - логотипы, бренды, водяные знаки, чужие надписи
+    - фотография вместо рисунка (не наш стиль)
+    - неподобающая одежда или сцены
+    - кирпич, плитка или брусчатка на земле под открытым небом (если их нельзя заменить песком)
+  prefer: [vector, illustration, flat, background, landscape, architecture, desert, mosque, village, market]
