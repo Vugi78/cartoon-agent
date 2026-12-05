@@ -14,7 +14,9 @@
 1. Владелец: сохранить `YOUTUBE_CLIENT_SECRET` (если спрятан — удалить лишний secret и создать новый) и
    `YOUTUBE_REFRESH_TOKEN` (OAuth Playground, права youtube.upload + youtube.readonly). Проверка: workflow `youtube-check`.
 2. Сборка серии из сценария (agent/render_scene.py, list_scenes.py, assemble.py для render.yml).
-3. Озвучка (edge-tts, запасной Piper), загрузка на YouTube, Telegram-бот одобрения, база хадисов, расписание.
+3. Два умных агента: писатель (Opus, agent/prompts/writer.md) и независимый проверяющий
+   (Sonnet, agent/prompts/reviewer.md); всё остальное — бесплатный код на GitHub.
+4. Озвучка (edge-tts, запасной Piper), загрузка на YouTube, Telegram-бот одобрения, база хадисов, расписание.
 
 ## Решения владельца (кратко)
 Хадисы аль-Бухари; формат: хадис → история с семьёй → итог, 5–10 мин, 16:9, русский; без музыки, со звуками;
