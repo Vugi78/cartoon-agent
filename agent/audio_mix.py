@@ -1,6 +1,8 @@
 """Звук серии без музыки: фон локаций, шаги по песку, шелест, голоса (edge-tts, запасной — без голоса).
 Запуск: python3 agent/audio_mix.py output/share  → audio.wav и final.mp4"""
 import json, os, subprocess, sys, tempfile
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
+from agent import tts_google
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import butter, lfilter
@@ -60,6 +62,14 @@ for d in ev['dialog']:
     with tempfile.TemporaryDirectory() as td:
         mp3, wav = os.path.join(td, 'a.mp3'), os.path.join(td, 'a.wav')
         try:
+            g = tts_google.synth(d['text'], d['who'], os.path.join(td, 'g.wav'))
+            if g:                                   # Google Chirp 3 HD; детям — чуть выше голос без изменения темпа
+                semis = g[1]; f = 2 ** (semis / 12)
+                af = f'asetrate=24000*{f:.4f},aresample=24000,atempo={1 / f:.4f}' if semis else 'anull'
+                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', g[0], '-af', af, '-ac', '1', '-ar', str(SR), wav], check=True)
+                sr, a = wavfile.read(wav); a = a.astype(float) / 32768
+                i0 = int(d['t'] * SR); n = min(len(a), N - i0); speech[i0:i0 + n] += a[:n] * 0.9; voiced += 1
+                print('голос Google:', d['who']); continue
             ok = False
             for vv, pp, rr in [(v, pitch, rate), (v, '+0Hz', '+0%'), ('ru-RU-DmitryNeural', pitch, rate), ('ru-RU-SvetlanaNeural', pitch, rate)]:
                 p_ = subprocess.run(['edge-tts', '--voice', vv, f'--pitch={pp}', f'--rate={rr}', '--text', d['text'], '--write-media', mp3],

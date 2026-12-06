@@ -3,7 +3,7 @@ name: test-30s
 on:
   push:
     branches: [main]
-    paths: ['scenes/share_30s.py', 'agent/audio_mix.py', '.github/workflows/test-30s.yml']
+    paths: ['scenes/share_30s.py', 'agent/audio_mix.py', 'agent/tts_google.py', '.github/workflows/test-30s.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -20,7 +20,16 @@ jobs:
       - name: Анимация 30 с с проверкой качества
         run: time python3 scenes/share_30s.py output/share
       - name: Звук и голоса
+        env:
+          GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
         run: python3 agent/audio_mix.py output/share
+      - name: Сохранить счётчик символов озвучки
+        if: always()
+        run: |
+          [ -f usage/tts_usage.json ] || exit 0
+          git -c user.name="render-bot" -c user.email="bot@localhost" add usage/tts_usage.json
+          git -c user.name="render-bot" -c user.email="bot@localhost" commit -qm "Счётчик озвучки" || exit 0
+          git push -q || true
       - name: Выложить результат в ветку renders
         run: |
           mkdir /tmp/r && cp output/share/final.mp4 output/share/*.png /tmp/r/
