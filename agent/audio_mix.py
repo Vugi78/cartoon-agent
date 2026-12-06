@@ -51,13 +51,24 @@ fade = np.clip(np.abs(t - CUT) / 0.5, 0, 1); mix *= np.minimum(fade, np.clip(t /
 
 # голоса
 speech = np.zeros(N); voiced = 0
+try:
+    print('ru-голоса:', [l.split()[0] for l in subprocess.run(['edge-tts', '--list-voices'], capture_output=True, text=True, timeout=60).stdout.splitlines() if l.startswith('ru-')])
+except Exception as e:
+    print('список голосов недоступен', e)
 for d in ev['dialog']:
     v, pitch, rate = VOICES.get(d['who'], VOICES['Рассказчик'])
     with tempfile.TemporaryDirectory() as td:
         mp3, wav = os.path.join(td, 'a.mp3'), os.path.join(td, 'a.wav')
         try:
-            subprocess.run(['edge-tts', '--voice', v, f'--pitch={pitch}', f'--rate={rate}', '--text', d['text'], '--write-media', mp3],
-                           check=True, capture_output=True, timeout=60)
+            ok = False
+            for vv, pp, rr in [(v, pitch, rate), (v, '+0Hz', '+0%'), ('ru-RU-DmitryNeural', pitch, rate), ('ru-RU-SvetlanaNeural', pitch, rate)]:
+                p_ = subprocess.run(['edge-tts', '--voice', vv, f'--pitch={pp}', f'--rate={rr}', '--text', d['text'], '--write-media', mp3],
+                                    capture_output=True, text=True, timeout=60)
+                if p_.returncode == 0 and os.path.exists(mp3) and os.path.getsize(mp3) > 1000:
+                    ok = True; break
+                print('edge-tts', vv, pp, rr, '→', (p_.stderr or '').strip().splitlines()[-1:] )
+            if not ok:
+                raise RuntimeError('нет голоса')
             subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', mp3, '-ac', '1', '-ar', str(SR), wav], check=True)
             sr, a = wavfile.read(wav); a = a.astype(float) / 32768
             i0 = int(d['t'] * SR); n = min(len(a), N - i0); speech[i0:i0 + n] += a[:n] * 0.9; voiced += 1
