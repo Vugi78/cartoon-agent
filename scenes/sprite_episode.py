@@ -51,14 +51,20 @@ def sprite(path, h):
 QA_ERR = []
 
 
-def qa_stand(name, sp, base_y, ground_top):
+def qa_stand(name, sp, base_y, ground_top, building=True):
     """Проверка: предмет стоит на земле (основание ниже линии земли с запасом) и низ спрайта плотный, без висящих теней."""
     if base_y < ground_top + 0.06 * BH:
         QA_ERR.append(f'{name}: основание {base_y:.0f} выше земли ({ground_top:.0f}) — висит в небе')
     a = np.asarray(sp)[..., 3]; rows = np.where((a > 0).any(1))[0]
-    band = a[rows[-1] - max(2, len(rows) // 30): rows[-1] + 1] if len(rows) else a[:0]
-    if len(rows) and (band > 0).any(0).mean() < 0.15:
-        QA_ERR.append(f'{name}: низ спрайта почти пустой — нет опоры')
+    if building and sp.height - foot_row(sp) > 0.12 * sp.height:
+        QA_ERR.append(f'{name}: основание далеко от низа картинки — проверить посадку')
+
+
+def foot_row(sp):
+    """Строка основания: самая нижняя строка, где предмет занимает ≥15% ширины (стена, а не столбик навеса)."""
+    a = np.asarray(sp)[..., 3] > 0; cols = a.any(0).sum() or 1
+    full = np.where(a.sum(1) >= 0.15 * cols)[0]
+    return int(full[-1]) if len(full) else sp.height - 1
 
 
 def contact_shadow(im, cx, base_y, w):
@@ -88,13 +94,13 @@ def exterior(shot):
         sp = sprite(f'{A}/scenery/{sub}/{name}.png', BH * (0.42 if sub == 'houses' else 0.56))
         cx = xf * BW; qa_stand(name, sp, base_house, gy)
         contact_shadow(im, cx, base_house, sp.width * 1.05)
-        im.paste(sp, (int(cx - sp.width / 2), int(base_house - sp.height)), sp)
+        im.paste(sp, (int(cx - sp.width / 2), int(base_house - foot_row(sp) - 1)), sp)   # стена ставится на землю
     trees = shot.get('trees', [])
     for k, t in enumerate(trees):
         sp = sprite(f'{A}/scenery/trees/{t}.png', BH * rnd.uniform(0.40, 0.52))
         xf = (k + 0.5) / max(1, len(trees)) + rnd.uniform(-0.06, 0.06); base_t = BH * rnd.uniform(0.80, 0.84)
-        qa_stand(t, sp, base_t, gy); contact_shadow(im, xf * BW, base_t, sp.width * 0.6)
-        im.paste(sp, (int(xf * BW - sp.width / 2), int(base_t - sp.height)), sp)
+        qa_stand(t, sp, base_t, gy, building=False); contact_shadow(im, xf * BW, base_t, sp.width * 0.6)
+        im.paste(sp, (int(xf * BW - sp.width / 2), int(base_t - sp.height)), sp)   # дерево — по стволу
     return im
 
 
