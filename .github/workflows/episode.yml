@@ -25,21 +25,30 @@ jobs:
       - name: Кэш нейросетей (не скачивать каждый раз)
         if: steps.have.outputs.yes != '1'
         uses: actions/cache@v4
-        with: {path: "~/.cache/huggingface\n~/.cache/torch", key: tts-models-v1}
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/torch
+          key: tts-models-v1
       - if: steps.have.outputs.yes != '1'
         run: sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q chatterbox-tts soundfile omegaconf
       - if: steps.have.outputs.yes != '1'
         run: python3 agent/voice/ep_voices.py $EP --shard=${{ matrix.shard }}/4
       - uses: actions/upload-artifact@v4
         if: steps.have.outputs.yes != '1'
-        with: {name: tts-${{ matrix.shard }}, path: episodes/${{ env.EP }}/tts}
+        with:
+          name: tts-${{ matrix.shard }}
+          path: episodes/${{ env.EP }}/tts
   merge:
     needs: voices
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: {pattern: tts-*, path: episodes/${{ env.EP }}/tts, merge-multiple: true}
+        with:
+          pattern: tts-*
+          path: episodes/${{ env.EP }}/tts
+          merge-multiple: true
       - name: Собрать длительности и сохранить озвучку
         run: |
           test -f episodes/$EP/tts/durations.json && exit 0
@@ -56,7 +65,8 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core libraqm0 > /dev/null && pip install -q pillow numpy scipy
       - name: Превью сцен и проверка кадров (код + зрение)
         run: PREVIEW=1 python3 scenes/sprite_episode.py $EP && python3 agent/review.py "output/$EP/p_*.png"
-        env: {GEMINI_API_KEY: '${{ secrets.GEMINI_API_KEY }}'}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       - run: python3 scenes/sprite_episode.py $EP
       - run: |
           mkdir /tmp/r && cp output/$EP/final.mp4 /tmp/r/$EP.mp4 && cd /tmp/r && git init -q -b renders && git add -A
