@@ -49,18 +49,30 @@ class ToonCharacter:
         d.ellipse([W[0] - hr, W[1] - hr, W[0] + hr, W[1] + hr], fill=self.skin, outline=NAVY, width=self.lw)
         return W
 
-    def _arm_points(self, S, spec, facing):
+    def _arm_points(self, S, spec, side):
+        """Анфас, как в образце: рука выходит из угла плеча. side=-1 левая на экране, +1 правая.
+        fk: (угол плеча наружу от вертикали, угол предплечья) в градусах; ik: кисть в точку, локоть вниз-наружу."""
+        L1, L2 = self.L1, self.L2
         if spec[0] == 'ik':
-            E, W, ok = ik2(S, spec[1], self.L1, self.L2, facing=facing)
+            T = spec[1]; dx, dy = T[0] - S[0], T[1] - S[1]
+            d0 = math.hypot(dx, dy); dd = max(abs(L1 - L2) + 1e-3, min(d0, L1 + L2 - 0.5))
+            a = math.atan2(dy, dx); b = math.acos(max(-1, min(1, (L1 * L1 + dd * dd - L2 * L2) / (2 * L1 * dd))))
+            cands = [(S[0] + L1 * math.cos(a + k * b), S[1] + L1 * math.sin(a + k * b)) for k in (1, -1)]
+            def outer(e):                                   # локоть снаружи линии плечо–кисть
+                return side * ((e[0] - S[0]) * dy - (e[1] - S[1]) * dx) * (1 if dy >= 0 else -1)
+            good = [e for e in cands if outer(e) >= 0 and e[1] >= S[1] - 0.02 * self.h]
+            E = max(good or cands, key=lambda e: (e[1] - S[1]) + 0.6 * side * (e[0] - S[0]))   # локоть вниз и наружу
+            W = (S[0] + dd * math.cos(a), S[1] + dd * math.sin(a)); ok = d0 <= L1 + L2 + 2
         else:
-            a1, a2 = math.radians(spec[1]) * facing, math.radians(max(spec[2], spec[1] + 4)) * facing   # локоть не гнётся назад
-            E = (S[0] + math.sin(a1) * self.L1, S[1] + math.cos(a1) * self.L1)
-            W = (E[0] + math.sin(a2) * self.L2, E[1] + math.cos(a2) * self.L2); ok = True
-        cross = (E[0] - S[0]) * (W[1] - S[1]) - (E[1] - S[1]) * (W[0] - S[0])
-        bend_ok = facing * cross <= 1e-6 or math.hypot(W[0] - S[0], W[1] - S[1]) > (self.L1 + self.L2) * 0.97
-        # локоть не задирается вбок, когда кисть ниже плеча (рука висит естественно)
-        up_ang = math.degrees(math.atan2(abs(E[0] - S[0]), max(1e-6, E[1] - S[1]))) if E[1] > S[1] else 90.0
-        if W[1] > S[1] + 0.05 * self.h and up_ang > 60 and spec[0] == 'ik':
+            a1 = math.radians(spec[1]); a2 = math.radians(max(spec[2], spec[1]))      # предплечье не заламывается внутрь
+            E = (S[0] + side * math.sin(a1) * L1, S[1] + math.cos(a1) * L1)
+            W = (E[0] + side * math.sin(a2) * L2, E[1] + math.cos(a2) * L2); ok = True
+        # анатомия: локоть всегда снаружи линии плечо–кисть (не выворачивается внутрь к телу)
+        vx, vy = W[0] - S[0], W[1] - S[1]; n = math.hypot(vx, vy) or 1
+        out = side * ((E[0] - S[0]) * vy - (E[1] - S[1]) * vx) / n * (1 if vy >= 0 else -1)
+        bend_ok = out >= -0.02 * self.h or n > (L1 + L2) * 0.97 or W[1] < E[1]   # внутрь можно, только если предплечье поднято
+        # локоть не задирается выше плеча, когда кисть внизу
+        if W[1] > S[1] + 0.05 * self.h and E[1] < S[1] - 0.02 * self.h:
             bend_ok = False
         self._elbow_ok = getattr(self, '_elbow_ok', True) and bend_ok
         return S, E, W, ok
@@ -82,13 +94,22 @@ class ToonCharacter:
         hc = up(x, feet_y - h + self.head_r + drop + bob)
         sy = feet_y - 0.70 * h + drop + bob
         shL, shR = up(x - 0.17 * h, sy), up(x + 0.17 * h, sy)
-        sh_front = up(x + f * 0.15 * h, sy + 0.05 * h); sh_back = up(x - f * 0.15 * h, sy + 0.05 * h)
-        arms = dict(arms or {'front': ('fk', 8, 12), 'back': ('fk', 6, 10)})
-        if walk is not None:
-            for side, sg in (('front', 1), ('back', -1)):
-                if arms[side][0] == 'fk':
-                    sw = sg * f * math.sin(walk)      # рука качается против ноги своей стороны
-                    arms[side] = ('fk', arms[side][1] + 20 * sw, arms[side][2] + 20 * sw + 16 * max(0.0, sw))
+        # анфас: руки из углов плеч; «front» — рука со стороны движения/взгляда, «back» — другая
+        sh_front = up(x + f * 0.165 * h, sy + 0.04 * h); sh_back = up(x - f * 0.165 * h, sy + 0.04 * h)
+        arms = dict(arms or {'front': ('fk', 6, 8), 'back': ('fk', 6, 8)})
+        if walk is None:
+            sway = 1.5 * math.sin(2 * math.pi * t / 3.6 + x * 0.01)      # лёгкое покачивание в покое
+            for k in arms:
+                if arms[k][0] == 'fk':
+                    arms[k] = ('fk', arms[k][1] + sway, arms[k][2] + sway)
+        else:
+            # идёт влево — впереди левая рука, вправо — правая: рука со стороны движения выносится вперёд,
+            # в такт с шагом противоположной ноги; вторая рука почти висит
+            sw = 0.5 + 0.5 * math.sin(walk + math.pi)
+            if arms['front'][0] == 'fk':
+                arms['front'] = ('fk', arms['front'][1] + 6 + 14 * sw, arms['front'][2] + 12 + 20 * sw)
+            if arms['back'][0] == 'fk':
+                arms['back'] = ('fk', arms['back'][1] + 2 - 3 * sw, arms['back'][2] + 2 - 3 * sw)
         self._elbow_ok = True
         info = {'name': self.name, 'feet_y': feet_y, 'reach_ok': True, 'signature': self.signature, 'walking': walk is not None}
         # тени: от солнца и контактная
@@ -102,7 +123,7 @@ class ToonCharacter:
             off = lift = 0.0
             if walk is not None:
                 ph = walk + (0 if s < 0 else math.pi)
-                off = f * math.sin(ph) * h * 0.07; lift = max(0.0, math.cos(ph)) * h * 0.03
+                off = f * math.sin(ph) * h * 0.025; lift = max(0.0, math.cos(ph)) * h * 0.035
             fx = x + s * 0.07 * h + off
             legs.append((fx, lift, s))
         hem_dx = self.hem.step(-lean * h * 0.3 + wind * 0.6, dt) + (f * 5 * math.sin(walk * 2) if walk is not None else 0)
@@ -113,9 +134,6 @@ class ToonCharacter:
             sw, shh = 0.065 * h, 0.032 * h
             d.rounded_rectangle([fx - sw + f * 0.02 * h, feet_y - 2 * shh - lift, fx + sw + f * 0.02 * h, feet_y - lift],
                                 radius=int(shh), fill=self.shoes, outline=NAVY, width=lw)
-        # задняя рука
-        S, E, W, ok = self._arm_points(sh_back, arms['back'], f); info['reach_ok'] &= ok
-        info['back'] = self._arm(d, S, E, W, False)
         # одежда: округлое тело
         hem_y = hip_y + 0.16 * h if self.garment == 'tunic' else feet_y - 0.06 * h
         HL, HR = (x - 0.19 * h + hem_dx, hem_y), (x + 0.19 * h + hem_dx, hem_y)
@@ -124,6 +142,7 @@ class ToonCharacter:
         arcR = [(shR[0] - r_sh + r_sh * math.cos((8 - k) * math.pi / 16), shR[1] + r_sh - r_sh * math.sin((8 - k) * math.pi / 16)) for k in range(9)]
         body = [HL] + arcL + arcR + [HR]
         d.polygon(ip(body), fill=self.robe, outline=NAVY, width=lw)
+        S, E, W, ok = self._arm_points(sh_back, arms['back'], -f); info['reach_ok'] &= ok
         # детали одежды: планка, пояс, кайма
         mid_top = up(x, sy + 0.02 * h)
         d.line(ip([mid_top, (mid_top[0], mid_top[1] + 0.14 * h)]), fill=shade(self.robe, 0.82), width=max(3, lw - 1))
@@ -131,15 +150,16 @@ class ToonCharacter:
             by = hip_y - 0.02 * h
             d.rounded_rectangle([x - 0.185 * h, by - 0.022 * h, x + 0.185 * h, by + 0.022 * h], radius=int(0.01 * h), fill=self.sash, outline=NAVY, width=lw)
         d.line(ip([(HL[0] + lw, hem_y - 0.03 * h), (HR[0] - lw, hem_y - 0.03 * h)]), fill=shade(self.robe, 0.85), width=max(3, lw - 1))
+        info['back'] = self._arm(d, S, E, W, True)
         # шея скрыта головой; хвост хиджаба — за головой
         if self.head == 'hijab':
             sway = self.scarf.step(wind * 1.4 - lean * 40, dt)
-            tail = [(hc[0] - f * hr * 0.8, hc[1]), (hc[0] - f * hr * 1.05 + sway * .6, hc[1] + hr * 1.3), (hc[0] - f * hr * 0.55 + sway, hc[1] + hr * 1.5)]
-            d.polygon(ip(tail + [(hc[0] - f * hr * 0.3, hc[1] + hr * 0.6)]), fill=shade(self.head_col, 0.92), outline=NAVY, width=lw)
+            cx = hc[0] + sway * .2                                       # накидка на плечи — мягкий полукруг
+            d.chord([cx - hr * 1.2, hc[1] - hr * 0.2, cx + hr * 1.2, hc[1] + hr * 1.55], 0, 180, fill=shade(self.head_col, 0.92), outline=NAVY, width=lw)
             d.ellipse([hc[0] - hr * 1.12, hc[1] - hr * 1.12, hc[0] + hr * 1.12, hc[1] + hr * 1.08], fill=self.head_col, outline=NAVY, width=lw)
             d.pieslice([hc[0] - hr * 1.12, hc[1] - hr * 0.2, hc[0] + hr * 1.12, hc[1] + hr * 1.35], 0, 180, fill=self.head_col)
             fr = hr * 0.78
-            d.ellipse([hc[0] - fr + f * hr * 0.08, hc[1] - fr * 0.92, hc[0] + fr + f * hr * 0.08, hc[1] + fr * 1.0], fill=self.skin, outline=NAVY, width=max(3, lw - 2))
+            d.ellipse([hc[0] - fr + f * hr * 0.03, hc[1] - fr * 0.92, hc[0] + fr + f * hr * 0.03, hc[1] + fr * 1.0], fill=self.skin, outline=NAVY, width=max(3, lw - 2))
         else:
             d.ellipse([hc[0] - hr, hc[1] - hr, hc[0] + hr, hc[1] + hr], fill=self.skin, outline=NAVY, width=lw)
             if self.head == 'kufi':
@@ -147,7 +167,7 @@ class ToonCharacter:
                 for k in range(-3, 4):
                     d.ellipse([hc[0] + k * hr * 0.22 - 3, hc[1] - hr * 0.52 - 3, hc[0] + k * hr * 0.22 + 3, hc[1] - hr * 0.52 + 3], fill=shade(self.head_col, 0.82))
         # лицо: только две точки
-        fx_ = hc[0] + f * hr * 0.22 + look[0] * hr * 0.1
+        fx_ = hc[0] + f * hr * 0.12 + look[0] * hr * 0.08
         fy_ = hc[1] + hr * 0.05 + look[1] * hr * 0.1
         dr = max(5, hr * 0.07)
         for s in (-1, 1):
