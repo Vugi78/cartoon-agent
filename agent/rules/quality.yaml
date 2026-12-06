@@ -51,3 +51,15 @@ qa:
   per_frame: [support, cut_heads, shadow_direction, costume_consistency, liquid_physics]
   key_frames_visual_review: true
   on_error: fix_and_rerender
+
+smooth_motion:                        # плавность (внедрено в scenes/sprite_episode.py)
+  fps: 30
+  easing: smoothstep_and_ease_back    # все движения с мягким стартом и остановкой
+  rig: head_neck_pivot + arms_shoulder_pivot + legs_split + shoulder_sway
+  walk: weight_shift_bob + arms_opposite_legs
+  wind: cloth_hem_wave + tree_crown_sway + flowers_shear + grass_tufts
+  sky: clouds_drift_parallax
+  life: dust_in_light + birds + lamp_flicker
+  checks: [frame_jump_check, vision_review_3_frames_per_scene, placement_qa, scale_house_taller_than_person]
+  layout: characters_above_subtitles  # ноги героев выше полосы субтитров
+  harmonize: sprites_tinted_8pct_to_scene

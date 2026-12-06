@@ -8,7 +8,7 @@ on:
 permissions:
   contents: write
 env:
-  EP: ansar01
+  EP: kamen01
 jobs:
   voices:
     runs-on: ubuntu-latest

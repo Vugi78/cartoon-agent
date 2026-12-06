@@ -9,7 +9,7 @@ from scipy.io import wavfile
 EP = sys.argv[1]; D = f'episodes/{EP}'; A = 'agent/assets'
 S = json.load(open(f'{D}/script.json', encoding='utf-8'))
 DUR = json.load(open(f'{D}/tts/durations.json'))
-W, H, FPS = 1920, 1080, 24
+W, H, FPS = 1920, 1080, 30          # 30 кадров/с — плавнее
 BW, BH = int(W * 1.12), int(H * 1.12)
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 FONT_R = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
@@ -72,36 +72,73 @@ def contact_shadow(im, cx, base_y, w):
     sh_ = sh_.filter(ImageFilter.GaussianBlur(6)); im.paste(sh_, (int(cx - w / 2), int(base_y - sh_.height / 2)), sh_)
 
 
+def ease(u):                                                  # плавный старт и остановка
+    u = min(1.0, max(0.0, u)); return u * u * (3 - 2 * u)
+
+
+def ease_back(u, k=1.1):                                      # с лёгким «доводом» в конце
+    u = min(1.0, max(0.0, u)); return 1 + (k + 1) * (u - 1) ** 3 + k * (u - 1) ** 2
+
+
 def exterior(shot):
-    im = sky_img(shot.get('sky', 'sunny')); d = ImageDraw.Draw(im)
-    hz = int(BH * 0.50)                                       # горизонт
-    gy = int(BH * 0.56)                                       # начало ровной земли
+    """Слои улицы: небо (плывёт), ближний слой (дюны, земля, дома), живые деревья/трава/цветы рисуются каждый кадр."""
+    sky = sky_img(shot.get('sky', 'sunny'))
+    sky = sky.resize((int(BW * 1.25), BH), Image.LANCZOS)     # запас ширины, чтобы небо плыло
+    near = Image.new('RGBA', (BW, BH)); d = ImageDraw.Draw(near)
+    hz = int(BH * 0.50); gy = int(BH * 0.56)
     pts = [(x, hz - 30 * math.sin(x / 260) - 14 * math.sin(x / 97)) for x in range(0, BW + 20, 20)]
-    d.polygon(pts + [(BW, gy + 5), (0, gy + 5)], fill=(222, 190, 140))
+    d.polygon(pts + [(BW, gy + 5), (0, gy + 5)], fill=(226, 198, 152, 255))     # дальние дюны светлее (воздушная перспектива)
     g = np.linspace(0, 1, BH - gy)[:, None, None]
     sand = (np.array([236, 205, 150]) * (1 - g) + np.array([212, 172, 116]) * g).repeat(BW, 1)
     sand += np.random.default_rng(3).normal(0, 4, sand.shape)
-    im.paste(Image.fromarray(np.clip(sand, 0, 255).astype(np.uint8)), (0, gy)); d = ImageDraw.Draw(im)
+    near.paste(Image.fromarray(np.clip(sand, 0, 255).astype(np.uint8)), (0, gy)); d = ImageDraw.Draw(near)
     for _ in range(160):
         x, y = rnd.randrange(BW), rnd.randrange(gy + 10, BH); r = rnd.choice([2, 3, 4])
-        d.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=(190, 150, 100))
+        d.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=(190, 150, 100, 255))
     for k in range(9):
-        y = gy + 70 + k * 48; d.arc([-200, y, BW + 200, y + 60], 190, 350, fill=(220, 186, 132), width=3)
+        y = gy + 70 + k * 48; d.arc([-200, y, BW + 200, y + 60], 190, 350, fill=(220, 186, 132, 255), width=3)
     items = [('houses' if not h.startswith('mosque') else 'mosques', h) for h in shot.get('houses', [])]
     n = len(items); xs = np.linspace(0.12, 0.88, n) if n > 1 else [0.5]
-    base_house = BH * 0.76                                    # дома стоят на песке, ниже горизонта
+    base_house = BH * 0.76
     for (sub, name), xf in zip(items, xs):
-        sp = sprite(f'{A}/scenery/{sub}/{name}.png', BH * (0.42 if sub == 'houses' else 0.56))
+        sp = sprite(f'{A}/scenery/{sub}/{name}.png', BH * (0.58 if sub == 'houses' else 0.72))   # масштаб: дом выше человека
         cx = xf * BW; qa_stand(name, sp, base_house, gy)
-        contact_shadow(im, cx, base_house, sp.width * 1.05)
-        im.paste(sp, (int(cx - sp.width / 2), int(base_house - foot_row(sp) - 1)), sp)   # стена ставится на землю
-    trees = shot.get('trees', [])
-    for k, t in enumerate(trees):
-        sp = sprite(f'{A}/scenery/trees/{t}.png', BH * rnd.uniform(0.40, 0.52))
-        xf = (k + 0.5) / max(1, len(trees)) + rnd.uniform(-0.06, 0.06); base_t = BH * rnd.uniform(0.80, 0.84)
-        qa_stand(t, sp, base_t, gy, building=False); contact_shadow(im, xf * BW, base_t, sp.width * 0.6)
-        im.paste(sp, (int(xf * BW - sp.width / 2), int(base_t - sp.height)), sp)   # дерево — по стволу
-    return im
+        contact_shadow(near, cx, base_house, sp.width * 1.05)
+        near.paste(sp, (int(cx - sp.width / 2), int(base_house - foot_row(sp) - 1)), sp)
+    live = []
+    for k, t in enumerate(shot.get('trees', [])):              # деревья — живые: крона качается
+        sp = sprite(f'{A}/scenery/trees/{t}.png', BH * rnd.uniform(0.50, 0.62))
+        xf = (k + 0.5) / max(1, len(shot.get('trees', []))) + rnd.uniform(-0.06, 0.06); base_t = BH * rnd.uniform(0.80, 0.84)
+        qa_stand(t, sp, base_t, gy, building=False); contact_shadow(near, xf * BW, base_t, sp.width * 0.6)
+        live.append(dict(kind='tree', sp=sp, x=xf * BW, base=base_t, ph=rnd.random() * 6, split=int(sp.height * 0.55)))
+    flowers = ['flower_%02d' % i for i in range(1, 11)]
+    for _ in range(7):                                         # цветы на переднем плане
+        sp = sprite(f'{A}/scenery/flowers/{rnd.choice(flowers)}.png', BH * rnd.uniform(0.06, 0.09))
+        live.append(dict(kind='flower', sp=sp, x=rnd.uniform(0.03, 0.97) * BW, base=BH * rnd.uniform(0.95, 1.0), ph=rnd.random() * 6))
+    for _ in range(22):                                        # кустики травы
+        live.append(dict(kind='grass', x=rnd.uniform(0, 1) * BW, base=BH * rnd.uniform(0.86, 1.0), h=rnd.uniform(18, 40), ph=rnd.random() * 6,
+                         col=rnd.choice([(150, 160, 70), (120, 140, 60), (170, 165, 90)])))
+    live.sort(key=lambda o: o['base'])
+    return dict(sky=sky, near=near, live=live)
+
+
+def draw_live(canvas, live, lt, wind):
+    for o in live:
+        sway = math.sin(lt * (1.3 if o['kind'] == 'tree' else 2.4) + o['ph']) * wind
+        if o['kind'] == 'tree':
+            sp, sl = o['sp'], o['split']; left, top = int(o['x'] - sp.width / 2), int(o['base'] - sp.height)
+            trunk = sp.crop((0, sl, sp.width, sp.height)); crown = sp.crop((0, 0, sp.width, sl + 8))
+            canvas.paste(trunk, (left, top + sl), trunk)
+            cr = crown.rotate(sway * 1.6, resample=Image.BICUBIC, center=(sp.width / 2, sl + 8))
+            canvas.paste(cr, (left, top), cr)
+        elif o['kind'] == 'flower':
+            sp = o['sp']; cs = sp.transform(sp.size, Image.AFFINE, (1, sway * 0.12, -sway * 0.12 * sp.height, 0, 1, 0), Image.BICUBIC)
+            canvas.paste(cs, (int(o['x'] - sp.width / 2), int(o['base'] - sp.height)), cs)
+        else:
+            d = ImageDraw.Draw(canvas); x, y, hh = o['x'], o['base'], o['h']
+            for k in range(-2, 3):
+                tip = (x + k * 5 + sway * hh * 0.35 + k * hh * 0.12, y - hh * (1 - abs(k) * 0.15))
+                d.line([(x + k * 3, y), tip], fill=o['col'], width=3)
 
 
 def card(shot, kind):
@@ -115,7 +152,7 @@ def card(shot, kind):
         bb = d.textbbox((0, 0), txt, font=f); w = bb[2] - bb[0]
         d.text(((BW - w) / 2 + 3, y + 3), txt, font=f, fill=(60, 40, 30)); d.text(((BW - w) / 2, y), txt, font=f, fill=fill)
     if kind == 'title':
-        ctext(BH * 0.36, S['title'], font(120)); ctext(BH * 0.52, 'История из жизни сподвижников', font(52, False))
+        ctext(BH * 0.36, S['title'], font(120)); ctext(BH * 0.52, S.get('subtitle', 'История из жизни сподвижников'), font(52, False))
         ctext(BH * 0.62, S['source'], font(40, False), (255, 240, 210))
     elif kind == 'ayah':
         ctext(BH * 0.30, 'Сура «аль-Хашр», аят 9 (смысл)', font(46, False), (255, 240, 210))
@@ -128,6 +165,10 @@ def card(shot, kind):
             im.paste(lay, (0, 0), lay)
         except Exception as e:
             print('арабский текст пропущен:', e)
+    elif kind == 'quote':
+        ctext(BH * 0.28, shot.get('head', ''), font(54, False), (255, 240, 210)); y = BH * 0.40
+        for ln in shot.get('text', []): ctext(y, ln, font(64)); y += BH * 0.095
+        ctext(BH * 0.74, S['source'], font(38, False), (255, 240, 210))
     else:
         ctext(BH * 0.34, 'Чему учит история', font(70)); ctext(BH * 0.47, 'Щедрость — делиться, даже когда трудно.', font(56, False))
         ctext(BH * 0.56, 'Аллах любит щедрых.', font(56, False)); ctext(BH * 0.70, S['source'], font(38, False), (255, 240, 210))
@@ -139,7 +180,7 @@ LIGHT = {'evening': ((255, 196, 140), 0.22, 0.0), 'dusk': ((170, 140, 200), 0.28
          'dawn': ((255, 190, 170), 0.18, 0.0), 'day': ((255, 255, 255), 0.0, 0.0)}
 
 
-def apply_light(fr, kind, k_out=0.0):
+def apply_light(fr, kind, k_out=0.0, flick=0.0):
     col, tint, dark = LIGHT.get(kind, LIGHT['day'])
     if kind == 'lamp_out':
         dark = dark + 0.5 * k_out; tint = tint * (1 - k_out)
@@ -148,41 +189,88 @@ def apply_light(fr, kind, k_out=0.0):
     if dark: a *= (1 - dark)
     if kind in ('lamp', 'night_lamp') or (kind == 'lamp_out' and k_out < 1):
         yy, xx = np.ogrid[:H, :W]; g = np.exp(-(((xx - W * 0.35) / (W * 0.45)) ** 2 + ((yy - H * 0.45) / (H * 0.6)) ** 2))
-        a += (g * (1 - k_out) * 70)[..., None] * np.array([1.0, 0.75, 0.4])
+        a += (g * (1 - k_out) * 70 * (1 + flick))[..., None] * np.array([1.0, 0.75, 0.4])   # пламя мерцает
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
-def rig_parts(sp):
-    """Голова (над шеей) отдельно от тела, ноги (нижние 22%) — на левую и правую половины."""
-    a = np.asarray(sp)[..., 3] > 0; h = sp.height
+def rig_parts(sp, tint=None):
+    """Части героя: голова (над шеей), тело, руки (боковые полосы от плеча до кисти), ноги (левая/правая).
+    tint — средний цвет сцены: герой чуть подстраивается под освещение фона, чтобы не выглядеть вклеенным."""
+    if tint is not None:
+        arr = np.asarray(sp).astype(np.float32); arr[..., :3] = arr[..., :3] * 0.92 + np.array(tint) * 0.08
+        sp = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), 'RGBA')
+    a = np.asarray(sp)[..., 3] > 0; h, w = sp.height, sp.width
     widths = a.sum(1); top = int(h * 0.14); bot = int(h * 0.48)
     neck = top + int(np.argmin(widths[top:bot] + (widths[top:bot] == 0) * 10 ** 6)) if bot > top else int(h * 0.33)
-    leg = int(h * 0.80); cols = np.where(a[leg:].any(0))[0]; mid = int((cols[0] + cols[-1]) / 2) if len(cols) else sp.width // 2
-    head = sp.crop((0, 0, sp.width, neck + 6)); body = sp.crop((0, neck, sp.width, leg + 4))
-    legL = sp.crop((0, leg, mid, h)); legR = sp.crop((mid, leg, sp.width, h))
-    return dict(head=head, body=body, legL=legL, legR=legR, neck=neck, leg=leg, mid=mid, w=sp.width, h=h)
+    leg = int(h * 0.80); cols = np.where(a[leg:].any(0))[0]; mid = int((cols[0] + cols[-1]) / 2) if len(cols) else w // 2
+    sh_y = neck + int(h * 0.05); hand_y = int(h * 0.62)
+    rows = a[sh_y:hand_y]; xs = np.where(rows.any(0))[0]
+    x0, x1 = (xs[0], xs[-1]) if len(xs) else (0, w)
+    arm_w = int((x1 - x0) * 0.17)
+    body = sp.crop((0, neck, w, leg + 4))
+    armL = body.crop((x0, sh_y - neck, x0 + arm_w, hand_y - neck)); armR = body.crop((x1 - arm_w, sh_y - neck, x1, hand_y - neck))
+    core = body.copy(); dc = ImageDraw.Draw(core)
+    return dict(head=sp.crop((0, 0, w, neck + 6)), body=body, armL=armL, armR=armR, ax0=x0, ax1=x1 - arm_w, arm_w=arm_w,
+                sh_y=sh_y, legL=sp.crop((0, leg, mid, h)), legR=sp.crop((mid, leg, w, h)), neck=neck, leg=leg, mid=mid, w=w, h=h)
 
 
-def draw_actor(canvas, a, lt, talk):
+def wave_hem(img, amp, phase, start_frac=0.62):
+    """Ветер: нижняя часть одежды колышется волной, сильнее к подолу."""
+    if amp < 0.3: return img
+    a = np.asarray(img).copy(); h = a.shape[0]; y0 = int(h * start_frac)
+    for y in range(y0, h):
+        k = (y - y0) / max(1, h - y0); sh = int(round(amp * k * k * math.sin(phase + y * 0.045)))
+        if sh: a[y] = np.roll(a[y], sh, axis=0)
+    return Image.fromarray(a, 'RGBA')
+
+
+def draw_actor(canvas, a, lt, talk, wind=0.0):
     P = a['parts']; x = a['x']; walking = False
     if a.get('walk'):
-        x1, t0, t1 = a['walk']; u = min(1, max(0, (lt - t0) / max(0.1, t1 - t0)))
-        walking = 0 < u < 1; x = a['x'] + (x1 * BW - a['x']) * (u * u * (3 - 2 * u))
-    ph = lt * 9.0 if walking else 0.0
-    bob = math.sin(lt * 2.1 + a['ph']) * P['h'] * 0.004 - (abs(math.sin(ph)) * P['h'] * 0.018 if walking else 0)
-    if talk: bob -= abs(math.sin(lt * 7.0)) * P['h'] * 0.010
+        x1, t0, t1 = a['walk']; u = (lt - t0) / max(0.1, t1 - t0)
+        walking = 0 < u < 1; x = a['x'] + (x1 * BW - a['x']) * (ease(u) if u < 1 else 1.0)
+    ph = lt * 8.0 if walking else 0.0
+    bob = math.sin(lt * 2.1 + a['ph']) * P['h'] * 0.004 - (abs(math.sin(ph)) * P['h'] * 0.016 if walking else 0)
+    if talk: bob -= (0.5 - 0.5 * math.cos(lt * 7.0)) * P['h'] * 0.008        # мягкое, без рывков
     fy = a['feet'] + bob; left = int(x - P['w'] / 2); top = int(fy - P['h'])
-    sh_ = Image.new('RGBA', (int(P['w'] * 0.8), 34)); ImageDraw.Draw(sh_).ellipse([0, 0, sh_.width - 1, 33], fill=(60, 40, 20, 70))
-    canvas.paste(sh_.filter(ImageFilter.GaussianBlur(5)), (int(x - sh_.width / 2), int(a['feet']) - 17), sh_.filter(ImageFilter.GaussianBlur(5)))
-    lift = P['h'] * 0.03
-    oL = (math.sin(ph) * P['w'] * 0.04, -max(0, math.sin(ph)) * lift) if walking else (0, 0)
-    oR = (-math.sin(ph) * P['w'] * 0.04, -max(0, -math.sin(ph)) * lift) if walking else (0, 0)
+    shd = a.setdefault('_shadow', Image.new('RGBA', (int(P['w'] * 0.8), 34)))
+    if not a.get('_sh_ok'):
+        ImageDraw.Draw(shd).ellipse([0, 0, shd.width - 1, 33], fill=(60, 40, 20, 70)); a['_shadow'] = shd = shd.filter(ImageFilter.GaussianBlur(5)); a['_sh_ok'] = 1
+    canvas.paste(shd, (int(x - shd.width / 2), int(a['feet']) - 17), shd)
+    lift = P['h'] * 0.03; s_ = math.sin(ph)
+    oL = (s_ * P['w'] * 0.04, -max(0, s_) * lift) if walking else (0, 0)
+    oR = (-s_ * P['w'] * 0.04, -max(0, -s_) * lift) if walking else (0, 0)
     canvas.paste(P['legL'], (int(left + oL[0]), int(top + P['leg'] + oL[1])), P['legL'])
     canvas.paste(P['legR'], (int(left + P['mid'] + oR[0]), int(top + P['leg'] + oR[1])), P['legR'])
-    canvas.paste(P['body'], (left, top + P['neck']), P['body'])
-    ang = (math.sin(lt * 5.5) * 5 if talk else math.sin(lt * 0.9 + a['ph']) * 1.5) + (math.sin(ph) * 2 if walking else 0)
-    hd = P['head'].rotate(ang, resample=Image.BICUBIC, center=(P['w'] / 2, P['neck']), expand=False)
+    body = wave_hem(P['body'], wind * 6 + (2 if walking else 0), lt * 3.0 + a['ph'])
+    sway = (-s_ * 1.6 if walking else 0) + math.sin(lt * 1.1 + a['ph']) * 0.4    # плечи в противофазе с ногами
+    if abs(sway) > 0.05: body = body.rotate(sway, resample=Image.BICUBIC, center=(P['w'] / 2, body.height))
+    canvas.paste(body, (left, top + P['neck']), body)
+    # руки: качаются при ходьбе (против ног), жестикулируют при разговоре
+    swing = (s_ * 7 if walking else 0) + (math.sin(lt * 4.2) * 4 if talk else 0) + math.sin(lt * 1.4 + a['ph']) * 0.8
+    for arm, ax, sgn in ((P['armL'], P['ax0'], 1), (P['armR'], P['ax1'], -1)):
+        r = arm.rotate(sgn * swing, resample=Image.BICUBIC, center=(arm.width / 2, 0))
+        canvas.paste(r, (left + ax, top + P['sh_y']), r)
+    ang = (math.sin(lt * 5.0) * 4.5 if talk else math.sin(lt * 0.9 + a['ph']) * 1.5) + (s_ * 1.8 if walking else 0)
+    hd = P['head'].rotate(ang, resample=Image.BICUBIC, center=(P['w'] / 2, P['neck']))
     canvas.paste(hd, (left, top), hd)
+
+
+def dust(canvas, lt, seed, n=40, warm=True):
+    """Мелкая жизнь: пылинки в свете медленно плывут."""
+    d = ImageDraw.Draw(canvas); r_ = random.Random(seed)
+    for _ in range(n):
+        x0, y0, sp_ = r_.uniform(0, BW), r_.uniform(0, BH * 0.8), r_.uniform(4, 14)
+        x = (x0 + lt * sp_) % BW; y = y0 + math.sin(lt * 0.7 + x0) * 12; rr = r_.choice([1, 2, 2, 3])
+        d.ellipse([x - rr, y - rr, x + rr, y + rr], fill=(255, 235, 190) if warm else (230, 230, 240))
+
+
+def birds(canvas, lt, seed):
+    d = ImageDraw.Draw(canvas); r_ = random.Random(seed)
+    for _ in range(3):
+        x0, y0, v = r_.uniform(-0.3, 1) * BW, r_.uniform(0.08, 0.3) * BH, r_.uniform(60, 120)
+        x = x0 + lt * v; y = y0 + math.sin(lt * 1.5 + x0) * 8; f = math.sin(lt * 9 + x0) * 7
+        if -40 < x < BW + 40: d.line([(x - 14, y - f), (x, y), (x + 14, y - f)], fill=(60, 50, 50), width=3)
 
 
 # ---------- таймлайн ----------
@@ -199,18 +287,20 @@ print(f'длительность {TOTAL:.1f} с, кадров {N}', flush=True)
 # ---------- подготовка фонов ----------
 for k, it in enumerate(timeline):
     sh = it['shot']; typ = sh.get('type', 'interior')
-    if typ in ('title', 'ayah', 'lesson'): it['base'] = card(sh, typ)
+    if typ in ('title', 'ayah', 'lesson', 'quote'): it['base'] = card(sh, typ)
     elif typ == 'exterior': it['base'] = exterior(sh)
     else: it['base'] = cover(Image.open(f'{A}/scenery/{sh["bg"]}').convert('RGB'), BW, BH)
     acts = []
     for spec_ in sh.get('actors', []):
         name, xf, rel = spec_[0], spec_[1], spec_[2]
-        hh = BH * (0.56 if typ != 'exterior' else 0.48) * rel
+        hh = BH * (0.54 if typ != 'exterior' else 0.44) * rel        # на улице дом заметно выше человека
         sp_ = sprite(f'{A}/characters/{name}.png', hh)
-        acts.append(dict(name=name, sp=sp_, parts=rig_parts(sp_), x=xf * BW, feet=BH * 0.94, ph=rnd.random() * 6))
+        bgm = np.asarray((it['base']['near'] if isinstance(it['base'], dict) else it['base']).convert('RGB').resize((32, 18))).reshape(-1, 3).mean(0)
+        acts.append(dict(name=name, sp=sp_, parts=rig_parts(sp_, tint=bgm), x=xf * BW, feet=BH * (0.86 if typ == 'exterior' else 0.90), ph=rnd.random() * 6))   # над субтитрами
     for a_, spec in zip(acts, sh.get('actors', [])):
         if len(spec) > 4 and isinstance(spec[4], dict) and 'walk' in spec[4]: a_['walk'] = spec[4]['walk']   # [x_цель, t0, t1]
     it['actors'] = acts; it['pan'] = (-1) ** k
+    it['wind'] = sh.get('wind', 1.0 if typ == 'exterior' else 0.12)
 
 if QA_ERR:
     print('ПРОВЕРКА КАДРОВ НЕ ПРОЙДЕНА:'); [print(' -', e) for e in QA_ERR]; sys.exit(1)
@@ -218,46 +308,75 @@ print('проверка кадров: предметы стоят на земл�
 
 # ---------- субтитры ----------
 def subtitle(fr, who, text):
-    d = ImageDraw.Draw(fr); f = font(40); words = (f'{who}: ' + text).split(); rows, cur = [], ''
+    d = ImageDraw.Draw(fr); f = font(34); words = (f'{who}: ' + text).split(); rows, cur = [], ''
     for w_ in words:
         if d.textlength(cur + ' ' + w_, font=f) > W * 0.78 and cur: rows.append(cur); cur = w_
         else: cur = (cur + ' ' + w_).strip()
-    rows.append(cur); y = H - 70 - 54 * len(rows)
+    rows.append(cur); y = H - 40 - 46 * len(rows)
     ov = Image.new('RGBA', fr.size); do = ImageDraw.Draw(ov)
-    do.rounded_rectangle([W * 0.08, y - 18, W * 0.92, H - 52], radius=22, fill=(20, 20, 30, 150))
+    do.rounded_rectangle([W * 0.08, y - 14, W * 0.92, H - 26], radius=20, fill=(20, 20, 30, 140))
     fr.paste(ov, (0, 0), ov); d = ImageDraw.Draw(fr)
     for r in rows:
-        tw = d.textlength(r, font=f); d.text(((W - tw) / 2, y), r, font=f, fill=(255, 255, 255)); y += 54
+        tw = d.textlength(r, font=f); d.text(((W - tw) / 2, y), r, font=f, fill=(255, 255, 255)); y += 46
 
 
 # ---------- рендер ----------
 os.makedirs(f'output/{EP}', exist_ok=True)
 PREVIEW = os.environ.get('PREVIEW')
-want = {int((it['t'] + it['dur'] * 0.55) * FPS) for it in timeline} if PREVIEW else None
+want = {int((it['t'] + it['dur'] * q) * FPS) for it in timeline for q in (0.25, 0.55, 0.85)} if PREVIEW else None   # 3 кадра на сцену
+JUMP = []; prev = None; prev_idx = -1
 ff = None if PREVIEW else subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', f'output/{EP}/clip.mp4'], stdin=subprocess.PIPE)
 idx = 0
-for f_ in (sorted(want) if PREVIEW else range(N)):
+CLIP = os.environ.get('CLIP')                              # отладка: только одна сцена, без звука
+rng_frames = range(N)
+if CLIP:
+    c_ = next(i for i in timeline if i['shot']['id'] == CLIP); rng_frames = range(int(c_['t'] * FPS), int((c_['t'] + c_['dur']) * FPS))
+for f_ in (sorted(want) if PREVIEW else rng_frames):
     tg = f_ / FPS
     while idx + 1 < len(timeline) and tg >= timeline[idx + 1]['t']: idx += 1
     it = timeline[idx]; lt = tg - it['t']; u = lt / it['dur']
-    canvas = it['base'].copy()
+    if isinstance(it['base'], dict):                          # улица: небо плывёт, ближний слой, живая природа
+        L = it['base']; off = int((L['sky'].width - BW) * (0.5 + 0.5 * math.sin(tg * 0.02)) * 0 + (lt * 6) % (L['sky'].width - BW))
+        canvas = L['sky'].crop((off, 0, off + BW, BH)); canvas.paste(L['near'], (0, 0), L['near'])
+        draw_live(canvas, L['live'], lt, it['wind'])
+        if it['shot'].get('light') in ('day', 'dawn', 'evening'): birds(canvas, lt, idx)
+        st = it['shot'].get('stone')
+        if st:
+            sx = st['x']
+            if 'move' in st: x1, t0, t1 = st['move']; sx = sx + (x1 - sx) * ease((lt - t0) / (t1 - t0))
+            cx_, cy_ = sx * BW, BH * 0.86; dd = ImageDraw.Draw(canvas)
+            dd.ellipse([cx_ - 70, cy_ - 8, cx_ + 70, cy_ + 14], fill=(150, 115, 80))
+            dd.polygon([(cx_ - 62, cy_ + 4), (cx_ - 50, cy_ - 40), (cx_ - 10, cy_ - 62), (cx_ + 38, cy_ - 52), (cx_ + 64, cy_ - 12), (cx_ + 58, cy_ + 6)], fill=(150, 145, 140), outline=(40, 44, 66))
+            dd.line([(cx_ - 30, cy_ - 40), (cx_ + 10, cy_ - 48)], fill=(185, 180, 175), width=6)
+    else:
+        canvas = it['base'].copy()
     speaking = next((l for l in it['lines'] if l['t0'] <= lt <= l['t1']), None)
     for a in sorted(it['actors'], key=lambda a: a['feet']):
         talk = bool(speaking and ACTOR_OF.get(speaking['who']) == a['name'])
-        draw_actor(canvas, a, lt, talk)
-    cw, ch = BW / (1.0 + 0.06 * u) / 1.12 * 1.0 * 1.0, BH / (1.0 + 0.06 * u) / 1.12
-    cx0 = (BW - cw) / 2 + it['pan'] * (BW - cw) * 0.45 * (u - 0.5); cy0 = (BH - ch) / 2
+        draw_actor(canvas, a, lt, talk, it['wind'])
+    if it['shot'].get('light') in ('lamp', 'night_lamp', 'evening'): dust(canvas, lt, idx, 35)
+    ue = ease(u)                                              # камера — плавный старт и остановка
+    cw, ch = BW / (1.0 + 0.06 * ue) / 1.12, BH / (1.0 + 0.06 * ue) / 1.12
+    cx0 = (BW - cw) / 2 + it['pan'] * (BW - cw) * 0.45 * (ue - 0.5); cy0 = (BH - ch) / 2
     fr = canvas.resize((W, H), Image.BILINEAR, box=(cx0, cy0, cx0 + cw, cy0 + ch))
-    fr = apply_light(fr, it['shot'].get('light', 'day'), k_out=min(1, max(0, (u - 0.25) / 0.15)))
+    fr = apply_light(fr, it['shot'].get('light', 'day'), k_out=ease((u - 0.25) / 0.15), flick=0.08 * math.sin(lt * 11) + 0.05 * math.sin(lt * 23))
     if speaking: subtitle(fr, speaking['who'], speaking['text'])
     fade = min(1, lt / 0.35, (it['dur'] - lt) / 0.35)
     if fade < 1: fr = Image.fromarray((np.asarray(fr) * max(0, fade)).astype(np.uint8))
     if PREVIEW: fr.resize((640, 360)).save(f'output/{EP}/p_{f_:05d}.png'); continue
+    small = np.asarray(fr.resize((96, 54))).astype(np.int16)  # проверка соседних кадров: резкие скачки внутри сцены
+    if prev is not None and prev_idx == idx and fade >= 1 and np.abs(small - prev).mean() > 14:
+        JUMP.append(f'кадр {f_} (сцена {it["shot"]["id"]}): резкий скачок изображения')
+    prev, prev_idx = small, idx
     ff.stdin.write(fr.tobytes())
     if f_ % 480 == 0: print(f'кадр {f_}/{N}', flush=True)
 if PREVIEW: sys.exit(0)
 ff.stdin.close(); ff.wait()
+if JUMP:
+    print('ПРОВЕРКА ПЛАВНОСТИ НЕ ПРОЙДЕНА:'); [print(' -', j) for j in JUMP[:20]]; sys.exit(1)
+print('проверка плавности: скачков нет')
+if CLIP: sys.exit(0)
 
 # ---------- звук: фон локаций + голоса, без музыки ----------
 SR = 24000; NS = int(TOTAL * SR) + SR; mix = np.zeros(NS); rng = np.random.default_rng(1)
