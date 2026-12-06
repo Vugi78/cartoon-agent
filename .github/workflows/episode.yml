@@ -1,0 +1,37 @@
+# Серия целиком: озвучка (временная) → рендер из картинок → звук → результат в ветку renders.
+name: episode
+on:
+  push:
+    branches: [main]
+    paths: ['episodes/*/script.json', 'scenes/sprite_episode.py', 'agent/voice/ep_voices.py', '.github/workflows/episode.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  voices:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: pip install -q chatterbox-tts soundfile omegaconf
+      - run: python3 agent/voice/ep_voices.py ansar01
+      - uses: actions/upload-artifact@v4
+        with: {name: tts, path: episodes/ansar01/tts}
+  render:
+    needs: voices
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: {name: tts, path: episodes/ansar01/tts}
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core libraqm0 > /dev/null
+      - run: pip install -q pillow numpy scipy
+      - run: python3 scenes/sprite_episode.py ansar01
+      - run: |
+          mkdir /tmp/r && cp output/ansar01/final.mp4 /tmp/r/ansar01.mp4 && cd /tmp/r && git init -q -b renders && git add -A
+          git -c user.name="render-bot" -c user.email="bot@localhost" commit -qm "episode ansar01 ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" renders
