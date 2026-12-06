@@ -48,33 +48,53 @@ def sprite(path, h):
     return im.resize((max(1, int(im.width * s)), int(h)), Image.LANCZOS)
 
 
+QA_ERR = []
+
+
+def qa_stand(name, sp, base_y, ground_top):
+    """Проверка: предмет стоит на земле (основание ниже линии земли с запасом) и низ спрайта плотный, без висящих теней."""
+    if base_y < ground_top + 0.06 * BH:
+        QA_ERR.append(f'{name}: основание {base_y:.0f} выше земли ({ground_top:.0f}) — висит в небе')
+    a = np.asarray(sp)[..., 3]; rows = np.where((a > 0).any(1))[0]
+    band = a[rows[-1] - max(2, len(rows) // 30): rows[-1] + 1] if len(rows) else a[:0]
+    if len(rows) and (band > 0).any(0).mean() < 0.15:
+        QA_ERR.append(f'{name}: низ спрайта почти пустой — нет опоры')
+
+
+def contact_shadow(im, cx, base_y, w):
+    sh_ = Image.new('RGBA', (int(w), int(w * 0.12) + 2)); ImageDraw.Draw(sh_).ellipse([0, 0, sh_.width - 1, sh_.height - 1], fill=(70, 45, 25, 80))
+    sh_ = sh_.filter(ImageFilter.GaussianBlur(6)); im.paste(sh_, (int(cx - w / 2), int(base_y - sh_.height / 2)), sh_)
+
+
 def exterior(shot):
     im = sky_img(shot.get('sky', 'sunny')); d = ImageDraw.Draw(im)
-    gy = int(BH * 0.70)
-    # дальние дюны
-    pts = [(x, gy - 40 - 30 * math.sin(x / 260) - 18 * math.sin(x / 97)) for x in range(0, BW + 20, 20)]
-    d.polygon(pts + [(BW, gy), (0, gy)], fill=(222, 190, 140))
-    # земля: песок с рябью и камешками
+    hz = int(BH * 0.50)                                       # горизонт
+    gy = int(BH * 0.56)                                       # начало ровной земли
+    pts = [(x, hz - 30 * math.sin(x / 260) - 14 * math.sin(x / 97)) for x in range(0, BW + 20, 20)]
+    d.polygon(pts + [(BW, gy + 5), (0, gy + 5)], fill=(222, 190, 140))
     g = np.linspace(0, 1, BH - gy)[:, None, None]
-    sand = (np.array([236, 205, 150]) * (1 - g) + np.array([214, 176, 120]) * g).repeat(BW, 1)
+    sand = (np.array([236, 205, 150]) * (1 - g) + np.array([212, 172, 116]) * g).repeat(BW, 1)
     sand += np.random.default_rng(3).normal(0, 4, sand.shape)
     im.paste(Image.fromarray(np.clip(sand, 0, 255).astype(np.uint8)), (0, gy)); d = ImageDraw.Draw(im)
-    for _ in range(140):
+    for _ in range(160):
         x, y = rnd.randrange(BW), rnd.randrange(gy + 10, BH); r = rnd.choice([2, 3, 4])
         d.ellipse([x - r, y - r * 0.6, x + r, y + r * 0.6], fill=(190, 150, 100))
-    for k in range(10):
-        y = gy + 60 + k * 45; d.arc([-200, y, BW + 200, y + 60], 190, 350, fill=(220, 186, 132), width=3)
-    # дома и деревья вдоль улицы
+    for k in range(9):
+        y = gy + 70 + k * 48; d.arc([-200, y, BW + 200, y + 60], 190, 350, fill=(220, 186, 132), width=3)
     items = [('houses' if not h.startswith('mosque') else 'mosques', h) for h in shot.get('houses', [])]
     n = len(items); xs = np.linspace(0.12, 0.88, n) if n > 1 else [0.5]
+    base_house = BH * 0.76                                    # дома стоят на песке, ниже горизонта
     for (sub, name), xf in zip(items, xs):
-        sp = sprite(f'{A}/scenery/{sub}/{name}.png', BH * (0.44 if sub == 'houses' else 0.58))
-        im.paste(sp, (int(xf * BW - sp.width / 2), gy + 12 - sp.height), sp)
+        sp = sprite(f'{A}/scenery/{sub}/{name}.png', BH * (0.42 if sub == 'houses' else 0.56))
+        cx = xf * BW; qa_stand(name, sp, base_house, gy)
+        contact_shadow(im, cx, base_house, sp.width * 1.05)
+        im.paste(sp, (int(cx - sp.width / 2), int(base_house - sp.height)), sp)
     trees = shot.get('trees', [])
     for k, t in enumerate(trees):
-        sp = sprite(f'{A}/scenery/trees/{t}.png', BH * rnd.uniform(0.40, 0.55))
-        xf = (k + 0.5) / max(1, len(trees)) + rnd.uniform(-0.06, 0.06)
-        im.paste(sp, (int(xf * BW - sp.width / 2), gy + 40 - sp.height), sp)
+        sp = sprite(f'{A}/scenery/trees/{t}.png', BH * rnd.uniform(0.40, 0.52))
+        xf = (k + 0.5) / max(1, len(trees)) + rnd.uniform(-0.06, 0.06); base_t = BH * rnd.uniform(0.80, 0.84)
+        qa_stand(t, sp, base_t, gy); contact_shadow(im, xf * BW, base_t, sp.width * 0.6)
+        im.paste(sp, (int(xf * BW - sp.width / 2), int(base_t - sp.height)), sp)
     return im
 
 
@@ -149,6 +169,10 @@ for k, it in enumerate(timeline):
         acts.append(dict(name=name, sp=sprite(f'{A}/characters/{name}.png', hh), x=xf * BW, feet=BH * 0.94, ph=rnd.random() * 6))
     it['actors'] = acts; it['pan'] = (-1) ** k
 
+if QA_ERR:
+    print('ПРОВЕРКА КАДРОВ НЕ ПРОЙДЕНА:'); [print(' -', e) for e in QA_ERR]; sys.exit(1)
+print('проверка кадров: предметы стоят на земле')
+
 # ---------- субтитры ----------
 def subtitle(fr, who, text):
     d = ImageDraw.Draw(fr); f = font(40); words = (f'{who}: ' + text).split(); rows, cur = [], ''
@@ -184,7 +208,7 @@ for f_ in (sorted(want) if PREVIEW else range(N)):
             bob += abs(math.sin(lt * 7.0)) * a['sp'].height * -0.012; sq = 1 + 0.012 * math.sin(lt * 14)
         sp = a['sp'] if sq == 1.0 else a['sp'].resize((a['sp'].width, int(a['sp'].height * sq)), Image.BILINEAR)
         cx, fy = int(a['x']), int(a['feet'] + bob)
-        sh_ = Image.new('RGBA', (int(sp.width * 0.8), 34)); ImageDraw.Draw(sh_).ellipse([0, 0, sh_.width, 34], fill=(40, 25, 15, 90))
+        sh_ = Image.new('RGBA', (int(sp.width * 0.8), 34)); ImageDraw.Draw(sh_).ellipse([0, 0, sh_.width - 1, 33], fill=(60, 40, 20, 70)); sh_ = sh_.filter(ImageFilter.GaussianBlur(5))
         canvas.paste(sh_, (cx - sh_.width // 2, int(a['feet']) - 17), sh_)
         canvas.paste(sp, (cx - sp.width // 2, fy - sp.height), sp)
     cw, ch = BW / (1.0 + 0.06 * u) / 1.12 * 1.0 * 1.0, BH / (1.0 + 0.06 * u) / 1.12
