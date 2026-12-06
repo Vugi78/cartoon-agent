@@ -44,9 +44,10 @@ class Character:
         self.signature = (name, height, skin, robe, head, head_col, child, sash)
 
     # ---------- скелет ----------
-    def layout(self, x, feet_y, facing, lean, bob):
+    def layout(self, x, feet_y, facing, lean, bob, crouch=0.0):
         h = self.h
-        hip = (x, feet_y - 0.45 * h)
+        bob = bob + crouch * h
+        hip = (x, feet_y - 0.45 * h + crouch * h)
         a = lean * facing
 
         def up(p):
@@ -113,13 +114,25 @@ class Character:
 
     # ---------- кадр ----------
     def draw(self, canvas, d, light, t, dt, x, feet_y, facing=1, lean=0.0, arms=None, look=(0, 0),
-             wind=0.0, emote=None, emote_amt=0.0, before_front=None):
+             wind=0.0, emote=None, emote_amt=0.0, before_front=None, walk=None, crouch=0.0):
         h = self.h; ld = light.dir
         bob = math.sin(2 * math.pi * t / 3.6 + x * 0.01) * h * 0.004            # дыхание
-        J = self.layout(x, feet_y, facing, lean, bob)
-        hem_dx = self.hem.step(-lean * h * 0.35 + wind * 0.6, dt)                 # подол отстаёт и докачивается
-        arms = arms or {'front': ('fk', 10, 15), 'back': ('fk', 8, 10)}
-        info = {'name': self.name, 'feet_y': feet_y, 'reach_ok': True, 'signature': self.signature}
+        if walk is not None:
+            bob -= abs(math.sin(walk)) * h * 0.012                               # подъём на каждом шаге
+        J = self.layout(x, feet_y, facing, lean, bob, crouch)
+        hem_dx_walk = facing * 6 * math.sin(walk * 2) if walk is not None else 0.0
+        hem_dx = self.hem.step(-lean * h * 0.35 + wind * 0.6, dt) + hem_dx_walk                 # подол отстаёт и докачивается
+        arms = dict(arms or {'front': ('fk', 10, 15), 'back': ('fk', 8, 10)})
+        if walk is not None:                                                       # руки качаются в такт шагам
+            for side, sg in (('front', 1), ('back', -1)):
+                a = arms[side]
+                if a[0] == 'fk':
+                    arms[side] = ('fk', a[1] + sg * 16 * math.sin(walk), a[2] + sg * 10 * math.sin(walk))
+            hem_dx_walk = facing * 6 * math.sin(walk * 2)
+        else:
+            hem_dx_walk = 0.0
+        info = {'name': self.name, 'feet_y': feet_y, 'reach_ok': True, 'signature': self.signature,
+                'walking': walk is not None}
         # тень на земле
         hr = self.head_r
         sil = [(x - self.hem_w * 0.45, feet_y), (x - self.hem_w / 2, feet_y - h * 0.05), J['SL'],
@@ -132,8 +145,13 @@ class Character:
         info['back'] = self.draw_arm(d, S, E, W, ld, False)
         # сандалии
         for s_ in (-1, 1):
-            cx_ = x + s_ * self.hem_w * 0.18 + facing * 8
-            ink_ellipse(d, [cx_ - h * 0.034, feet_y - h * 0.02, cx_ + h * 0.034, feet_y + h * 0.007], (90, 58, 36), ld, w=4)
+            off = lift = 0.0
+            if walk is not None:                                                   # шаг: нога вперёд и вверх
+                ph = walk + (0 if s_ < 0 else math.pi)
+                off = facing * math.sin(ph) * h * 0.06
+                lift = max(0.0, math.cos(ph)) * h * 0.022
+            cx_ = x + s_ * self.hem_w * 0.18 + facing * 8 + off
+            ink_ellipse(d, [cx_ - h * 0.034, feet_y - h * 0.02 - lift, cx_ + h * 0.034, feet_y + h * 0.007 - lift], (90, 58, 36), ld, w=4)
         # одеяние
         poly, Ls, Rs = self.robe_shape(J, hem_dx, t)
         ink_poly(d, poly, self.robe, ld, w=8)

@@ -18,7 +18,7 @@ class Shot:
 def compose_far(far, shot, factor, base=1.08):
     """Дальний слой двигается медленнее: его эффективный зум меньше зума камеры."""
     eff = base * (1 + (shot.zoom - 1) * factor)
-    pre = eff / shot.zoom
+    pre = max(1.0, eff / shot.zoom)
     W, H = far.size
     w, h = W / pre, H / pre
     x0 = shot.cx - (shot.cx - 0) / pre; y0 = shot.cy - shot.cy / pre

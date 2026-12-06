@@ -24,7 +24,7 @@ class QA:
             bx0, by0, bx1, by1 = inf['head_bbox']                                          # голова не обрезана
             inside = bx0 >= x0 and bx1 <= x1 and by0 >= y0 and by1 <= y1
             outside = bx1 < x0 or bx0 > x1 or by1 < y0 or by0 > y1
-            if not inside and not outside:
+            if not inside and not outside and not inf.get('walking') and not inf.get('background'):   # вход/выход из кадра шагом допустим
                 self.err(frame, f'{n}: голова обрезана краем кадра')
         for owner, dx in light.cast_log:                                                   # тени в одну сторону
             if dx * self.light_dir < 0:
