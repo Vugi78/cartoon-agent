@@ -8,3 +8,7 @@ assets_library/raw/
 __pycache__/
 *.pyc
 secrets/
+
+# картинки агента храним
+!agent/assets/**/*.png
+!agent/assets/**/*.jpg

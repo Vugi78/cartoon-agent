@@ -3,6 +3,8 @@
 import sys, os, json, numpy as np, soundfile as sf, torch
 ep = sys.argv[1]; D = f'episodes/{ep}'; S = json.load(open(f'{D}/script.json'))
 os.makedirs(f'{D}/tts', exist_ok=True)
+if os.path.exists(f'{D}/tts/durations.json') and '--force' not in sys.argv:
+    print('озвучка уже есть'); sys.exit(0)
 SIL = {'Рассказчик': ('aidar', 'slow', 'medium'), 'Дедушка': ('aidar', 'slow', 'low'), 'Отец': ('eugene', 'medium', 'medium'),
        'Марьям': ('xenia', 'medium', 'high'), 'Юсуф': ('baya', 'fast', 'x-high'), 'Мама': ('kseniya', 'medium', 'medium'),
        'Халима': ('kseniya', 'slow', 'low')}

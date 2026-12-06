@@ -18,6 +18,11 @@ jobs:
       - run: sudo apt-get install -y -qq ffmpeg > /dev/null
       - run: pip install -q chatterbox-tts soundfile omegaconf
       - run: python3 agent/voice/ep_voices.py ansar01
+      - name: Сохранить озвучку в репозиторий (повторно не делать)
+        run: |
+          git add -f episodes/ansar01/tts
+          git -c user.name="voice-bot" -c user.email="bot@localhost" commit -qm "Озвучка ansar01 [skip ci]" || true
+          git pull -q --rebase && git push -q
       - uses: actions/upload-artifact@v4
         with: {name: tts, path: episodes/ansar01/tts}
   render:
