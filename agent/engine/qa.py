@@ -18,6 +18,8 @@ class QA:
                 self.err(frame, f'{n}: висит в воздухе')
             if not inf['reach_ok']:                                                        # рука достаёт до предмета
                 self.err(frame, f'{n}: рука не дотягивается до предмета')
+            if inf.get('elbow_ok') is False:                                              # анатомия рук
+                self.err(frame, f'{n}: локоть согнут в обратную сторону')
             sig = self.signatures.setdefault(n, inf['signature'])                          # одежда не меняется
             if sig != inf['signature']:
                 self.err(frame, f'{n}: изменилась внешность/одежда')

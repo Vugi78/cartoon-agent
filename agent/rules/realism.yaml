@@ -48,3 +48,11 @@ holding:
 scale:
   child_height_vs_adult: [0.55, 0.75]
   door_height_vs_adult: [1.25, 1.6]
+
+anatomy:
+  elbow_bends_forward_only: true      # локоть сгибается только вперёд, никогда назад
+  elbow_points_back_down: true        # при движении руки к предмету локоть смотрит назад-вниз
+  arm_swing_opposite_leg: true        # при ходьбе рука качается в противофазе с ногой своей стороны
+  forearm_bends_more_when_forward: true
+  no_raised_elbow_when_hand_low: true  # кисть ниже плеча → локоть внизу, не торчит вбок (>60° от вертикали — ошибка)
+  relaxed_hand_at_hip: true           # свободная рука — у бедра, не прижата к груди

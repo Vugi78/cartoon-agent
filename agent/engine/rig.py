@@ -10,7 +10,7 @@ class ReachError(Exception):
     pass
 
 
-def ik2(S, T, L1, L2, prefer_down=True):
+def ik2(S, T, L1, L2, prefer_down=True, facing=None):
     """Двухзвенная IK: плечо S, цель T. Возвращает (локоть, кисть, достаёт ли рука)."""
     dx, dy = T[0] - S[0], T[1] - S[1]
     d0 = math.hypot(dx, dy)
@@ -22,7 +22,10 @@ def ik2(S, T, L1, L2, prefer_down=True):
     for s in (1, -1):
         e = (S[0] + L1 * math.cos(a + s * b), S[1] + L1 * math.sin(a + s * b))
         cands.append(e)
-    E = max(cands, key=lambda e: e[1]) if prefer_down else min(cands, key=lambda e: e[1])
+    if facing is not None:      # анатомия: локоть смотрит назад-вниз, рука сгибается только вперёд
+        E = min(cands, key=lambda e: facing * ((e[0] - S[0]) * (T[1] - S[1]) - (e[1] - S[1]) * (T[0] - S[0])))
+    else:
+        E = max(cands, key=lambda e: e[1]) if prefer_down else min(cands, key=lambda e: e[1])
     H = (S[0] + d * math.cos(a), S[1] + d * math.sin(a))
     return E, H, d0 <= L1 + L2 + 2
 
@@ -64,10 +67,11 @@ class Character:
 
     def arm_points(self, J, side, spec):
         S = J['sh_front'] if side == 'front' else J['sh_back']
+        f = J['facing']
         if spec[0] == 'ik':
-            E, W, ok = ik2(S, spec[1], self.L1, self.L2)
+            E, W, ok = ik2(S, spec[1], self.L1, self.L2, facing=f)
         else:
-            f = J['facing']; a1 = math.radians(spec[1]) * f; a2 = math.radians(spec[2]) * f
+            a1 = math.radians(spec[1]) * f; a2 = math.radians(max(spec[2], spec[1] + 4)) * f   # локоть не гнётся назад
             E = (S[0] + math.sin(a1) * self.L1, S[1] + math.cos(a1) * self.L1)
             W = (E[0] + math.sin(a2) * self.L2, E[1] + math.cos(a2) * self.L2); ok = True
         return S, E, W, ok
@@ -127,7 +131,8 @@ class Character:
             for side, sg in (('front', 1), ('back', -1)):
                 a = arms[side]
                 if a[0] == 'fk':
-                    arms[side] = ('fk', a[1] + sg * 16 * math.sin(walk), a[2] + sg * 10 * math.sin(walk))
+                    sw = sg * facing * math.sin(walk)       # рука качается против ноги своей стороны
+                    arms[side] = ('fk', a[1] + 16 * sw, a[2] + 16 * sw + 14 * max(0.0, sw))
             hem_dx_walk = facing * 6 * math.sin(walk * 2)
         else:
             hem_dx_walk = 0.0

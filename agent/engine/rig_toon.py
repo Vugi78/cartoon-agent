@@ -51,11 +51,18 @@ class ToonCharacter:
 
     def _arm_points(self, S, spec, facing):
         if spec[0] == 'ik':
-            E, W, ok = ik2(S, spec[1], self.L1, self.L2)
+            E, W, ok = ik2(S, spec[1], self.L1, self.L2, facing=facing)
         else:
-            a1, a2 = math.radians(spec[1]) * facing, math.radians(spec[2]) * facing
+            a1, a2 = math.radians(spec[1]) * facing, math.radians(max(spec[2], spec[1] + 4)) * facing   # локоть не гнётся назад
             E = (S[0] + math.sin(a1) * self.L1, S[1] + math.cos(a1) * self.L1)
             W = (E[0] + math.sin(a2) * self.L2, E[1] + math.cos(a2) * self.L2); ok = True
+        cross = (E[0] - S[0]) * (W[1] - S[1]) - (E[1] - S[1]) * (W[0] - S[0])
+        bend_ok = facing * cross <= 1e-6 or math.hypot(W[0] - S[0], W[1] - S[1]) > (self.L1 + self.L2) * 0.97
+        # локоть не задирается вбок, когда кисть ниже плеча (рука висит естественно)
+        up_ang = math.degrees(math.atan2(abs(E[0] - S[0]), max(1e-6, E[1] - S[1]))) if E[1] > S[1] else 90.0
+        if W[1] > S[1] + 0.05 * self.h and up_ang > 60 and spec[0] == 'ik':
+            bend_ok = False
+        self._elbow_ok = getattr(self, '_elbow_ok', True) and bend_ok
         return S, E, W, ok
 
     # ---------- кадр ----------
@@ -80,7 +87,9 @@ class ToonCharacter:
         if walk is not None:
             for side, sg in (('front', 1), ('back', -1)):
                 if arms[side][0] == 'fk':
-                    arms[side] = ('fk', arms[side][1] + sg * 20 * math.sin(walk), arms[side][2] + sg * 12 * math.sin(walk))
+                    sw = sg * f * math.sin(walk)      # рука качается против ноги своей стороны
+                    arms[side] = ('fk', arms[side][1] + 20 * sw, arms[side][2] + 20 * sw + 16 * max(0.0, sw))
+        self._elbow_ok = True
         info = {'name': self.name, 'feet_y': feet_y, 'reach_ok': True, 'signature': self.signature, 'walking': walk is not None}
         # тени: от солнца и контактная
         hr = self.head_r
@@ -149,6 +158,7 @@ class ToonCharacter:
             before_front(canvas, d)
         S, E, W, ok = self._arm_points(sh_front, arms['front'], f); info['reach_ok'] &= ok
         info['front'] = self._arm(d, S, E, W, True)
+        info['elbow_ok'] = self._elbow_ok
         if emote and emote_amt > 0.02:
             r = hr * 0.3 * emote_amt; bx = hc[0] + f * hr * 1.3; by = hc[1] - hr * 1.0
             if emote == 'joy':
