@@ -1,0 +1,115 @@
+{
+ "flowers": [
+  "flower_01.png",
+  "flower_02.png",
+  "flower_03.png",
+  "flower_04.png",
+  "flower_05.png",
+  "flower_06.png",
+  "flower_07.png",
+  "flower_08.png",
+  "flower_09.png",
+  "flower_10.png"
+ ],
+ "furniture": [
+  "item_01.png",
+  "item_02.png",
+  "item_03.png",
+  "item_04.png",
+  "item_05.png",
+  "item_06.png",
+  "item_07.png",
+  "item_08.png",
+  "item_09.png",
+  "item_10.png",
+  "item_11.png",
+  "item_12.png",
+  "item_13.png",
+  "item_14.png",
+  "item_15.png",
+  "item_16.png",
+  "item_17.png"
+ ],
+ "ground": [
+  "ground_sheet.jpg"
+ ],
+ "houses": [
+  "house_a_01.png",
+  "house_a_02.png",
+  "house_a_06.png",
+  "house_a_07.png",
+  "house_a_08.png",
+  "house_b_01.png",
+  "house_b_02.png",
+  "house_b_03.png",
+  "house_b_04.png",
+  "house_b_05.png",
+  "house_b_06.png"
+ ],
+ "interiors": [
+  "bedroom.jpg",
+  "corridor.jpg",
+  "courtyard.jpg",
+  "kitchen.jpg",
+  "madrasa_class.jpg",
+  "middle_room.jpg",
+  "mosque_hall.jpg",
+  "poor_room.jpg",
+  "rich_living.jpg",
+  "washroom.jpg"
+ ],
+ "mosques": [
+  "mosque_01.png",
+  "mosque_02.png",
+  "mosque_03.png",
+  "mosque_04.png",
+  "mosque_05.png"
+ ],
+ "props": [
+  "prop_01.png",
+  "prop_02.png",
+  "prop_03.png",
+  "prop_04.png",
+  "prop_05.png",
+  "prop_06.png",
+  "prop_07.png",
+  "prop_08.png"
+ ],
+ "shops": [
+  "shop_01.png",
+  "shop_02.png",
+  "shop_03.png",
+  "shop_04.png",
+  "shop_05.png",
+  "shop_06.png",
+  "shop_07.png"
+ ],
+ "sky": [
+  "cloudy.jpg",
+  "rainy.jpg",
+  "snow.jpg",
+  "storm.jpg",
+  "sunny.jpg",
+  "sunset.jpg"
+ ],
+ "trees": [
+  "tree_a_01.png",
+  "tree_a_02.png",
+  "tree_a_03.png",
+  "tree_a_04.png",
+  "tree_a_05.png",
+  "tree_a_06.png",
+  "tree_a_07.png",
+  "tree_a_08.png",
+  "tree_b_01.png",
+  "tree_b_02.png",
+  "tree_b_03.png",
+  "tree_b_04.png",
+  "tree_b_05.png",
+  "tree_b_06.png",
+  "tree_b_07.png",
+  "tree_b_08.png",
+  "tree_b_09.png",
+  "tree_b_10.png"
+ ]
+}
