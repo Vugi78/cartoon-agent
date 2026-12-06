@@ -1,0 +1,15 @@
+name: review-test
+on:
+  push:
+    branches: [main]
+    paths: ['agent/review.py', '.github/workflows/review-test.yml']
+  workflow_dispatch:
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core libraqm0 > /dev/null && pip install -q pillow numpy scipy
+      - run: PREVIEW=1 python3 scenes/sprite_episode.py ansar01 && python3 agent/review.py "output/ansar01/p_*.png" || true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
