@@ -2,7 +2,7 @@ name: voice-sample2
 on:
   push:
     branches: [main]
-    paths: ['agent/voice/**', '.github/workflows/voice-sample2.yml']
+    paths: ['agent/voice/**', 'agent/voices/**', '.github/workflows/voice-sample2.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,9 +14,9 @@ jobs:
       - uses: actions/checkout@v4
       - run: sudo apt-get install -y -qq ffmpeg sox > /dev/null
       - run: pip install -q torch torchaudio --index-url https://download.pytorch.org/whl/cpu && pip install -q qwen-tts soundfile
-      - run: python3 agent/voice/qwen_sample.py
+      - run: python3 agent/voice/clone_sample.py qwen
       - run: |
-          mkdir /tmp/s && cp sample_qwen.mp3 /tmp/s/ && cd /tmp/s && git init -q -b samples-qwen && git add -A
+          mkdir /tmp/s && cp story_qwen.mp3 /tmp/s/ && cd /tmp/s && git init -q -b samples-qwen && git add -A
           git -c user.name=bot -c user.email=bot@localhost commit -qm s
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" samples-qwen
   chatterbox:
@@ -28,8 +28,8 @@ jobs:
         with: {python-version: '3.11'}
       - run: sudo apt-get install -y -qq ffmpeg > /dev/null
       - run: pip install -q chatterbox-tts soundfile omegaconf
-      - run: python3 agent/voice/chatterbox_sample.py
+      - run: python3 agent/voice/clone_sample.py cb
       - run: |
-          mkdir /tmp/s && cp sample_cb.mp3 /tmp/s/ && cd /tmp/s && git init -q -b samples-cb && git add -A
+          mkdir /tmp/s && cp story_cb.mp3 /tmp/s/ && cd /tmp/s && git init -q -b samples-cb && git add -A
           git -c user.name=bot -c user.email=bot@localhost commit -qm s
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" samples-cb
