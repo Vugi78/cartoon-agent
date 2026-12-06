@@ -1,0 +1,24 @@
+# Бот озвучки: каждые 10 минут забирает голосовые из группы и рассылает новые реплики.
+name: telegram
+on:
+  schedule: [{cron: '*/10 * * * *'}]
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['agent/telegram_bot.py', 'episodes/*/lines.json', '.github/workflows/telegram.yml']
+permissions:
+  contents: write
+concurrency: telegram
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 agent/telegram_bot.py
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      - run: |
+          git add episodes
+          git -c user.name="voice-bot" -c user.email="bot@localhost" commit -qm "Озвучка: новые записи [skip ci]" || exit 0
+          git pull -q --rebase && git push -q
