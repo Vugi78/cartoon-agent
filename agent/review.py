@@ -23,22 +23,26 @@ def pick_model():
 
 
 MODEL = pick_model(); print('модель проверки:', MODEL)
+import time
+T0 = time.time(); BUDGET = int(os.environ.get('REVIEW_BUDGET_S', '300'))   # не дольше 5 минут на всю проверку
 bad = 0
 for f in sorted(glob.glob(sys.argv[1])):
+    if time.time() - T0 > BUDGET:
+        print('время проверки зрением вышло — остальные кадры пропущены'); break
     body = {'contents': [{'parts': [{'text': RULES}, {'inline_data': {'mime_type': 'image/png', 'data': base64.b64encode(open(f, 'rb').read()).decode()}}]}],
             'generationConfig': {'response_mime_type': 'application/json'}}
     req = urllib.request.Request(f'https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent', data=json.dumps(body).encode(),
                                  headers={'Content-Type': 'application/json', 'x-goog-api-key': KEY})
     import time
     res = None
-    for attempt in range(4):                                  # сервис бывает перегружен (503) — повтор с паузой
+    for attempt in range(2):                                  # сервис бывает перегружен (503) — повтор с паузой
         try:
-            r = json.load(urllib.request.urlopen(req, timeout=120)); res = json.loads(r['candidates'][0]['content']['parts'][0]['text']); break
+            r = json.load(urllib.request.urlopen(req, timeout=45)); res = json.loads(r['candidates'][0]['content']['parts'][0]['text']); break
         except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 503) and attempt < 3: time.sleep(10 * (attempt + 1)); continue
+            if e.code in (429, 500, 503) and attempt < 1: time.sleep(8); continue
             print(os.path.basename(f), 'проверка не удалась:', e.code, e.read().decode()[:200].replace(KEY, '***')); break
         except Exception as e:
-            if attempt < 3: time.sleep(10 * (attempt + 1)); continue
+            if attempt < 1: time.sleep(5); continue
             print(os.path.basename(f), 'проверка не удалась:', type(e).__name__); break
     if res is None: continue
     try:
