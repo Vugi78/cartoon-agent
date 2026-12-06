@@ -29,8 +29,20 @@ for f in sorted(glob.glob(sys.argv[1])):
             'generationConfig': {'response_mime_type': 'application/json'}}
     req = urllib.request.Request(f'https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent', data=json.dumps(body).encode(),
                                  headers={'Content-Type': 'application/json', 'x-goog-api-key': KEY})
+    import time
+    res = None
+    for attempt in range(4):                                  # сервис бывает перегружен (503) — повтор с паузой
+        try:
+            r = json.load(urllib.request.urlopen(req, timeout=120)); res = json.loads(r['candidates'][0]['content']['parts'][0]['text']); break
+        except urllib.error.HTTPError as e:
+            if e.code in (429, 500, 503) and attempt < 3: time.sleep(10 * (attempt + 1)); continue
+            print(os.path.basename(f), 'проверка не удалась:', e.code, e.read().decode()[:200].replace(KEY, '***')); break
+        except Exception as e:
+            if attempt < 3: time.sleep(10 * (attempt + 1)); continue
+            print(os.path.basename(f), 'проверка не удалась:', type(e).__name__); break
+    if res is None: continue
     try:
-        r = json.load(urllib.request.urlopen(req, timeout=90)); res = json.loads(r['candidates'][0]['content']['parts'][0]['text'])
+        pass
     except urllib.error.HTTPError as e:
         print(os.path.basename(f), 'проверка не удалась:', e.code, e.read().decode()[:200].replace(KEY, '***')); continue
     except Exception as e:
