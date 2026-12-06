@@ -209,9 +209,17 @@ def rig_parts(sp, tint=None):
     arm_w = int((x1 - x0) * 0.17)
     body = sp.crop((0, neck, w, leg + 4))
     armL = body.crop((x0, sh_y - neck, x0 + arm_w, hand_y - neck)); armR = body.crop((x1 - arm_w, sh_y - neck, x1, hand_y - neck))
-    core = body.copy(); dc = ImageDraw.Draw(core)
+    core = np.asarray(body).copy()                            # тело без рук: место руки закрашивается цветом соседней ткани
+    r0, r1 = sh_y - neck, hand_y - neck
+    inner_l, inner_r = min(w - 1, x0 + arm_w + 2), max(0, x1 - arm_w - 3)
+    for rr in range(max(0, r0), min(core.shape[0], r1)):
+        core[rr, x0:x0 + arm_w, :3] = core[rr, inner_l, :3]; core[rr, x1 - arm_w:x1, :3] = core[rr, inner_r, :3]
+        core[rr, x0:x0 + int(arm_w * 0.35), 3] = 0; core[rr, x1 - int(arm_w * 0.35):x1, 3] = 0   # силуэт тела чуть уже — рукав рисуется сверху
+    # длинная одежда (платье, кафтан) — ноги не разделяются, подол цельный
+    rowa = np.asarray(sp)[..., 3][min(h - 1, leg + 4)] > 0; runs = np.diff(np.r_[0, rowa.astype(int), 0]); lens = np.where(runs == -1)[0] - np.where(runs == 1)[0]
+    robe = len(lens) > 0 and lens.max() > 0.45 * w
     return dict(head=sp.crop((0, 0, w, neck + 6)), body=body, armL=armL, armR=armR, ax0=x0, ax1=x1 - arm_w, arm_w=arm_w,
-                sh_y=sh_y, legL=sp.crop((0, leg, mid, h)), legR=sp.crop((mid, leg, w, h)), neck=neck, leg=leg, mid=mid, w=w, h=h)
+                sh_y=sh_y, legL=sp.crop((0, leg, mid, h)), legR=sp.crop((mid, leg, w, h)), neck=neck, leg=leg, mid=mid, w=w, h=h, robe=robe)
 
 
 def wave_hem(img, amp, phase, start_frac=0.62):
@@ -224,36 +232,41 @@ def wave_hem(img, amp, phase, start_frac=0.62):
     return Image.fromarray(a, 'RGBA')
 
 
-def draw_actor(canvas, a, lt, talk, wind=0.0):
+def draw_actor(canvas, a, lt, talk, wind=0.0, push=None):
+    """push=(направление ±1, сила 0..1, x) — герой толкает предмет: подходит вплотную, наклоняется всем телом к предмету,
+    чуть приседает и шагает вместе с ним. Руки на плоских картинках не выворачиваются (иначе артефакты)."""
     P = a['parts']; x = a['x']; walking = False
     if a.get('walk'):
         x1, t0, t1 = a['walk']; u = (lt - t0) / max(0.1, t1 - t0)
         walking = 0 < u < 1; x = a['x'] + (x1 * BW - a['x']) * (ease(u) if u < 1 else 1.0)
-    ph = lt * 8.0 if walking else 0.0
-    bob = math.sin(lt * 2.1 + a['ph']) * P['h'] * 0.004 - (abs(math.sin(ph)) * P['h'] * 0.016 if walking else 0)
-    if talk: bob -= (0.5 - 0.5 * math.cos(lt * 7.0)) * P['h'] * 0.008        # мягкое, без рывков
-    fy = a['feet'] + bob; left = int(x - P['w'] / 2); top = int(fy - P['h'])
-    shd = a.setdefault('_shadow', Image.new('RGBA', (int(P['w'] * 0.8), 34)))
-    if not a.get('_sh_ok'):
-        ImageDraw.Draw(shd).ellipse([0, 0, shd.width - 1, 33], fill=(60, 40, 20, 70)); a['_shadow'] = shd = shd.filter(ImageFilter.GaussianBlur(5)); a['_sh_ok'] = 1
-    canvas.paste(shd, (int(x - shd.width / 2), int(a['feet']) - 17), shd)
-    lift = P['h'] * 0.03; s_ = math.sin(ph)
-    oL = (s_ * P['w'] * 0.04, -max(0, s_) * lift) if walking else (0, 0)
-    oR = (-s_ * P['w'] * 0.04, -max(0, -s_) * lift) if walking else (0, 0)
-    canvas.paste(P['legL'], (int(left + oL[0]), int(top + P['leg'] + oL[1])), P['legL'])
-    canvas.paste(P['legR'], (int(left + P['mid'] + oR[0]), int(top + P['leg'] + oR[1])), P['legR'])
+    pdir, pk = (push[0], push[1]) if push else (0, 0.0)
+    if push and pk > 0:
+        x = push[2]; walking = walking or pk > 0.6
+    ph = lt * 6.5 if walking else 0.0; s_ = math.sin(ph)
+    bob = math.sin(lt * 2.1 + a['ph']) * P['h'] * 0.004 - (abs(s_) * P['h'] * 0.014 if walking else 0)
+    if talk: bob -= (0.5 - 0.5 * math.cos(lt * 7.0)) * P['h'] * 0.008
+    bob += pk * P['h'] * 0.03                                                   # присел, упираясь
+    # собираем героя на отдельном слое, затем наклоняем целиком у ступней
+    pw, phh = int(P['w'] * 1.8), int(P['h'] * 1.25); lay = Image.new('RGBA', (pw, phh)); ox, oy = (pw - P['w']) // 2, phh - P['h'] - 4
+    lift = P['h'] * 0.03; k_leg = 0.35 if P.get('robe') else 1.0
+    oL = (s_ * P['w'] * 0.04 * k_leg, -max(0, s_) * lift * k_leg) if walking else (0, 0)
+    oR = (-s_ * P['w'] * 0.04 * k_leg, -max(0, -s_) * lift * k_leg) if walking else (0, 0)
+    lay.paste(P['legL'], (int(ox + oL[0]), int(oy + P['leg'] + oL[1])), P['legL'])
+    lay.paste(P['legR'], (int(ox + P['mid'] + oR[0]), int(oy + P['leg'] + oR[1])), P['legR'])
     body = wave_hem(P['body'], wind * 6 + (2 if walking else 0), lt * 3.0 + a['ph'])
-    sway = (-s_ * 1.6 if walking else 0) + math.sin(lt * 1.1 + a['ph']) * 0.4    # плечи в противофазе с ногами
+    sway = (-s_ * 1.4 if walking else 0) + math.sin(lt * 1.1 + a['ph']) * 0.4
     if abs(sway) > 0.05: body = body.rotate(sway, resample=Image.BICUBIC, center=(P['w'] / 2, body.height))
-    canvas.paste(body, (left, top + P['neck']), body)
-    # руки: качаются при ходьбе (против ног), жестикулируют при разговоре
-    swing = (s_ * 7 if walking else 0) + (math.sin(lt * 4.2) * 4 if talk else 0) + math.sin(lt * 1.4 + a['ph']) * 0.8
-    for arm, ax, sgn in ((P['armL'], P['ax0'], 1), (P['armR'], P['ax1'], -1)):
-        r = arm.rotate(sgn * swing, resample=Image.BICUBIC, center=(arm.width / 2, 0))
-        canvas.paste(r, (left + ax, top + P['sh_y']), r)
-    ang = (math.sin(lt * 5.0) * 4.5 if talk else math.sin(lt * 0.9 + a['ph']) * 1.5) + (s_ * 1.8 if walking else 0)
-    hd = P['head'].rotate(ang, resample=Image.BICUBIC, center=(P['w'] / 2, P['neck']))
-    canvas.paste(hd, (left, top), hd)
+    lay.paste(body, (ox, oy + P['neck']), body)
+    ang = (math.sin(lt * 5.0) * 4.5 if talk else math.sin(lt * 0.9 + a['ph']) * 1.5) + (s_ * 1.6 if walking else 0)
+    hd = P['head'].rotate(ang, resample=Image.BICUBIC, center=(P['w'] / 2, P['neck'])); lay.paste(hd, (ox, oy), hd)
+    lean = -pdir * 12 * pk                                                      # наклон всего тела к предмету
+    if abs(lean) > 0.1: lay = lay.rotate(lean, resample=Image.BICUBIC, center=(pw / 2, phh - 4))
+    shd = a.get('_shadow')
+    if shd is None:
+        shd = Image.new('RGBA', (int(P['w'] * 0.8), 34)); ImageDraw.Draw(shd).ellipse([0, 0, shd.width - 1, 33], fill=(60, 40, 20, 70))
+        a['_shadow'] = shd = shd.filter(ImageFilter.GaussianBlur(5))
+    canvas.paste(shd, (int(x - shd.width / 2), int(a['feet']) - 17), shd)
+    canvas.paste(lay, (int(x - pw / 2), int(a['feet'] + bob - phh + 4)), lay)
 
 
 def dust(canvas, lt, seed, n=40, warm=True):
@@ -302,6 +315,13 @@ for k, it in enumerate(timeline):
     it['actors'] = acts; it['pan'] = (-1) ** k
     it['wind'] = sh.get('wind', 1.0 if typ == 'exterior' else 0.12)
 
+for it in timeline:
+    st = it['shot'].get('stone')
+    if st and 'move' in st:
+        names = [a['name'] for a in it['actors']]
+        if not st.get('by'): QA_ERR.append(f'{it["shot"]["id"]}: камень двигается сам — нужен герой, который его толкает (by)')
+        for nm in st.get('by', []):
+            if nm not in names: QA_ERR.append(f'{it["shot"]["id"]}: толкает {nm}, но его нет в кадре')
 if QA_ERR:
     print('ПРОВЕРКА КАДРОВ НЕ ПРОЙДЕНА:'); [print(' -', e) for e in QA_ERR]; sys.exit(1)
 print('проверка кадров: предметы стоят на земле')
@@ -346,15 +366,28 @@ for f_ in (sorted(want) if PREVIEW else rng_frames):
             sx = st['x']
             if 'move' in st: x1, t0, t1 = st['move']; sx = sx + (x1 - sx) * ease((lt - t0) / (t1 - t0))
             cx_, cy_ = sx * BW, BH * 0.86; dd = ImageDraw.Draw(canvas)
-            dd.ellipse([cx_ - 70, cy_ - 8, cx_ + 70, cy_ + 14], fill=(150, 115, 80))
-            dd.polygon([(cx_ - 62, cy_ + 4), (cx_ - 50, cy_ - 40), (cx_ - 10, cy_ - 62), (cx_ + 38, cy_ - 52), (cx_ + 64, cy_ - 12), (cx_ + 58, cy_ + 6)], fill=(150, 145, 140), outline=(40, 44, 66))
-            dd.line([(cx_ - 30, cy_ - 40), (cx_ + 10, cy_ - 48)], fill=(185, 180, 175), width=6)
+            dd.ellipse([cx_ - 62, cy_ - 8, cx_ + 62, cy_ + 12], fill=(150, 115, 80))
+            rot = (sx - st['x']) * BW / 55.0                     # повернулся ровно на пройденный путь (катится, а не скользит)
+            pts = [(-58, 4), (-46, -36), (-8, -56), (34, -46), (58, -10), (52, 6)]
+            cxr, cyr = cx_, cy_ - 25
+            P2 = [(cxr + (px) * math.cos(rot) - (py + 25) * math.sin(rot), cyr + (px) * math.sin(rot) + (py + 25) * math.cos(rot)) for px, py in pts]
+            dd.polygon(P2, fill=(150, 145, 140), outline=(40, 44, 66)); dd.line([P2[1], P2[2]], fill=(185, 180, 175), width=6)
     else:
         canvas = it['base'].copy()
     speaking = next((l for l in it['lines'] if l['t0'] <= lt <= l['t1']), None)
+    pushers = {}
+    st = it['shot'].get('stone')
+    if st and 'move' in st:
+        x1, t0, t1 = st['move']; sx = st['x'] + (x1 - st['x']) * ease((lt - t0) / (t1 - t0)); dr = 1 if x1 > st['x'] else -1
+        k_ = min(ease((lt - t0 + 0.6) / 0.6), ease((t1 + 0.6 - lt) / 0.6))          # подошли, упёрлись, толкают, отпустили
+        acc = 40                                              # руки касаются камня
+        for nm in st.get('by', []):
+            a_ = next((a for a in it['actors'] if a['name'] == nm), None)
+            if not a_: continue
+            acc += a_['parts']['w'] * 0.42; pushers[nm] = (dr, k_, sx * BW - dr * acc); acc += a_['parts']['w'] * 0.30
     for a in sorted(it['actors'], key=lambda a: a['feet']):
         talk = bool(speaking and ACTOR_OF.get(speaking['who']) == a['name'])
-        draw_actor(canvas, a, lt, talk, it['wind'])
+        draw_actor(canvas, a, lt, talk, it['wind'], pushers.get(a['name']))
     if it['shot'].get('light') in ('lamp', 'night_lamp', 'evening'): dust(canvas, lt, idx, 35)
     ue = ease(u)                                              # камера — плавный старт и остановка
     cw, ch = BW / (1.0 + 0.06 * ue) / 1.12, BH / (1.0 + 0.06 * ue) / 1.12
@@ -383,21 +416,41 @@ SR = 24000; NS = int(TOTAL * SR) + SR; mix = np.zeros(NS); rng = np.random.defau
 def bandnoise(n, lo, hi):
     x = np.fft.rfft(rng.normal(0, 1, n)); fr_ = np.fft.rfftfreq(n, 1 / SR); x[(fr_ < lo) | (fr_ > hi)] = 0
     y = np.fft.irfft(x, n); return y / (np.abs(y).max() + 1e-9)
+import glob as _g
+def samples(topic):
+    out = []
+    for f in sorted(_g.glob(f'{A}/sounds/{topic}_*.wav')):
+        sr_, w_ = wavfile.read(f); w_ = w_.astype(float); w_ /= (np.abs(w_).max() + 1e-9); out.append(w_)
+    return out
+SND = {k: samples(k) for k in ('birds', 'crickets', 'wind', 'fire', 'stone', 'steps')}
+def place(dst, w_, i0, gain):
+    n_ = min(len(w_), len(dst) - i0)
+    if n_ > 0: dst[i0:i0 + n_] += w_[:n_] * gain
+def loop(w_, n_):
+    return np.tile(w_, n_ // len(w_) + 1)[:n_] if len(w_) else np.zeros(n_)
 for it in timeline:
     i0, n = int(it['t'] * SR), int(it['dur'] * SR); amb = it['shot'].get('amb', 'wind'); tt = np.arange(n) / SR
-    if amb == 'wind': s = bandnoise(n, 80, 900) * (0.5 + 0.5 * np.sin(tt * 0.6) ** 2) * 0.10
-    elif amb == 'room': s = bandnoise(n, 60, 300) * 0.03 + (rng.random(n) > 0.9993) * rng.normal(0, 0.25, n)
-    elif amb == 'crickets':
-        s = bandnoise(n, 100, 600) * 0.04
-        for c in range(int(it['dur'] * 1.8)):
-            st = rng.integers(0, max(1, n - SR)); L = int(0.35 * SR); e = np.arange(L) / SR
-            s[st:st + L] += np.sin(2 * np.pi * 4200 * e) * (np.sin(2 * np.pi * 28 * e) > 0) * np.hanning(L) * 0.05
-    else:  # birds
-        s = bandnoise(n, 100, 1500) * 0.04
-        for c in range(int(it['dur'] * 1.2)):
-            st = rng.integers(0, max(1, n - SR)); L = int(rng.uniform(0.08, 0.2) * SR); e = np.arange(L) / SR
-            f0 = rng.uniform(2500, 4200); s[st:st + L] += np.sin(2 * np.pi * (f0 + 900 * np.sin(2 * np.pi * 9 * e)) * e) * np.hanning(L) * 0.07
-    fade = np.minimum(1, np.minimum(tt / 0.4, (it['dur'] - tt) / 0.4)); mix[i0:i0 + n] += s[:len(mix) - i0] * fade[:len(mix) - i0]
+    s_ = np.zeros(n)
+    # тихий фон: настоящий ветер (если нет записи — мягкий шум без писка)
+    s_ += loop(SND['wind'][0], n) * 0.05 if SND['wind'] else bandnoise(n, 80, 600) * 0.025
+    if amb == 'crickets' and SND['crickets']: s_ += loop(SND['crickets'][0], n) * 0.05
+    if amb == 'room' and SND['fire']: s_ += loop(SND['fire'][0], n) * 0.05
+    if amb == 'birds' and SND['birds']:                     # птицы — редко: короткий отрывок раз в 12–20 с
+        t_ = rng.uniform(1, 5)
+        while t_ < it['dur'] - 3:
+            w_ = SND['birds'][int(rng.integers(len(SND['birds'])))]; L_ = int(rng.uniform(2, 3.5) * SR)
+            st = int(rng.uniform(0, max(1, len(w_) - L_))); seg = w_[st:st + L_]; seg = seg * np.hanning(len(seg))
+            place(s_, seg, int(t_ * SR), 0.06); t_ += rng.uniform(12, 20)
+    st_ = it['shot'].get('stone')                           # скрежет камня, пока его толкают
+    if st_ and 'move' in st_ and SND['stone']:
+        x1, t0, t1 = st_['move']; w_ = loop(SND['stone'][0], int((t1 - t0) * SR)); w_ *= np.hanning(len(w_)) ** 0.3
+        place(s_, w_, int(t0 * SR), 0.12)
+    for spec in it['shot'].get('actors', []):               # шаги по песку во время ходьбы
+        if len(spec) > 4 and isinstance(spec[4], dict) and 'walk' in spec[4] and SND['steps']:
+            _, t0, t1 = spec[4]['walk']; k_ = t0
+            while k_ < t1:
+                w_ = SND['steps'][0]; st = int(rng.uniform(0, max(1, len(w_) - SR // 3))); place(s_, w_[st:st + SR // 4] * np.hanning(SR // 4), int(k_ * SR), 0.05); k_ += 0.39
+    fade = np.minimum(1, np.minimum(tt / 0.4, (it['dur'] - tt) / 0.4)); mix[i0:i0 + n] += (s_ * fade)[:len(mix) - i0]
 speech = np.zeros(NS)
 for it in timeline:
     for l in it['lines']:

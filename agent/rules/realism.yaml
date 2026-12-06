@@ -67,3 +67,16 @@ placement:                            # правила расстановки (�
   no_baked_shadow_in_sprites: true    # у картинок из Gemini убирается их белая/серая тень-круг под ногами
   no_background_holes: true           # белые «дыры» фона внутри картинок (между ног, между стволов) удаляются
   review_frames_before_release: true  # перед выпуском — кадры-превью каждой сцены проверяются (код + зрение)
+
+actions:                              # движения предметов и тела (проверяются кодом перед рендером)
+  objects_move_only_by_actor: true    # предмет не двигается сам: у движения всегда есть герой-исполнитель (by), он в кадре
+  push: {approach_then_contact: true, body_lean_deg: 10-12, crouch: 3%, steps_with_object: true, speed: walking, object_rolls_with_distance: true}
+  flat_sprite_limbs: no_rotation        # руки плоских картинок не выворачивать (артефакты); сложные позы — отдельные картинки-позы из Gemini
+  pose_library_todo: [push, carry, wave, sit, pray_hands_raised]   # агент дорисует позы героев в Gemini
+  carry: {hands_on_object: true, object_moves_with_hands: true}
+  pull: {lean_back_deg: 6-10, arms_extended: true}
+  ramp_in_out_s: 0.6                  # упёрся → толкает → отпустил, без рывков
+  sound_matches_action: true          # скрежет камня только пока его толкают, шаги — только когда идут
+sound:
+  no_synthetic_chirps: true           # синтетический писк запрещён; природа — только настоящие записи CC0
+  birds: rare_short_2_3s_every_12_20s
