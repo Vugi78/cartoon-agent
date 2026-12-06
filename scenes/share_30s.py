@@ -10,7 +10,8 @@ from agent.engine.paint import rgb, shade, mix, ip, ink_poly, OUTLINE
 from agent.engine.motion import keyframes, seg
 from agent.engine.lighting import Light, _Q
 from agent.engine.camera import Shot, compose_far
-from agent.engine.rig import Character
+from agent.engine.rig import Character as PaintCharacter
+from agent.engine.rig_toon import ToonCharacter as Character
 from agent.engine import generators as gen
 from agent.engine.qa import QA
 
@@ -119,8 +120,11 @@ ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '
                        '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '18', '-pix_fmt', 'yuv420p', os.path.join(OUT, 'clip.mp4')],
                       stdin=subprocess.PIPE)
 dt = 1 / FPS; stills = {3.0: 'market', CUT + 7.8: 'offer_son', CUT + 13.0: 'offer_dad', CUT + 16.0: 'final'}
+PREVIEW = os.environ.get('PREVIEW')
 for fi in range(int(DUR * FPS)):
     t = fi * dt
+    if PREVIEW and not any(abs(t - ts) < 0.6 for ts in stills):
+        continue
     wind = 10 * math.sin(t * 1.7) + 6 * math.sin(t * 3.1)
     infos = []
     if t < CUT:
@@ -214,7 +218,7 @@ for fi in range(int(DUR * FPS)):
         gen.dust(d, t, W, H)
     qa.check(fi, infos, shot.crop_box(), light)
     frame = post(shot.render(canvas, (OW, OH)), t)
-    ff.stdin.write(frame.tobytes())
+    if not PREVIEW: ff.stdin.write(frame.tobytes())
     for ts, name in stills.items():
         if abs(t - ts) < dt / 2: frame.save(os.path.join(OUT, f'{name}.png'))
     if fi % 120 == 0: print(f'кадр {fi}/{int(DUR * FPS)}', flush=True)

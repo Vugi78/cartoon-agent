@@ -12,7 +12,11 @@
 - Тест 30 с (scenes/share_30s.py): рынок → двор, ходьба, приседание, передача предметов, камера, звук; рендер на сервере ~5 мин,
   результат — ветка `renders`. Проблема: мужской голос edge-tts (Dmitry) отказывает → нужен запасной Piper с мужским голосом.
 
+- Персонажи в стиле владельца (agent/engine/rig_toon.py): круглая голова, ровный контур, плоские цвета, две точки.
+- Разнообразие серий: agent/rules/variety.yaml + agent/variety.py (каждая серия не похожа на 6 предыдущих).
+
 ## Дальше (по порядку)
+0. Добавлять новые локации по списку variety.yaml (сейчас готовы market, courtyard); время суток и погода в генераторах.
 1. Владелец: сохранить `YOUTUBE_CLIENT_SECRET` (если спрятан — удалить лишний secret и создать новый) и
    `YOUTUBE_REFRESH_TOKEN` (OAuth Playground, права youtube.upload + youtube.readonly). Проверка: workflow `youtube-check`.
 2. Сборка серии из сценария (agent/render_scene.py, list_scenes.py, assemble.py для render.yml).
