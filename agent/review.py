@@ -25,8 +25,16 @@ def pick_model():
 MODEL = pick_model(); print('модель проверки:', MODEL)
 import time
 T0 = time.time(); BUDGET = int(os.environ.get('REVIEW_BUDGET_S', '300'))   # не дольше 5 минут на всю проверку
+# бесплатный лимит маленький: все кадры собираются в 1–2 листа, и Gemini смотрит лист целиком
+from PIL import Image
+files = sorted(glob.glob(sys.argv[1])); sheets = []
+for k in range(0, len(files), 20):
+    part = files[k:k + 20]; cols = 5; rows = (len(part) + cols - 1) // cols
+    sh = Image.new('RGB', (cols * 640, rows * 360), 'white')
+    for i, f in enumerate(part): sh.paste(Image.open(f).convert('RGB').resize((640, 360)), ((i % cols) * 640, (i // cols) * 360))
+    path = f'/tmp/review_sheet_{k // 20}.png'; sh.save(path); sheets.append(path)
 bad = 0
-for f in sorted(glob.glob(sys.argv[1])):
+for f in sheets:
     if time.time() - T0 > BUDGET:
         print('время проверки зрением вышло — остальные кадры пропущены'); break
     body = {'contents': [{'parts': [{'text': RULES}, {'inline_data': {'mime_type': 'image/png', 'data': base64.b64encode(open(f, 'rb').read()).decode()}}]}],
