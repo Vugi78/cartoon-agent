@@ -2,7 +2,7 @@ name: voice-sample2
 on:
   push:
     branches: [main]
-    paths: ['agent/voice/qwen_sample.py', 'agent/voice/chatterbox_sample.py', '.github/workflows/voice-sample2.yml']
+    paths: ['agent/voice/**', '.github/workflows/voice-sample2.yml']
   workflow_dispatch:
 permissions:
   contents: write
@@ -27,7 +27,7 @@ jobs:
       - uses: actions/setup-python@v5
         with: {python-version: '3.11'}
       - run: sudo apt-get install -y -qq ffmpeg > /dev/null
-      - run: pip install -q chatterbox-tts soundfile
+      - run: pip install -q chatterbox-tts soundfile omegaconf
       - run: python3 agent/voice/chatterbox_sample.py
       - run: |
           mkdir /tmp/s && cp sample_cb.mp3 /tmp/s/ && cd /tmp/s && git init -q -b samples-cb && git add -A
