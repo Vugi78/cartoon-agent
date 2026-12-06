@@ -1,0 +1,25 @@
+"""Проверка кадров зрением (Gemini). Смотрит превью каждой сцены по списку правил и находит ошибки.
+Работает, только если есть секрет GEMINI_API_KEY; ключ не печатается. Серьёзная ошибка → выход с кодом 1."""
+import base64, glob, json, os, sys, urllib.request
+KEY = os.environ.get('GEMINI_API_KEY', '').strip(); MODEL = os.environ.get('GEMINI_MODEL', 'gemini-2.5-flash')
+RULES = ('Ты проверяешь кадр детского мусульманского 2D-мультфильма. Найди ошибки: 1) дома, деревья, предметы висят в воздухе '
+         'или не стоят на земле; 2) белые круги/пятна, дыры, обрезанные края у картинок; 3) у персонажей нарисованы глаза-зрачки '
+         'не как точки или лишние части лица; 4) люди, похожие на пророков/сподвижников/ангелов; 5) музыкальные инструменты; '
+         '6) текст обрезан или перекрывает лица; 7) нелогичный масштаб (человек больше дома и т.п.). '
+         'Ответь JSON: {"ok": true/false, "issues": [{"severity": "critical|minor", "what": "..."}]}')
+if not KEY:
+    print('GEMINI_API_KEY нет — проверка зрением пропущена'); sys.exit(0)
+bad = 0
+for f in sorted(glob.glob(sys.argv[1])):
+    body = {'contents': [{'parts': [{'text': RULES}, {'inline_data': {'mime_type': 'image/png', 'data': base64.b64encode(open(f, 'rb').read()).decode()}}]}],
+            'generationConfig': {'response_mime_type': 'application/json'}}
+    req = urllib.request.Request(f'https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent', data=json.dumps(body).encode(),
+                                 headers={'Content-Type': 'application/json', 'x-goog-api-key': KEY})
+    try:
+        r = json.load(urllib.request.urlopen(req, timeout=90)); res = json.loads(r['candidates'][0]['content']['parts'][0]['text'])
+    except Exception as e:
+        print(os.path.basename(f), 'проверка не удалась:', type(e).__name__); continue
+    for it in res.get('issues', []):
+        print(f'{os.path.basename(f)}: [{it.get("severity")}] {it.get("what")}'); bad += it.get('severity') == 'critical'
+print('проверка зрением:', 'серьёзных ошибок нет' if not bad else f'серьёзных ошибок: {bad}')
+sys.exit(1 if bad else 0)

@@ -3,6 +3,7 @@
 import sys, os, json, numpy as np, soundfile as sf, torch
 ep = sys.argv[1]; D = f'episodes/{ep}'; S = json.load(open(f'{D}/script.json'))
 os.makedirs(f'{D}/tts', exist_ok=True)
+SH = next((a.split('=')[1] for a in sys.argv if a.startswith('--shard=')), '0/1'); SI, SN = map(int, SH.split('/'))
 if os.path.exists(f'{D}/tts/durations.json') and '--force' not in sys.argv:
     print('озвучка уже есть'); sys.exit(0)
 SIL = {'Рассказчик': ('aidar', 'slow', 'medium'), 'Дедушка': ('aidar', 'slow', 'low'), 'Отец': ('eugene', 'medium', 'medium'),
@@ -14,9 +15,11 @@ vc = None
 if os.path.exists('agent/voices/father_ref20.wav'):
     from chatterbox.vc import ChatterboxVC
     vc = ChatterboxVC.from_pretrained(device='cpu')
-dur = {}
+dur = {}; n_line = -1
 for shot in S['shots']:
     for i, (who, text) in enumerate(shot.get('lines', [])):
+        n_line += 1
+        if n_line % SN != SI: continue                    # своя часть реплик (параллельная озвучка)
         key = f'{shot["id"]}_{i}'; out = f'{D}/tts/{key}.wav'
         spk, rate, pitch = SIL.get(who, SIL['Рассказчик'])
         a = sil.apply_tts(ssml_text=f'<speak><prosody rate="{rate}" pitch="{pitch}">{text}</prosody></speak>', speaker=spk, sample_rate=24000).numpy()
@@ -36,4 +39,4 @@ for shot in S['shots']:
             subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', 'r.wav', '-ar', '24000', 'r2.wav'], check=True); w, _ = sf.read('r2.wav')
         w = w / max(1e-6, np.abs(w).max()) * 0.9
         sf.write(out, w, 24000); dur[key] = round(len(w) / 24000, 2); print('ok', key, who, dur[key], flush=True)
-json.dump(dur, open(f'{D}/tts/durations.json', 'w'), ensure_ascii=False, indent=1)
+json.dump(dur, open(f'{D}/tts/durations_{SI}.json' if SN > 1 else f'{D}/tts/durations.json', 'w'), ensure_ascii=False, indent=1)

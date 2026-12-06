@@ -152,6 +152,39 @@ def apply_light(fr, kind, k_out=0.0):
     return Image.fromarray(np.clip(a, 0, 255).astype(np.uint8))
 
 
+def rig_parts(sp):
+    """Голова (над шеей) отдельно от тела, ноги (нижние 22%) — на левую и правую половины."""
+    a = np.asarray(sp)[..., 3] > 0; h = sp.height
+    widths = a.sum(1); top = int(h * 0.14); bot = int(h * 0.48)
+    neck = top + int(np.argmin(widths[top:bot] + (widths[top:bot] == 0) * 10 ** 6)) if bot > top else int(h * 0.33)
+    leg = int(h * 0.80); cols = np.where(a[leg:].any(0))[0]; mid = int((cols[0] + cols[-1]) / 2) if len(cols) else sp.width // 2
+    head = sp.crop((0, 0, sp.width, neck + 6)); body = sp.crop((0, neck, sp.width, leg + 4))
+    legL = sp.crop((0, leg, mid, h)); legR = sp.crop((mid, leg, sp.width, h))
+    return dict(head=head, body=body, legL=legL, legR=legR, neck=neck, leg=leg, mid=mid, w=sp.width, h=h)
+
+
+def draw_actor(canvas, a, lt, talk):
+    P = a['parts']; x = a['x']; walking = False
+    if a.get('walk'):
+        x1, t0, t1 = a['walk']; u = min(1, max(0, (lt - t0) / max(0.1, t1 - t0)))
+        walking = 0 < u < 1; x = a['x'] + (x1 * BW - a['x']) * (u * u * (3 - 2 * u))
+    ph = lt * 9.0 if walking else 0.0
+    bob = math.sin(lt * 2.1 + a['ph']) * P['h'] * 0.004 - (abs(math.sin(ph)) * P['h'] * 0.018 if walking else 0)
+    if talk: bob -= abs(math.sin(lt * 7.0)) * P['h'] * 0.010
+    fy = a['feet'] + bob; left = int(x - P['w'] / 2); top = int(fy - P['h'])
+    sh_ = Image.new('RGBA', (int(P['w'] * 0.8), 34)); ImageDraw.Draw(sh_).ellipse([0, 0, sh_.width - 1, 33], fill=(60, 40, 20, 70))
+    canvas.paste(sh_.filter(ImageFilter.GaussianBlur(5)), (int(x - sh_.width / 2), int(a['feet']) - 17), sh_.filter(ImageFilter.GaussianBlur(5)))
+    lift = P['h'] * 0.03
+    oL = (math.sin(ph) * P['w'] * 0.04, -max(0, math.sin(ph)) * lift) if walking else (0, 0)
+    oR = (-math.sin(ph) * P['w'] * 0.04, -max(0, -math.sin(ph)) * lift) if walking else (0, 0)
+    canvas.paste(P['legL'], (int(left + oL[0]), int(top + P['leg'] + oL[1])), P['legL'])
+    canvas.paste(P['legR'], (int(left + P['mid'] + oR[0]), int(top + P['leg'] + oR[1])), P['legR'])
+    canvas.paste(P['body'], (left, top + P['neck']), P['body'])
+    ang = (math.sin(lt * 5.5) * 5 if talk else math.sin(lt * 0.9 + a['ph']) * 1.5) + (math.sin(ph) * 2 if walking else 0)
+    hd = P['head'].rotate(ang, resample=Image.BICUBIC, center=(P['w'] / 2, P['neck']), expand=False)
+    canvas.paste(hd, (left, top), hd)
+
+
 # ---------- таймлайн ----------
 timeline, t = [], 0.0
 for sh in S['shots']:
@@ -170,9 +203,13 @@ for k, it in enumerate(timeline):
     elif typ == 'exterior': it['base'] = exterior(sh)
     else: it['base'] = cover(Image.open(f'{A}/scenery/{sh["bg"]}').convert('RGB'), BW, BH)
     acts = []
-    for name, xf, rel, _ in sh.get('actors', []):
+    for spec_ in sh.get('actors', []):
+        name, xf, rel = spec_[0], spec_[1], spec_[2]
         hh = BH * (0.56 if typ != 'exterior' else 0.48) * rel
-        acts.append(dict(name=name, sp=sprite(f'{A}/characters/{name}.png', hh), x=xf * BW, feet=BH * 0.94, ph=rnd.random() * 6))
+        sp_ = sprite(f'{A}/characters/{name}.png', hh)
+        acts.append(dict(name=name, sp=sp_, parts=rig_parts(sp_), x=xf * BW, feet=BH * 0.94, ph=rnd.random() * 6))
+    for a_, spec in zip(acts, sh.get('actors', [])):
+        if len(spec) > 4 and isinstance(spec[4], dict) and 'walk' in spec[4]: a_['walk'] = spec[4]['walk']   # [x_цель, t0, t1]
     it['actors'] = acts; it['pan'] = (-1) ** k
 
 if QA_ERR:
@@ -206,17 +243,9 @@ for f_ in (sorted(want) if PREVIEW else range(N)):
     it = timeline[idx]; lt = tg - it['t']; u = lt / it['dur']
     canvas = it['base'].copy()
     speaking = next((l for l in it['lines'] if l['t0'] <= lt <= l['t1']), None)
-    for a in it['actors']:
-        talk = speaking and ACTOR_OF.get(speaking['who']) == a['name']
-        bob = math.sin(lt * 2.1 + a['ph']) * a['sp'].height * 0.004
-        sq = 1.0
-        if talk:
-            bob += abs(math.sin(lt * 7.0)) * a['sp'].height * -0.012; sq = 1 + 0.012 * math.sin(lt * 14)
-        sp = a['sp'] if sq == 1.0 else a['sp'].resize((a['sp'].width, int(a['sp'].height * sq)), Image.BILINEAR)
-        cx, fy = int(a['x']), int(a['feet'] + bob)
-        sh_ = Image.new('RGBA', (int(sp.width * 0.8), 34)); ImageDraw.Draw(sh_).ellipse([0, 0, sh_.width - 1, 33], fill=(60, 40, 20, 70)); sh_ = sh_.filter(ImageFilter.GaussianBlur(5))
-        canvas.paste(sh_, (cx - sh_.width // 2, int(a['feet']) - 17), sh_)
-        canvas.paste(sp, (cx - sp.width // 2, fy - sp.height), sp)
+    for a in sorted(it['actors'], key=lambda a: a['feet']):
+        talk = bool(speaking and ACTOR_OF.get(speaking['who']) == a['name'])
+        draw_actor(canvas, a, lt, talk)
     cw, ch = BW / (1.0 + 0.06 * u) / 1.12 * 1.0 * 1.0, BH / (1.0 + 0.06 * u) / 1.12
     cx0 = (BW - cw) / 2 + it['pan'] * (BW - cw) * 0.45 * (u - 0.5); cy0 = (BH - ch) / 2
     fr = canvas.resize((W, H), Image.BILINEAR, box=(cx0, cy0, cx0 + cw, cy0 + ch))
