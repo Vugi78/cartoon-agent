@@ -9,6 +9,20 @@ RULES = ('Ты проверяешь кадр детского мусульман
          'Ответь JSON: {"ok": true/false, "issues": [{"severity": "critical|minor", "what": "..."}]}')
 if not KEY:
     print('GEMINI_API_KEY нет — проверка зрением пропущена'); sys.exit(0)
+def pick_model():
+    """Выбрать доступную модель Flash с поддержкой картинок (имена моделей меняются)."""
+    try:
+        req = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200', headers={'x-goog-api-key': KEY})
+        ms = [m['name'].split('/')[-1] for m in json.load(urllib.request.urlopen(req, timeout=30))['models']
+              if 'generateContent' in m.get('supportedGenerationMethods', [])]
+        good = [m for m in ms if 'flash' in m and not any(x in m for x in ('tts', 'image', 'live', 'audio', 'lite', 'exp'))]
+        print('доступные модели:', ', '.join(good[:6]))
+        return MODEL if MODEL in ms else (sorted(good)[-1] if good else MODEL)
+    except urllib.error.HTTPError as e:
+        print('список моделей недоступен:', e.code, e.read().decode()[:200].replace(KEY, '***')); return MODEL
+
+
+MODEL = pick_model(); print('модель проверки:', MODEL)
 bad = 0
 for f in sorted(glob.glob(sys.argv[1])):
     body = {'contents': [{'parts': [{'text': RULES}, {'inline_data': {'mime_type': 'image/png', 'data': base64.b64encode(open(f, 'rb').read()).decode()}}]}],
@@ -17,6 +31,8 @@ for f in sorted(glob.glob(sys.argv[1])):
                                  headers={'Content-Type': 'application/json', 'x-goog-api-key': KEY})
     try:
         r = json.load(urllib.request.urlopen(req, timeout=90)); res = json.loads(r['candidates'][0]['content']['parts'][0]['text'])
+    except urllib.error.HTTPError as e:
+        print(os.path.basename(f), 'проверка не удалась:', e.code, e.read().decode()[:200].replace(KEY, '***')); continue
     except Exception as e:
         print(os.path.basename(f), 'проверка не удалась:', type(e).__name__); continue
     for it in res.get('issues', []):
