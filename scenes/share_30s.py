@@ -186,13 +186,13 @@ for fi in range(int(DUR * FPS)):
         hy = GIRL_Y - girl.h * (.40 + .17 * offer_s + .31 * offer_d)
         # Юсуф: тянется к корзинке, берёт финик, подносит к груди
         reach_s = seg(tb, 7.0, 7.6) - seg(tb, 7.6, 8.2)
-        s_rest = (SON_X + son.h * .195, SON_Y - son.h * .37)   # рука свободно висит
+        s_rest = (SON_X + son.h * .177, SON_Y - son.h * .34)   # рука свободно висит
         s_target = (s_rest[0] + (hx - 6 - s_rest[0]) * reach_s, s_rest[1] + (hy + 40 - s_rest[1]) * reach_s)
         has_date_s = tb >= 7.6
         # Отец: наклоняется (приседает), берёт финик
         reach_d = seg(tb, 12.6, 13.2) - seg(tb, 13.2, 13.8)
         bend = reach_d * 0.14
-        d_rest = (fx - father.h * .195, DAD_Y - father.h * .37)   # кисть свободно у бедра
+        d_rest = (fx - father.h * .177, DAD_Y - father.h * .34)   # кисть свободно у бедра
         d_target = (d_rest[0] + (hx + 6 - d_rest[0]) * reach_d, d_rest[1] + (hy + 40 - d_rest[1]) * reach_d)
         has_date_d = tb >= 13.2
         joy_s = seg(tb, 8.2, 8.6) - seg(tb, 9.6, 10.0) + seg(tb, 14.6, 15.0)

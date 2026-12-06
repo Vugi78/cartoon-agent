@@ -1,0 +1,21 @@
+# Персонажи — точная копия стиля из образца владельца (SafeToon). Менять можно ТОЛЬКО одежду и головной убор.
+reference: образец владельца канала (видео с персонажами-строителями)
+view: front                      # всегда анфас, лёгкий поворот только точками глаз
+proportions:                     # доли полного роста h (от низа обуви), заданы в rig_toon.ToonCharacter.P
+  head_r: 0.16                   # большая круглая голова
+  neck: short_visible            # короткая шея
+  torso: short_rounded           # короткое тело со скруглёнными плечами, ширина 0.33h
+  arms: thin_tubes_from_shoulder_corners
+  hands: small_round             # круглые кисти без пальцев
+  legs: long_straight_tubes      # длинные прямые ноги с маленьким зазором
+  shoes: dark_ovals
+  outline: uniform_navy_0.015h   # ровный тёмно-синий контур, плоские цвета
+face: two_dots_only              # глаза — две точки; нос и рот не рисуются
+motion:
+  idle: arms_hang_along_body_slight_sway
+  walk: legs_scissor_from_hip    # ноги «ножницами» от бедра, ступни на земле
+  walk_lead_arm: direction_side  # идёт влево — вынесена левая (на экране) рука, вправо — правая
+  reach: elbow_down_and_out
+  bend: lean_torso_small_knee_bend   # без широкого приседа «колени врозь»
+changeable_only: [garment, head, colors_of_clothes]
+qa: [elbow_inward, elbow_raised_hand_low, reach, cut_head, costume_consistency]
