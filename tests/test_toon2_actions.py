@@ -3,14 +3,17 @@ python3 tests/test_toon2_actions.py [--sheet /tmp/actions.png]"""
 import sys, math
 sys.path.insert(0, 'agent')
 from PIL import Image, ImageDraw
-from toon2.chars import yusuf
+from toon2.chars import yusuf, ahmad, halima, maryam
 from toon2 import actions as A, qa
 
 G = 600; ch = yusuf(320); errs = []
+CAST_T = [yusuf(320), maryam(300), ahmad(450), halima(420)]
 STEPS = 60
 
 
 def check_all():
+  global ch
+  for ch in CAST_T:
     for face in (1, -1):
         x = 640
         sl = qa.SlideCheck()
