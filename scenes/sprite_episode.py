@@ -16,7 +16,7 @@ W, H, FPS = 1920, 1080, 30          # 30 кадров/с — плавнее
 BW, BH = int(W * 1.12), int(H * 1.12)
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 FONT_R = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-ACTOR_OF = {'Марьям': 'maryam', 'Юсуф': 'yusuf', 'Дедушка': 'mahmud', 'Мама': 'amina', 'Халима': 'halima', 'Отец': 'ahmad', 'Тимур': 'timur'}
+ACTOR_OF = {'Марьям': 'maryam', 'Юсуф': 'yusuf', 'Дедушка': 'mahmud', 'Мама': 'amina', 'Халима': 'halima', 'Отец': 'ahmad', 'Тимур': 'timur', 'Хасан': 'hasan'}
 rnd = random.Random(7)
 
 
@@ -333,7 +333,7 @@ def place_free(bg, acts):
             c_ = 0.0 if bg is None else clutter(bg, x, w, a['feet'], h)
             if dx == 0: a['_c0'] = c_
             if c_ < 0.30: best = x; break
-        if best is None: QA_ERR.append(f"{a['name']}: нет свободного места на полу — стоит на предмете фона")
+        if best is None: QA_ERR.append(f"{a.get('_shot', '')} {a['name']}: нет свободного места на полу — стоит на предмете фона")
         else:
             if abs(best - a['x']) > 1: print(f"  {a['name']}: сдвинут на {best - a['x']:+.0f} px — на месте был предмет фона (занято {a.get('_c0', 0):.2f})")
             a['x'] = best
@@ -355,7 +355,7 @@ for k, it in enumerate(timeline):
     for a_, spec in zip(acts, sh.get('actors', [])):
         if len(spec) > 4 and isinstance(spec[4], dict) and 'walk' in spec[4]: a_['walk'] = spec[4]['walk']   # [x_цель, t0, t1]
     st_ = sh.get('stone') or {}
-    for a_ in acts: a_['_pusher'] = a_['name'] in st_.get('by', []) and 'move' in st_
+    for a_ in acts: a_['_shot'] = sh['id']; a_['_pusher'] = a_['name'] in st_.get('by', []) and 'move' in st_
     if acts: place_free(None if isinstance(it['base'], dict) else it['base'], acts)
     it['actors'] = acts; it['pan'] = (-1) ** k
     it['wind'] = sh.get('wind', 1.0 if typ == 'exterior' else 0.12)
@@ -373,12 +373,21 @@ if QA_ERR:
 print('проверка кадров: предметы стоят на земле')
 
 # ---------- субтитры ----------
-def subtitle(fr, who, text):
+def subtitle(fr, who, text, prog=0.0):
+    """Субтитры не выше двух строк: длинная реплика показывается страницами по ходу речи."""
     d = ImageDraw.Draw(fr); f = font(34); words = (f'{who}: ' + text).split(); rows, cur = [], ''
     for w_ in words:
         if d.textlength(cur + ' ' + w_, font=f) > W * 0.78 and cur: rows.append(cur); cur = w_
         else: cur = (cur + ' ' + w_).strip()
-    rows.append(cur); y = H - 40 - 46 * len(rows)
+    rows.append(cur)
+    if len(rows) > 2:
+        pages = [rows[i:i + 2] for i in range(0, len(rows), 2)]; nch = [sum(len(r) for r in pg) for pg in pages]
+        acc, k = 0, 0
+        for k, c in enumerate(nch):
+            acc += c
+            if prog * sum(nch) <= acc: break
+        rows = pages[k]
+    y = H - 40 - 46 * len(rows)
     ov = Image.new('RGBA', fr.size); do = ImageDraw.Draw(ov)
     do.rounded_rectangle([W * 0.08, y - 14, W * 0.92, H - 26], radius=20, fill=(20, 20, 30, 140))
     fr.paste(ov, (0, 0), ov); d = ImageDraw.Draw(fr)
@@ -443,7 +452,7 @@ for f_ in (sorted(want) if PREVIEW else rng_frames):
     cx0 = (BW - cw) / 2 + it['pan'] * (BW - cw) * 0.45 * (ue - 0.5); cy0 = (BH - ch) / 2
     fr = canvas.resize((W, H), Image.BILINEAR, box=(cx0, cy0, cx0 + cw, cy0 + ch))
     fr = apply_light(fr, it['shot'].get('light', 'day'), k_out=ease((u - 0.25) / 0.15), flick=0.08 * math.sin(lt * 11) + 0.05 * math.sin(lt * 23))
-    if speaking: subtitle(fr, speaking['who'], speaking['text'])
+    if speaking: subtitle(fr, speaking['who'], speaking['text'], (lt - speaking['t0']) / max(0.1, speaking['t1'] - speaking['t0']))
     fade = min(1, lt / 0.35, (it['dur'] - lt) / 0.35)
     if fade < 1: fr = Image.fromarray((np.asarray(fr) * max(0, fade)).astype(np.uint8))
     if PREVIEW: (fr if PREVIEW == 'full' else fr.resize((640, 360))).save(f'output/{EP}/p_{f_:05d}.png'); continue
