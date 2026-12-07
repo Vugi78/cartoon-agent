@@ -5,10 +5,37 @@ from PIL import Image
 from scipy import ndimage
 
 
+def matte(im):
+    """Фон = светлые пиксели, связанные с краем листа (заливка от края), + крупные замкнутые чисто-белые
+    просветы (между рукой и телом). Белая одежда внутри контура остаётся непрозрачной."""
+    H, W = im.shape[:2]
+    mn, mx = im.min(2), im.max(2)
+    cand = (mn >= 238) & ((mx - mn) < 14)
+    lab, n = ndimage.label(cand)
+    edge = set(np.unique(np.r_[lab[0], lab[-1], lab[:, 0], lab[:, -1]])) - {0}
+    bg = np.isin(lab, list(edge))
+    pure = (mn >= 250) & ((mx - mn) < 6)
+    lab2, n2 = ndimage.label(pure & ~bg)
+    if n2:
+        sizes = ndimage.sum(np.ones_like(lab2), lab2, range(1, n2 + 1))
+        big = np.where(sizes > 0.0012 * H * W)[0] + 1
+        bg |= np.isin(lab2, big)
+    return ndimage.binary_opening(~bg, iterations=1)
+
+
+def fill_small(m, max_px=60):
+    holes = ndimage.binary_fill_holes(m) & ~m
+    lab, n = ndimage.label(holes)
+    if n:
+        sizes = ndimage.sum(np.ones_like(lab), lab, range(1, n + 1))
+        m = m | np.isin(lab, np.where(sizes <= max_px)[0] + 1)
+    return m
+
+
 def cut(path, prefix, out_dir, min_frac=0.004):
     im = np.asarray(Image.open(path).convert('RGB')).astype(int)
     H, W = im.shape[:2]
-    fg = ndimage.binary_opening(np.abs(im - 255).max(axis=2) > 26, iterations=1)
+    fg = matte(im)
     lab, n = ndimage.label(ndimage.binary_dilation(fg, iterations=3))
     for i, sl in enumerate(ndimage.find_objects(lab)):          # убрать подписи
         h, w = sl[0].stop - sl[0].start, sl[1].stop - sl[1].start
@@ -37,7 +64,7 @@ def cut(path, prefix, out_dir, min_frac=0.004):
                     ordered.append((None, (slice(y0 + o[0].start, y0 + o[0].stop), slice(x0 + o[1].start, x0 + o[1].stop))))
     names = []
     for k, (i, sl) in enumerate(ordered, 1):
-        m = ndimage.binary_fill_holes(ndimage.binary_closing(fg[sl], iterations=2))
+        m = fill_small(fg[sl])
         rows_ = np.where(m.any(1))[0]; cols_ = np.where(m.any(0))[0]
         y0, y1, x0, x1 = rows_[0], rows_[-1] + 1, cols_[0], cols_[-1] + 1
         rgba = np.dstack([im[sl][y0:y1, x0:x1], m[y0:y1, x0:x1] * 255]).astype(np.uint8)

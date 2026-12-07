@@ -1,0 +1,1152 @@
+{
+ "ahmad": {
+  "crouch_0": {
+   "w": 61,
+   "h": 311,
+   "top": 0,
+   "foot_y": 310,
+   "anchor_x": 28.5,
+   "hand": [
+    59,
+    174
+   ],
+   "hand_from_ground": 0.437,
+   "reach": 0.098
+  },
+  "crouch_1": {
+   "w": 132,
+   "h": 288,
+   "top": 0,
+   "foot_y": 287,
+   "anchor_x": 50.0,
+   "hand": [
+    131,
+    149
+   ],
+   "hand_from_ground": 0.479,
+   "reach": 0.281
+  },
+  "crouch_2": {
+   "w": 173,
+   "h": 263,
+   "top": 0,
+   "foot_y": 262,
+   "anchor_x": 59.5,
+   "hand": [
+    172,
+    128
+   ],
+   "hand_from_ground": 0.51,
+   "reach": 0.428
+  },
+  "crouch_3": {
+   "w": 130,
+   "h": 219,
+   "top": 0,
+   "foot_y": 218,
+   "anchor_x": 61.0,
+   "hand": [
+    129,
+    139
+   ],
+   "hand_from_ground": 0.361,
+   "reach": 0.311
+  },
+  "dua_0": {
+   "w": 90,
+   "h": 274,
+   "top": 0,
+   "foot_y": 273,
+   "anchor_x": 35.5,
+   "hand": [
+    89,
+    66
+   ],
+   "hand_from_ground": 0.755,
+   "reach": 0.195
+  },
+  "fruit_0": {
+   "w": 109,
+   "h": 290,
+   "top": 0,
+   "foot_y": 289,
+   "anchor_x": 28.5,
+   "hand": [
+    99,
+    38
+   ],
+   "hand_from_ground": 0.866,
+   "reach": 0.243
+  },
+  "fruit_1": {
+   "w": 102,
+   "h": 310,
+   "top": 0,
+   "foot_y": 309,
+   "anchor_x": 43.5,
+   "hand": [
+    94,
+    41
+   ],
+   "hand_from_ground": 0.865,
+   "reach": 0.163
+  },
+  "fruit_2": {
+   "w": 85,
+   "h": 274,
+   "top": 0,
+   "foot_y": 273,
+   "anchor_x": 28.5,
+   "hand": [
+    84,
+    92
+   ],
+   "hand_from_ground": 0.661,
+   "reach": 0.203
+  },
+  "give_0": {
+   "w": 147,
+   "h": 291,
+   "top": 0,
+   "foot_y": 290,
+   "anchor_x": 29.0,
+   "hand": [
+    146,
+    85
+   ],
+   "hand_from_ground": 0.704,
+   "reach": 0.402
+  },
+  "hold_0": {
+   "w": 99,
+   "h": 291,
+   "top": 0,
+   "foot_y": 290,
+   "anchor_x": 29.0,
+   "hand": [
+    98,
+    103
+   ],
+   "hand_from_ground": 0.643,
+   "reach": 0.237
+  },
+  "kneel_0": {
+   "w": 62,
+   "h": 293,
+   "top": 0,
+   "foot_y": 292,
+   "anchor_x": 28.5,
+   "hand": [
+    60,
+    149
+   ],
+   "hand_from_ground": 0.488,
+   "reach": 0.108
+  },
+  "kneel_1": {
+   "w": 151,
+   "h": 292,
+   "top": 0,
+   "foot_y": 291,
+   "anchor_x": 74.5,
+   "hand": [
+    140,
+    160
+   ],
+   "hand_from_ground": 0.449,
+   "reach": 0.224
+  },
+  "kneel_2": {
+   "w": 212,
+   "h": 250,
+   "top": 0,
+   "foot_y": 249,
+   "anchor_x": 107.0,
+   "hand": [
+    194,
+    165
+   ],
+   "hand_from_ground": 0.336,
+   "reach": 0.348
+  },
+  "kneel_3": {
+   "w": 128,
+   "h": 237,
+   "top": 0,
+   "foot_y": 236,
+   "anchor_x": 57.0,
+   "hand": [
+    107,
+    163
+   ],
+   "hand_from_ground": 0.308,
+   "reach": 0.211
+  },
+  "pull_0": {
+   "w": 203,
+   "h": 283,
+   "top": 0,
+   "foot_y": 282,
+   "anchor_x": 77.5,
+   "hand": [
+    190,
+    87
+   ],
+   "hand_from_ground": 0.689,
+   "reach": 0.398
+  },
+  "pull_1": {
+   "w": 190,
+   "h": 285,
+   "top": 0,
+   "foot_y": 284,
+   "anchor_x": 72.0,
+   "hand": [
+    189,
+    94
+   ],
+   "hand_from_ground": 0.667,
+   "reach": 0.411
+  },
+  "push_0": {
+   "w": 251,
+   "h": 289,
+   "top": 0,
+   "foot_y": 288,
+   "anchor_x": 118.5,
+   "hand": [
+    250,
+    66
+   ],
+   "hand_from_ground": 0.768,
+   "reach": 0.455
+  },
+  "push_1": {
+   "w": 255,
+   "h": 289,
+   "top": 0,
+   "foot_y": 288,
+   "anchor_x": 122.5,
+   "hand": [
+    254,
+    67
+   ],
+   "hand_from_ground": 0.765,
+   "reach": 0.455
+  },
+  "sit_0": {
+   "w": 62,
+   "h": 313,
+   "top": 0,
+   "foot_y": 312,
+   "anchor_x": 29.5,
+   "hand": [
+    61,
+    181
+   ],
+   "hand_from_ground": 0.419,
+   "reach": 0.101
+  },
+  "sit_1": {
+   "w": 141,
+   "h": 250,
+   "top": 0,
+   "foot_y": 249,
+   "anchor_x": 63.0,
+   "hand": [
+    140,
+    157
+   ],
+   "hand_from_ground": 0.368,
+   "reach": 0.308
+  },
+  "sit_2": {
+   "w": 274,
+   "h": 217,
+   "top": 0,
+   "foot_y": 216,
+   "anchor_x": 77.5,
+   "hand": [
+    220,
+    149
+   ],
+   "hand_from_ground": 0.309,
+   "reach": 0.657
+  },
+  "sit_3": {
+   "w": 201,
+   "h": 207,
+   "top": 0,
+   "foot_y": 206,
+   "anchor_x": 38.0,
+   "hand": [
+    124,
+    141
+   ],
+   "hand_from_ground": 0.314,
+   "reach": 0.415
+  },
+  "take_0": {
+   "w": 163,
+   "h": 224,
+   "top": 0,
+   "foot_y": 223,
+   "anchor_x": 68.0,
+   "hand": [
+    160,
+    29
+   ],
+   "hand_from_ground": 0.866,
+   "reach": 0.411
+  },
+  "take_1": {
+   "w": 164,
+   "h": 209,
+   "top": 0,
+   "foot_y": 208,
+   "anchor_x": 65.0,
+   "hand": [
+    163,
+    27
+   ],
+   "hand_from_ground": 0.866,
+   "reach": 0.469
+  }
+ },
+ "maryam": {
+  "crouch_0": {
+   "w": 84,
+   "h": 301,
+   "top": 0,
+   "foot_y": 300,
+   "anchor_x": 42.5,
+   "hand": [
+    83,
+    49
+   ],
+   "hand_from_ground": 0.834,
+   "reach": 0.135
+  },
+  "crouch_1": {
+   "w": 125,
+   "h": 286,
+   "top": 0,
+   "foot_y": 285,
+   "anchor_x": 56.5,
+   "hand": [
+    124,
+    164
+   ],
+   "hand_from_ground": 0.423,
+   "reach": 0.236
+  },
+  "crouch_2": {
+   "w": 187,
+   "h": 267,
+   "top": 0,
+   "foot_y": 266,
+   "anchor_x": 80.0,
+   "hand": [
+    186,
+    122
+   ],
+   "hand_from_ground": 0.539,
+   "reach": 0.397
+  },
+  "crouch_3": {
+   "w": 125,
+   "h": 224,
+   "top": 0,
+   "foot_y": 223,
+   "anchor_x": 71.5,
+   "hand": [
+    124,
+    115
+   ],
+   "hand_from_ground": 0.482,
+   "reach": 0.234
+  },
+  "fruit_0": {
+   "w": 83,
+   "h": 300,
+   "top": 0,
+   "foot_y": 299,
+   "anchor_x": 41.5,
+   "hand": [
+    82,
+    48
+   ],
+   "hand_from_ground": 0.837,
+   "reach": 0.135
+  },
+  "fruit_1": {
+   "w": 131,
+   "h": 280,
+   "top": 0,
+   "foot_y": 279,
+   "anchor_x": 44.0,
+   "hand": [
+    127,
+    34
+   ],
+   "hand_from_ground": 0.875,
+   "reach": 0.296
+  },
+  "fruit_2": {
+   "w": 110,
+   "h": 306,
+   "top": 0,
+   "foot_y": 305,
+   "anchor_x": 46.5,
+   "hand": [
+    101,
+    41
+   ],
+   "hand_from_ground": 0.863,
+   "reach": 0.178
+  },
+  "fruit_3": {
+   "w": 109,
+   "h": 279,
+   "top": 0,
+   "foot_y": 278,
+   "anchor_x": 46.5,
+   "hand": [
+    108,
+    113
+   ],
+   "hand_from_ground": 0.591,
+   "reach": 0.22
+  },
+  "give_0": {
+   "w": 148,
+   "h": 279,
+   "top": 0,
+   "foot_y": 278,
+   "anchor_x": 37.5,
+   "hand": [
+    147,
+    85
+   ],
+   "hand_from_ground": 0.692,
+   "reach": 0.392
+  },
+  "hold_0": {
+   "w": 95,
+   "h": 279,
+   "top": 0,
+   "foot_y": 278,
+   "anchor_x": 40.0,
+   "hand": [
+    94,
+    92
+   ],
+   "hand_from_ground": 0.667,
+   "reach": 0.194
+  },
+  "jump_0": {
+   "w": 170,
+   "h": 208,
+   "top": 0,
+   "foot_y": 207,
+   "anchor_x": 87.5,
+   "hand": [
+    169,
+    38
+   ],
+   "hand_from_ground": 0.812,
+   "reach": 0.392
+  },
+  "jump_1": {
+   "w": 214,
+   "h": 266,
+   "top": 0,
+   "foot_y": 265,
+   "anchor_x": 120.0,
+   "hand": [
+    211,
+    32
+   ],
+   "hand_from_ground": 0.876,
+   "reach": 0.342
+  },
+  "jump_2": {
+   "w": 148,
+   "h": 236,
+   "top": 0,
+   "foot_y": 235,
+   "anchor_x": 86.5,
+   "hand": [
+    147,
+    39
+   ],
+   "hand_from_ground": 0.831,
+   "reach": 0.256
+  },
+  "jump_3": {
+   "w": 152,
+   "h": 221,
+   "top": 0,
+   "foot_y": 220,
+   "anchor_x": 89.5,
+   "hand": [
+    151,
+    38
+   ],
+   "hand_from_ground": 0.824,
+   "reach": 0.278
+  },
+  "kneel_0": {
+   "w": 75,
+   "h": 284,
+   "top": 0,
+   "foot_y": 283,
+   "anchor_x": 37.5,
+   "hand": [
+    73,
+    81
+   ],
+   "hand_from_ground": 0.711,
+   "reach": 0.125
+  },
+  "kneel_1": {
+   "w": 137,
+   "h": 274,
+   "top": 0,
+   "foot_y": 273,
+   "anchor_x": 73.0,
+   "hand": [
+    136,
+    162
+   ],
+   "hand_from_ground": 0.405,
+   "reach": 0.23
+  },
+  "kneel_2": {
+   "w": 209,
+   "h": 242,
+   "top": 0,
+   "foot_y": 241,
+   "anchor_x": 106.5,
+   "hand": [
+    193,
+    161
+   ],
+   "hand_from_ground": 0.331,
+   "reach": 0.357
+  },
+  "kneel_3": {
+   "w": 138,
+   "h": 219,
+   "top": 0,
+   "foot_y": 218,
+   "anchor_x": 56.5,
+   "hand": [
+    113,
+    151
+   ],
+   "hand_from_ground": 0.306,
+   "reach": 0.258
+  },
+  "pull_0": {
+   "w": 195,
+   "h": 276,
+   "top": 0,
+   "foot_y": 275,
+   "anchor_x": 68.0,
+   "hand": [
+    194,
+    93
+   ],
+   "hand_from_ground": 0.659,
+   "reach": 0.457
+  },
+  "pull_1": {
+   "w": 194,
+   "h": 275,
+   "top": 0,
+   "foot_y": 274,
+   "anchor_x": 68.5,
+   "hand": [
+    193,
+    95
+   ],
+   "hand_from_ground": 0.651,
+   "reach": 0.453
+  },
+  "push_0": {
+   "w": 247,
+   "h": 284,
+   "top": 0,
+   "foot_y": 283,
+   "anchor_x": 126.5,
+   "hand": [
+    246,
+    86
+   ],
+   "hand_from_ground": 0.694,
+   "reach": 0.421
+  },
+  "push_1": {
+   "w": 237,
+   "h": 284,
+   "top": 0,
+   "foot_y": 283,
+   "anchor_x": 118.0,
+   "hand": [
+    236,
+    89
+   ],
+   "hand_from_ground": 0.683,
+   "reach": 0.415
+  },
+  "run_0": {
+   "w": 194,
+   "h": 265,
+   "top": 0,
+   "foot_y": 264,
+   "anchor_x": 97.5,
+   "hand": [
+    193,
+    98
+   ],
+   "hand_from_ground": 0.626,
+   "reach": 0.36
+  },
+  "run_1": {
+   "w": 195,
+   "h": 267,
+   "top": 0,
+   "foot_y": 266,
+   "anchor_x": 97.2,
+   "hand": [
+    194,
+    83
+   ],
+   "hand_from_ground": 0.685,
+   "reach": 0.362
+  },
+  "run_2": {
+   "w": 213,
+   "h": 265,
+   "top": 0,
+   "foot_y": 264,
+   "anchor_x": 116.5,
+   "hand": [
+    212,
+    98
+   ],
+   "hand_from_ground": 0.626,
+   "reach": 0.36
+  },
+  "run_3": {
+   "w": 202,
+   "h": 264,
+   "top": 0,
+   "foot_y": 263,
+   "anchor_x": 103.7,
+   "hand": [
+    201,
+    90
+   ],
+   "hand_from_ground": 0.655,
+   "reach": 0.368
+  },
+  "sit_0": {
+   "w": 73,
+   "h": 271,
+   "top": 0,
+   "foot_y": 270,
+   "anchor_x": 35.5,
+   "hand": [
+    72,
+    44
+   ],
+   "hand_from_ground": 0.834,
+   "reach": 0.135
+  },
+  "sit_1": {
+   "w": 109,
+   "h": 202,
+   "top": 0,
+   "foot_y": 201,
+   "anchor_x": 56.0,
+   "hand": [
+    108,
+    130
+   ],
+   "hand_from_ground": 0.351,
+   "reach": 0.257
+  },
+  "sit_2": {
+   "w": 232,
+   "h": 192,
+   "top": 0,
+   "foot_y": 191,
+   "anchor_x": 71.0,
+   "hand": [
+    190,
+    132
+   ],
+   "hand_from_ground": 0.307,
+   "reach": 0.62
+  },
+  "sit_3": {
+   "w": 172,
+   "h": 189,
+   "top": 0,
+   "foot_y": 188,
+   "anchor_x": 33.5,
+   "hand": [
+    98,
+    131
+   ],
+   "hand_from_ground": 0.302,
+   "reach": 0.341
+  },
+  "take_0": {
+   "w": 176,
+   "h": 232,
+   "top": 0,
+   "foot_y": 231,
+   "anchor_x": 74.5,
+   "hand": [
+    175,
+    34
+   ],
+   "hand_from_ground": 0.849,
+   "reach": 0.433
+  },
+  "take_1": {
+   "w": 175,
+   "h": 214,
+   "top": 0,
+   "foot_y": 213,
+   "anchor_x": 80.0,
+   "hand": [
+    174,
+    34
+   ],
+   "hand_from_ground": 0.836,
+   "reach": 0.439
+  }
+ },
+ "yusuf": {
+  "crouch_0": {
+   "w": 70,
+   "h": 303,
+   "top": 0,
+   "foot_y": 302,
+   "anchor_x": 31.0,
+   "hand": [
+    69,
+    45
+   ],
+   "hand_from_ground": 0.848,
+   "reach": 0.125
+  },
+  "crouch_1": {
+   "w": 124,
+   "h": 286,
+   "top": 0,
+   "foot_y": 285,
+   "anchor_x": 51.0,
+   "hand": [
+    123,
+    160
+   ],
+   "hand_from_ground": 0.437,
+   "reach": 0.252
+  },
+  "crouch_2": {
+   "w": 167,
+   "h": 258,
+   "top": 0,
+   "foot_y": 257,
+   "anchor_x": 69.0,
+   "hand": [
+    166,
+    136
+   ],
+   "hand_from_ground": 0.469,
+   "reach": 0.376
+  },
+  "crouch_3": {
+   "w": 118,
+   "h": 214,
+   "top": 0,
+   "foot_y": 213,
+   "anchor_x": 69.5,
+   "hand": [
+    117,
+    39
+   ],
+   "hand_from_ground": 0.813,
+   "reach": 0.222
+  },
+  "fruit_0": {
+   "w": 65,
+   "h": 285,
+   "top": 0,
+   "foot_y": 284,
+   "anchor_x": 29.5,
+   "hand": [
+    64,
+    41
+   ],
+   "hand_from_ground": 0.853,
+   "reach": 0.121
+  },
+  "fruit_1": {
+   "w": 120,
+   "h": 286,
+   "top": 0,
+   "foot_y": 285,
+   "anchor_x": 32.0,
+   "hand": [
+    105,
+    37
+   ],
+   "hand_from_ground": 0.867,
+   "reach": 0.255
+  },
+  "fruit_2": {
+   "w": 107,
+   "h": 319,
+   "top": 0,
+   "foot_y": 318,
+   "anchor_x": 39.5,
+   "hand": [
+    94,
+    42
+   ],
+   "hand_from_ground": 0.865,
+   "reach": 0.171
+  },
+  "fruit_3": {
+   "w": 93,
+   "h": 285,
+   "top": 0,
+   "foot_y": 284,
+   "anchor_x": 29.5,
+   "hand": [
+    92,
+    109
+   ],
+   "hand_from_ground": 0.614,
+   "reach": 0.219
+  },
+  "give_0": {
+   "w": 161,
+   "h": 296,
+   "top": 0,
+   "foot_y": 295,
+   "anchor_x": 34.5,
+   "hand": [
+    160,
+    94
+   ],
+   "hand_from_ground": 0.679,
+   "reach": 0.424
+  },
+  "hold_0": {
+   "w": 107,
+   "h": 296,
+   "top": 0,
+   "foot_y": 295,
+   "anchor_x": 34.5,
+   "hand": [
+    106,
+    98
+   ],
+   "hand_from_ground": 0.666,
+   "reach": 0.242
+  },
+  "jump_0": {
+   "w": 171,
+   "h": 213,
+   "top": 0,
+   "foot_y": 212,
+   "anchor_x": 90.6,
+   "hand": [
+    170,
+    29
+   ],
+   "hand_from_ground": 0.859,
+   "reach": 0.373
+  },
+  "jump_1": {
+   "w": 217,
+   "h": 283,
+   "top": 0,
+   "foot_y": 282,
+   "anchor_x": 108.0,
+   "hand": [
+    207,
+    34
+   ],
+   "hand_from_ground": 0.876,
+   "reach": 0.35
+  },
+  "jump_2": {
+   "w": 162,
+   "h": 256,
+   "top": 0,
+   "foot_y": 255,
+   "anchor_x": 75.5,
+   "hand": [
+    151,
+    31
+   ],
+   "hand_from_ground": 0.875,
+   "reach": 0.295
+  },
+  "jump_3": {
+   "w": 157,
+   "h": 237,
+   "top": 0,
+   "foot_y": 236,
+   "anchor_x": 79.5,
+   "hand": [
+    156,
+    31
+   ],
+   "hand_from_ground": 0.865,
+   "reach": 0.323
+  },
+  "kneel_0": {
+   "w": 71,
+   "h": 287,
+   "top": 0,
+   "foot_y": 286,
+   "anchor_x": 31.5,
+   "hand": [
+    70,
+    45
+   ],
+   "hand_from_ground": 0.84,
+   "reach": 0.134
+  },
+  "kneel_1": {
+   "w": 143,
+   "h": 281,
+   "top": 0,
+   "foot_y": 280,
+   "anchor_x": 78.0,
+   "hand": [
+    139,
+    168
+   ],
+   "hand_from_ground": 0.399,
+   "reach": 0.217
+  },
+  "kneel_2": {
+   "w": 196,
+   "h": 248,
+   "top": 0,
+   "foot_y": 247,
+   "anchor_x": 103.0,
+   "hand": [
+    179,
+    167
+   ],
+   "hand_from_ground": 0.323,
+   "reach": 0.306
+  },
+  "kneel_3": {
+   "w": 127,
+   "h": 230,
+   "top": 0,
+   "foot_y": 229,
+   "anchor_x": 52.0,
+   "hand": [
+    96,
+    159
+   ],
+   "hand_from_ground": 0.304,
+   "reach": 0.191
+  },
+  "pull_0": {
+   "w": 228,
+   "h": 282,
+   "top": 0,
+   "foot_y": 281,
+   "anchor_x": 57.5,
+   "hand": [
+    227,
+    94
+   ],
+   "hand_from_ground": 0.663,
+   "reach": 0.601
+  },
+  "pull_1": {
+   "w": 207,
+   "h": 281,
+   "top": 0,
+   "foot_y": 280,
+   "anchor_x": 55.5,
+   "hand": [
+    206,
+    88
+   ],
+   "hand_from_ground": 0.683,
+   "reach": 0.536
+  },
+  "push_0": {
+   "w": 252,
+   "h": 279,
+   "top": 0,
+   "foot_y": 278,
+   "anchor_x": 122.5,
+   "hand": [
+    251,
+    71
+   ],
+   "hand_from_ground": 0.742,
+   "reach": 0.461
+  },
+  "push_1": {
+   "w": 253,
+   "h": 281,
+   "top": 0,
+   "foot_y": 280,
+   "anchor_x": 124.5,
+   "hand": [
+    252,
+    70
+   ],
+   "hand_from_ground": 0.747,
+   "reach": 0.454
+  },
+  "run_0": {
+   "w": 223,
+   "h": 251,
+   "top": 0,
+   "foot_y": 250,
+   "anchor_x": 125.3,
+   "hand": [
+    222,
+    88
+   ],
+   "hand_from_ground": 0.645,
+   "reach": 0.385
+  },
+  "run_1": {
+   "w": 222,
+   "h": 241,
+   "top": 0,
+   "foot_y": 240,
+   "anchor_x": 126.5,
+   "hand": [
+    221,
+    76
+   ],
+   "hand_from_ground": 0.68,
+   "reach": 0.392
+  },
+  "run_2": {
+   "w": 224,
+   "h": 251,
+   "top": 0,
+   "foot_y": 250,
+   "anchor_x": 126.8,
+   "hand": [
+    223,
+    89
+   ],
+   "hand_from_ground": 0.641,
+   "reach": 0.383
+  },
+  "run_3": {
+   "w": 221,
+   "h": 245,
+   "top": 0,
+   "foot_y": 244,
+   "anchor_x": 127.0,
+   "hand": [
+    220,
+    77
+   ],
+   "hand_from_ground": 0.682,
+   "reach": 0.38
+  },
+  "sit_0": {
+   "w": 70,
+   "h": 290,
+   "top": 0,
+   "foot_y": 289,
+   "anchor_x": 32.0,
+   "hand": [
+    69,
+    43
+   ],
+   "hand_from_ground": 0.848,
+   "reach": 0.128
+  },
+  "sit_1": {
+   "w": 113,
+   "h": 211,
+   "top": 0,
+   "foot_y": 210,
+   "anchor_x": 60.0,
+   "hand": [
+    112,
+    136
+   ],
+   "hand_from_ground": 0.351,
+   "reach": 0.246
+  },
+  "sit_2": {
+   "w": 251,
+   "h": 206,
+   "top": 0,
+   "foot_y": 205,
+   "anchor_x": 80.0,
+   "hand": [
+    188,
+    143
+   ],
+   "hand_from_ground": 0.301,
+   "reach": 0.524
+  },
+  "sit_3": {
+   "w": 123,
+   "h": 207,
+   "top": 0,
+   "foot_y": 206,
+   "anchor_x": 37.5,
+   "hand": [
+    104,
+    143
+   ],
+   "hand_from_ground": 0.304,
+   "reach": 0.321
+  },
+  "take_0": {
+   "w": 183,
+   "h": 235,
+   "top": 0,
+   "foot_y": 234,
+   "anchor_x": 74.5,
+   "hand": [
+    182,
+    34
+   ],
+   "hand_from_ground": 0.851,
+   "reach": 0.457
+  },
+  "take_1": {
+   "w": 181,
+   "h": 224,
+   "top": 0,
+   "foot_y": 223,
+   "anchor_x": 67.5,
+   "hand": [
+    180,
+    34
+   ],
+   "hand_from_ground": 0.844,
+   "reach": 0.502
+  }
+ }
+}

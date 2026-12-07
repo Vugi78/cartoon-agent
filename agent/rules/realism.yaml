@@ -80,3 +80,24 @@ actions:                              # движения предметов и �
 sound:
   no_synthetic_chirps: true           # синтетический писк запрещён; природа — только настоящие записи CC0
   birds: rare_short_2_3s_every_12_20s
+
+# 7.12 — уроки демо нового стиля (замечания владельца). Проверяются кодом, не вручную.
+pose_animation:
+  anchor: torso_center          # героя ставим по центру корпуса (poses_meta.json → anchor_x), не по краю рисунка: иначе тело прыгает = «мигание»
+  no_crossfade: true            # кадры меняются целиком; полупрозрачный наплыв запрещён (двоение, «прозрачные» люди)
+  seq_frame_s: 0.22             # фаза движения 0.2–0.25 с: присед/колени/садится — за ~1 с, как живой человек
+  run_cycle_fps: 10
+  feet_on_ground: true          # foot_y кадра всегда на линии земли (кроме прыжка — подъём по дуге)
+matting:
+  method: flood_fill_from_border   # фон = светлое, связанное с краем листа (agent/assets/cut_sheet.py → matte)
+  keep_white_clothes: true         # белая рубаха, платок — непрозрачны; прозрачны только настоящие просветы
+  check: alpha_holes_inside_body == 0
+contact:                        # agent/engine/pose_lib.py → contact_qa; при ошибке серия не собирается
+  hand_point: poses_meta.json hand   # точка ладоней каждого кадра, считается автоматически
+  push: {hands_on_object_side: true, object_height_min: hand_height, tol_px: 8, actor_x_from_contact: true}
+  pull: {rope_from_hands: true, rope_to_object_ring: true}
+  carry_hold: {object_follows_hand_point_every_frame: true}
+  take_from_ground: {object_at_hands_of_take_frame: true}
+  give: {receiver_stands_where_hands_meet: true, handover_when_hands_close: 40px}
+  pick_fruit: {fruit_at_reach_point_of_reach_frame: true}
+  rule: "Сначала поза → точка рук → потом размер и место предмета. Не наоборот."
