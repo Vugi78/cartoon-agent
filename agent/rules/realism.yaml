@@ -118,7 +118,7 @@ characters_toon2:
 namaz_hanbali:
   takbir: {hands: shoulders_level, fingers: together, palms: qibla}
   raf_yadayn: [takbir_ihram, before_ruku, rising_from_ruku]
-  qiyam: {right_over_left: true, position: below_navel, gaze: place_of_sujud}
+  qiyam: {right_over_left: true, position: chest, gaze: place_of_sujud}   # руки на груди — решение владельца
   ruku: {back: flat, head: level_with_back, hands: grasp_knees, elbows: away}
   itidal: {full_standing: true}
   to_sujud: knees_then_hands_then_face
