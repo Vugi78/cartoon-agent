@@ -17,8 +17,33 @@ PRESET = {   # пропорции (доли роста), длина одежды
 }
 
 
+def find_neck(a, frac):
+    """Шея = самая узкая строка силуэта под головой (между 12% и frac*1.4 высоты); ширина считается у центра фигуры."""
+    h, w = a.shape; cx = int(np.where(a.any(0))[0].mean())
+    widths = []
+    for y in range(h):
+        row = a[y]; xs = np.where(row)[0]
+        if not len(xs): widths.append(1e9); continue
+        # непрерывный отрезок вокруг центра (без посторонних предметов сбоку)
+        l = r = cx
+        if not row[cx]: widths.append(1e9); continue
+        while l > 0 and row[l - 1]: l -= 1
+        while r < w - 1 and row[r + 1]: r += 1
+        widths.append(r - l)
+    top = int(np.where(a.any(1))[0][0]); y0, y1 = int(h * 0.12), int(h * min(0.42, frac * 1.4))
+    head_w = max(widths[top:y0] + [1]) if y0 > top else 1
+    cand = [(widths[y], y) for y in range(y0, y1) if widths[y] < 1e8]
+    if not cand: return int(h * frac), cx, head_w
+    wmin = min(c[0] for c in cand); ys = [y for wv, y in cand if wv <= wmin * 1.15]
+    return int(np.median(ys)), cx, max(widths[top:int(np.median(ys))])
+
+
 def crop_head(path, frac, out, squeeze=None):
-    im = Image.open(path).convert('RGBA'); c = im.crop((0, 0, im.width, int(im.height * frac)))
+    im = Image.open(path).convert('RGBA'); A_ = np.asarray(im)[:, :, 3] > 40
+    ny, cx, hw = find_neck(A_, frac)
+    ny = min(ny + int(im.height * 0.01), im.height)
+    x0, x1 = max(0, int(cx - hw * 0.75)), min(im.width, int(cx + hw * 0.75))     # обрезать торчащие предметы (копьё, доска, коромысло)
+    c = im.crop((x0, 0, x1, ny))
     if squeeze: c = c.resize((int(c.width * squeeze), c.height), Image.LANCZOS)
     a = np.asarray(c)[:, :, 3] > 40; xs = np.where(a[-3])[0]
     neck = [int((xs[0] + xs[-1]) // 2) if len(xs) else c.width // 2, c.height - 3]
