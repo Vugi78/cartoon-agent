@@ -13,6 +13,8 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
       - run: sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q faster-whisper
       - run: python3 agent/voice/transcribe.py episodes/${{ inputs.ep }}/raw/family.mp3 episodes/${{ inputs.ep }}/raw/words.json ${{ inputs.model }}
       - run: |
