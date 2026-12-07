@@ -34,3 +34,15 @@ pick_fruit (tree) · hold_hands_to (with_actor, x) · namaz (rakats; женщи�
 agent/toon2/chars: yusuf, maryam, ahmad, amina, mahmud, halima. У amina/mahmud/halima голова сбоку временная
 (анфас, сжатая) — нужна голова сбоку из Gemini. Остальные 39 героев — нужны рисунки в новом стиле (анфас + голова сбоку),
 затем: обрезать головы (как в chars/__init__.py), задать цвета одежды → герой готов ко всем движениям.
+
+## Добавить героя (остальные 39)
+1. В Gemini (тот же чат стиля): «В том же стиле нарисуй 6 героев анфас в полный рост, цветные, белый фон, без текста и теней:
+   1) … 2) …» — затем «Головы этих же 6 героев в профиль, смотрят вправо, крупно, белый фон, без текста».
+2. Скачать, нарезать (agent/assets/cut_sheet.py), затем для каждого:
+   `python3 agent/toon2/add_character.py <имя> <анфас.png> --side <профиль.png> --kind kid_boy|kid_girl|man|woman|elder_man|elder_woman`
+3. Проверка: `python3 tests/test_toon2_moves.py` (все движения на новом герое — 0 ошибок).
+
+## Сцены
+`scene`: улица (`sky`, `houses`, `trees`) или интерьер (`interior`: mosque_hall, rich_living, kitchen, bedroom, washroom,
+corridor, poor_room, middle_room, courtyard, madrasa_class). Серия целиком: `python3 scenes/toon2_episode.py <ep> [--qa-only]`
+(episodes/<ep>/toon2.json; пример — episodes/kamen01/toon2.json).
