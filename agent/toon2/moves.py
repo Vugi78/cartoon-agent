@@ -30,7 +30,7 @@ def K(**kw):
 # Последний ташаххуд в намазе с двумя ташаххудами — таваррук: сидит на левом бедре, левая стопа выведена вправо, правая вертикально.
 # Ташаххуд: левая ладонь на левом бедре; правая на правом, указательный палец поднят. Салям: голова вправо, затем влево.
 NAVEL = 0.50
-TAKBIR = K(hn=(0.06, 0.74), hf=(0.04, 0.735), head=0.12)
+TAKBIR = K(hn=(0.06, 0.74), hf=(0.04, 0.735), head=0.12, hs_n='open', hs_f='open')
 CHEST = 0.62
 QIYAM = K(hn=(0.10, CHEST - 0.01), hf=(0.105, CHEST + 0.005), head=0.22)                # руки на груди (решение владельца)
 RUKU = K(pel=(-0.05, 0.40), lean=math.pi / 2, head=0.72, hn=(0.035, 0.205), hf=(0.025, 0.20))
@@ -43,16 +43,30 @@ SUJUD = K(pel=(-0.05, 0.25), lean=1.95, head=0.58, hn=(0.255, 0.012), hf=(0.235,
           fn=(-0.16, 0.075), ff=(-0.18, 0.075), tn=-1.25, tf=-1.25)                         # потом лоб и нос
 IFTIRASH = dict(pel=(-0.11, 0.16), fn=(-0.15, 0.022), ff=(-0.19, 0.075), tn=math.pi, tf=-1.25)   # левая стопа под собой, правая вертикально
 JALSA = K(lean=0.05, head=0.2, hn=(0.08, 0.195), hf=(0.07, 0.19), **IFTIRASH)
-TASHAHHUD = K(lean=0.05, head=0.2, hn=(0.08, 0.195), hf=(0.11, 0.215), **IFTIRASH)        # правая: указательный палец поднят
-TAWARRUK = K(pel=(-0.10, 0.10), lean=0.05, head=0.2, hn=(0.07, 0.12), hf=(0.10, 0.135),
+TASHAHHUD = K(lean=0.05, head=0.2, hn=(0.08, 0.195), hf=(0.11, 0.215), hs_f='point', hs_n='open', **IFTIRASH)        # правая: указательный палец поднят
+TAWARRUK = K(pel=(-0.10, 0.10), lean=0.05, head=0.2, hn=(0.07, 0.12), hf=(0.10, 0.135), hs_f='point', hs_n='open',
              fn=(-0.20, 0.02), ff=(-0.20, 0.075), tn=math.pi, tf=-1.25)
 RISE_KNEES = K(pel=(-0.03, 0.26), lean=0.55, head=0.2, hn=(0.07, 0.24), hf=(0.06, 0.235),
                fn=(-0.10, 0.04), ff=(-0.12, 0.04), tn=-0.9, tf=-0.9)                         # встаёт с упором на колени
 KNEEL_UP = KNEES_DOWN
+# женщина по мазхабу: собранность (тадамму') — локти прижаты, живот близко к бёдрам; сидит садль — ноги выведены вправо
+RUKU_W = K(pel=(-0.04, 0.40), lean=1.35, head=0.55, hn=(0.04, 0.215), hf=(0.03, 0.21))
+SUJUD_W = K(pel=(-0.07, 0.24), lean=1.92, head=0.62, hn=(0.22, 0.012), hf=(0.20, 0.012),
+            fn=(-0.17, 0.06), ff=(-0.19, 0.06), tn=-1.25, tf=-1.25)
+HANDS_DOWN_W = K(pel=(-0.06, 0.205), lean=1.3, head=0.35, hn=(0.22, 0.012), hf=(0.20, 0.012),
+                 fn=(-0.17, 0.06), ff=(-0.19, 0.06), tn=-1.25, tf=-1.25)
+SADL = dict(pel=(-0.08, 0.09), fn=(-0.16, 0.02), ff=(-0.18, 0.02), tn=math.pi, tf=math.pi)
+JALSA_W = K(lean=0.05, head=0.2, hn=(0.09, 0.14), hf=(0.08, 0.135), **SADL)
+TASHAHHUD_W = K(lean=0.05, head=0.2, hn=(0.09, 0.14), hf=(0.11, 0.155), hs_f='point', hs_n='open', **SADL)
+# сунна в быту
+EAT_SIT_A = K(lean=0.10, head=0.25, hn=(0.08, 0.195), hf=(0.20, 0.17), **IFTIRASH)            # сидя, правой рукой из блюда
+EAT_SIT_B = K(lean=0.05, head=0.05, hn=(0.08, 0.195), hf=(0.10, 0.385), **IFTIRASH)           # правая рука ко рту
+SLEEP_RIGHT = K(pel=(0.0, 0.06), lean=-math.pi / 2, head=0.15, hn=None, hf=None,
+                fn=(-0.30, 0.04), ff=(-0.32, 0.03), tn=-0.4, tf=-0.4)                           # на правом боку, ладонь под щекой
 # быт
-WAVE_A = K(hn=(0.10, 0.92), head=0.0); WAVE_B = K(hn=(0.18, 0.88))
-POINT = K(hn=(0.36, 0.70), head=-0.05)
-SALAM_HAND = K(hn=(0.04, 0.62), head=0.12, lean=0.05)                         # рука на сердце
+WAVE_A = K(hn=(0.10, 0.92), head=0.0, hs_n='open'); WAVE_B = K(hn=(0.18, 0.88), hs_n='open')
+POINT = K(hn=(0.30, 0.70), head=-0.05, hs_n='point')
+SALAM_HAND = K(hn=(0.04, 0.62), head=0.12, lean=0.05, hs_n='open')                         # рука на сердце
 CLAP_A = K(hn=(0.20, 0.60), hf=(0.20, 0.62)); CLAP_B = K(hn=(0.25, 0.62), hf=(0.15, 0.64))
 THINK = K(hn=(0.10, 0.80), hf=(0.06, 0.55), head=0.12)                         # рука у подбородка
 EAT_A = K(hn=(0.16, 0.55), hf=(0.14, 0.50), head=0.15); EAT_B = K(hn=(0.10, 0.81), hf=(0.14, 0.50), head=0.0)
@@ -61,8 +75,8 @@ READ = K(hn=(0.20, 0.55), hf=(0.17, 0.53), head=0.35)
 WASH_A = K(hn=(0.20, 0.46), hf=(0.17, 0.44), head=0.3, lean=0.12); WASH_B = K(hn=(0.16, 0.44), hf=(0.21, 0.46), head=0.3, lean=0.12)
 FACE_WASH = K(hn=(0.10, 0.80), hf=(0.09, 0.78), head=0.1, lean=0.15)
 KNOCK_A = K(hn=(0.26, 0.70)); KNOCK_B = K(hn=(0.31, 0.70))
-SHAKE = K(hn=(0.30, 0.50), lean=0.08)
-HUG = K(hn=(0.24, 0.62), hf=(0.24, 0.64), lean=0.06)
+SHAKE = K(hn=(0.30, 0.50), lean=0.08, hs_n='open')
+HUG = K(hn=(0.24, 0.62), hf=(0.24, 0.64), lean=0.06, hs_n='open', hs_f='open')
 CRY = K(hn=(0.10, 0.80), hf=(0.09, 0.79), head=0.35, lean=0.10)
 LAUGH = K(hn=(0.08, 0.45), lean=-0.15, head=-0.25)
 LOOK_UP = K(head=-0.45); LOOK_DOWN = K(head=0.35)
@@ -71,7 +85,7 @@ DIG_A = K(hn=(0.20, 0.55), hf=(0.10, 0.70), lean=0.10); DIG_B = K(pel=(0, 0.37),
 POUR = K(hn=(0.30, 0.40), hf=(0.24, 0.43), lean=0.25, head=0.3)                 # полить растение
 STIR_A = K(hn=(0.24, 0.45), hf=(0.16, 0.48), lean=0.15, head=0.25); STIR_B = K(hn=(0.30, 0.42), hf=(0.16, 0.48), lean=0.18, head=0.25)
 THROW_A = K(hn=(-0.20, 0.80), lean=-0.15, ff=(-0.12, 0.012)); THROW_B = K(hn=(0.38, 0.75), lean=0.25, ff=(-0.12, 0.012))
-CATCH = K(hn=(0.24, 0.72), hf=(0.21, 0.70), head=-0.15)
+CATCH = K(hn=(0.24, 0.72), hf=(0.21, 0.70), head=-0.15, hs_n='open', hs_f='open')
 LIFT_LOW = K(pel=(-0.08, 0.22), lean=0.55, hn=(0.20, 0.10), hf=(0.17, 0.10), fn=(0.07, 0.012), ff=(-0.06, 0.012))
 LIFT_UP = K(hn=(0.18, 0.55), hf=(0.15, 0.55), fn=(0.07, 0.012), ff=(-0.06, 0.012))
 OVERHEAD = K(hn=(0.08, 1.03), hf=(0.05, 1.02), fn=(0.07, 0.012), ff=(-0.06, 0.012))        # нести на голове/поднять над головой
@@ -99,6 +113,17 @@ ACTIONS = {
     'tashahhud_rise': dict(keys=[(0, TASHAHHUD), (0.4, RISE_KNEES), (1, QIYAM)], flags=dict(lean_ok=True, kneeling=True)),
     'tawarruk': dict(keys=[(0, SUJUD), (0.5, TAWARRUK), (1, TAWARRUK)], flags=dict(lean_ok=True, head_ground=True, kneeling=True)),
     'salam': dict(keys=[(0, TASHAHHUD), (0.25, dict(TASHAHHUD, turn=1.0)), (0.5, TASHAHHUD), (0.75, dict(TASHAHHUD, turn=-1.0)), (1, TASHAHHUD)], flags=dict(kneeling=True)),
+    'ruku_w': dict(keys=[(0, QIYAM), (0.25, TAKBIR), (0.65, RUKU_W), (1, RUKU_W)], flags=dict(lean_ok=True)),
+    'itidal_w': dict(keys=[(0, RUKU_W), (0.4, TAKBIR), (0.7, ITIDAL), (1, ITIDAL)], flags=dict(lean_ok=True)),
+    'sujud_w': dict(keys=[(0, ITIDAL), (0.3, KNEES_DOWN), (0.55, HANDS_DOWN_W), (0.8, SUJUD_W), (1, SUJUD_W)], flags=dict(lean_ok=True, head_ground=True, kneeling=True)),
+    'jalsa_w': dict(keys=[(0, SUJUD_W), (0.5, JALSA_W), (1, JALSA_W)], flags=dict(lean_ok=True, head_ground=True, kneeling=True)),
+    'sujud2_w': dict(keys=[(0, JALSA_W), (0.3, HANDS_DOWN_W), (0.6, SUJUD_W), (1, SUJUD_W)], flags=dict(lean_ok=True, head_ground=True, kneeling=True)),
+    'rise_w': dict(keys=[(0, SUJUD_W), (0.35, RISE_KNEES), (1, QIYAM)], flags=dict(lean_ok=True, head_ground=True, kneeling=True)),
+    'tashahhud_w': dict(keys=[(0, SUJUD_W), (0.5, TASHAHHUD_W), (1, TASHAHHUD_W)], flags=dict(lean_ok=True, head_ground=True, kneeling=True)),
+    'tashahhud_rise_w': dict(keys=[(0, TASHAHHUD_W), (0.4, RISE_KNEES), (1, QIYAM)], flags=dict(lean_ok=True, kneeling=True)),
+    'salam_w': dict(keys=[(0, TASHAHHUD_W), (0.25, dict(TASHAHHUD_W, turn=1.0)), (0.5, TASHAHHUD_W), (0.75, dict(TASHAHHUD_W, turn=-1.0)), (1, TASHAHHUD_W)], flags=dict(kneeling=True)),
+    'eat_sitting': dict(keys=[(0, EAT_SIT_A), (0.5, EAT_SIT_B), (1, EAT_SIT_A)], loop=True, flags=dict(kneeling=True)),
+    'sleep_right': dict(keys=[(0, SIT_FLOOR), (1, SLEEP_RIGHT)], flags=dict(lean_ok=True, head_ground=True, lying=True)),
     'salam_tawarruk': dict(keys=[(0, TAWARRUK), (0.25, dict(TAWARRUK, turn=1.0)), (0.5, TAWARRUK), (0.75, dict(TAWARRUK, turn=-1.0)), (1, TAWARRUK)], flags=dict(kneeling=True)),
     # жесты
     'wave': dict(keys=[(0, WAVE_A), (0.5, WAVE_B), (1, WAVE_A)], loop=True),
@@ -151,7 +176,7 @@ SEQUENCES = {
     'namaz_end_2': ['qiyam', 'ruku', 'itidal', 'sujud', 'jalsa', 'sujud2', 'tashahhud', 'salam'],
     'namaz_end_34': ['qiyam', 'ruku', 'itidal', 'sujud', 'jalsa', 'sujud2', 'tawarruk', 'salam_tawarruk'],
 }
-SEQ_DUR = {'takbir': 1.4, 'qiyam': 3.5, 'ruku': 2.6, 'itidal': 1.8, 'sujud': 3.2, 'jalsa': 1.8, 'sujud2': 2.6,
+SEQ_DUR = {**{k + '_w': v for k, v in {'ruku': 2.6, 'itidal': 1.8, 'sujud': 3.2, 'jalsa': 1.8, 'sujud2': 2.6, 'rise': 2.0, 'tashahhud': 4.0, 'tashahhud_rise': 2.2, 'salam': 3.0}.items()}, 'takbir': 1.4, 'qiyam': 3.5, 'ruku': 2.6, 'itidal': 1.8, 'sujud': 3.2, 'jalsa': 1.8, 'sujud2': 2.6,
            'rise': 2.0, 'tashahhud': 4.0, 'tashahhud_rise': 2.2, 'tawarruk': 4.0, 'salam': 3.0, 'salam_tawarruk': 3.0}
 
 
@@ -164,12 +189,23 @@ def namaz(rakats):
     return parts + ['namaz_end_34']
 
 
+WOMEN = {'ruku': 'ruku_w', 'itidal': 'itidal_w', 'sujud': 'sujud_w', 'jalsa': 'jalsa_w', 'sujud2': 'sujud2_w', 'rise': 'rise_w',
+         'tashahhud': 'tashahhud_w', 'tashahhud_rise': 'tashahhud_rise_w', 'salam': 'salam_w', 'tawarruk': 'tashahhud_w', 'salam_tawarruk': 'salam_w'}
+
+
+def namaz_steps(rakats, female=False):
+    """Плоский список шагов намаза; для женщин — позы по мазхабу (собранность, садль)."""
+    steps = [n for part in namaz(rakats) for n in SEQUENCES[part]]
+    return [WOMEN.get(n, n) for n in steps] if female else steps
+
+
 def key_pose(ch, key, x, ground, face):
     H = ch.b.H; X = lambda q: None if q is None else (x + face * q[0] * H, ground - q[1] * H)
     p = Pose(pelvis=X(key['pel']), lean=key['lean'], head_tilt=key['head'], face=face,
              foot_n=X(key['fn']), foot_f=X(key['ff']), toe_n=key.get('tn', 0.0), toe_f=key.get('tf', 0.0),
              hand_n=X(key['hn']), hand_f=X(key['hf']))
     p.turn = key.get('turn', 0.0); p.ground = ground; p.elbow_up = key.get('elbow_up', False)
+    p.hand_n_shape = key.get('hs_n'); p.hand_f_shape = key.get('hs_f')
     return p
 
 
@@ -182,6 +218,7 @@ def _mix(ch, a, b, u, x, ground, face):
              toe_n=lerp(pa.toe_n, pb.toe_n, s), toe_f=lerp(pa.toe_f, pb.toe_f, s))
     p.turn = lerp(pa.turn, pb.turn, s); p.ground = ground
     p.elbow_up = (pa.elbow_up if s < 0.5 else pb.elbow_up) and (pa.elbow_up or pb.elbow_up)
+    src = pa if s < 0.5 else pb; p.hand_n_shape, p.hand_f_shape = src.hand_n_shape, src.hand_f_shape
     # руки: обе цели заданы — ведём ладонь по миру (к предмету); иначе — относительно плеча (рука движется вместе с телом)
     fa = free_arms(ch, key_pose(ch, dict(a, hn=None, hf=None), x, ground, face), 0)
     fb = free_arms(ch, key_pose(ch, dict(b, hn=None, hf=None), x, ground, face), 0)

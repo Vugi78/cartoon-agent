@@ -42,6 +42,9 @@ class Style:
     beard: bool = False
     beardcol: tuple = (40, 30, 26)
     head_sprite: object = None          # (PIL RGBA, (x_шеи, y_шеи)) — голова из рисунка Gemini, смотрит вправо
+    head_front: object = None           # (PIL RGBA, (x_шеи, y_шеи)) — голова анфас
+    vest: tuple = None                  # жилет поверх рубахи (цвет) или None
+    head_scale: float = 2.2             # высота спрайта головы в радиусах головы
 
 
 @dataclass
@@ -132,6 +135,13 @@ class Character:
 
     # ---------- рисование ----------
     def draw(self, cv: Image.Image, p: Pose, depth_tint=0.82):
+        # вторичное движение: подол отстаёт от движения таза и догоняет (пружина)
+        px_prev = getattr(self, '_px', None); vx = 0.0 if px_prev is None else p.pelvis[0] - px_prev
+        self._px = p.pelvis[0]
+        self._sway = getattr(self, '_sway', 0.0) * 0.82 + (-vx * 1.6) * 0.18
+        self._sway = max(-self.b.H * 0.05, min(self.b.H * 0.05, self._sway))
+        if getattr(p, 'view', 'side') == 'front':
+            return self.draw_front(cv, p)
         sk = self.solve(p); b, st, f = self.b, self.st, p.face
         xs = [v[0] for k, v in sk.items() if isinstance(v, tuple) and len(v) == 2 and isinstance(v[0], float)]
         ys = [v[1] for k, v in sk.items() if isinstance(v, tuple) and len(v) == 2 and isinstance(v[0], float)]
@@ -151,12 +161,28 @@ class Character:
             for i in range(len(pts) - 1): _cap(d, T(pts[i]), T(pts[i + 1]), (w[i] + 0) * SS + lw * 2, st.line)
             for i in range(len(pts) - 1): _cap(d, T(pts[i]), T(pts[i + 1]), w[i] * SS, fill[i])
 
+        def hand_shape(side, el, wr, skin):
+            shape = getattr(p, 'hand_' + side + '_shape', None) or 'fist'
+            L_ = max(1e-6, math.dist(el, wr)); ux, uy = (wr[0] - el[0]) / L_, (wr[1] - el[1]) / L_
+            hl = b.L('hand'); wa = b.L('w_arm')
+            if shape == 'open':                                     # открытая ладонь + большой палец
+                tip = (wr[0] + ux * hl * 1.25, wr[1] + uy * hl * 1.25)
+                chain([wr, tip], [wa * 1.05], [skin])
+                th = (wr[0] + ux * hl * 0.45 - f * uy * hl * 0.55, wr[1] + uy * hl * 0.45 + f * ux * hl * 0.55)
+                chain([lerp2(wr, tip, 0.2), th], [wa * 0.42], [skin])
+            else:
+                hc = (wr[0] + ux * hl * 0.45, wr[1] + uy * hl * 0.45)
+                chain([wr, hc], [wa * 1.1], [skin])
+                if shape == 'point':                                # указательный палец
+                    dirx, diry = getattr(p, 'point_dir', (ux, uy))
+                    tip = (hc[0] + dirx * hl * 1.15, hc[1] + diry * hl * 1.15)
+                    chain([hc, tip], [wa * 0.36], [skin])
+
         def limb_arm(side):
             sh, el, wr = sk['sh_' + side], sk['elbow_' + side], sk['wrist_' + side]
             top = st.top if side == 'n' else dark(st.top); skin = st.skin if side == 'n' else dark(st.skin)
             wa = b.L('w_arm')
-            hand = lerp2(el, wr, 1.0 + b.L('hand') * 0.5 / max(1, math.dist(el, wr)))
-            chain([sh, el, wr, hand], [wa, wa * 0.88, wa * 1.05], [skin, skin, skin])
+            chain([sh, el, wr], [wa, wa * 0.88], [skin, skin])
             if st.sleeve > 0:
                 cut = lerp2(sh, el, min(1, st.sleeve / 0.5)) if st.sleeve <= 0.5 else lerp2(el, wr, min(1, (st.sleeve - 0.5) / 0.5))
                 pts = [sh, cut] if st.sleeve <= 0.5 else [sh, el, cut]
@@ -164,6 +190,11 @@ class Character:
                 a_, c_ = pts[-2], pts[-1]; L_ = max(1, math.dist(a_, c_)); nx_, ny_ = -(c_[1] - a_[1]) / L_, (c_[0] - a_[0]) / L_
                 r_ = wa * 0.65
                 d.line([T((c_[0] + nx_ * r_, c_[1] + ny_ * r_)), T((c_[0] - nx_ * r_, c_[1] - ny_ * r_))], fill=st.line, width=lw)
+            hand_shape(side, el, wr, skin)
+            cane = getattr(p, 'cane', None)
+            if cane and side == 'n':                                # трость в ближней руке
+                d.line([T(cane[0]), T(cane[1])], fill=st.line, width=int(b.H * 0.022 * SS) + lw * 2)
+                d.line([T(cane[0]), T(cane[1])], fill=(120, 82, 46), width=int(b.H * 0.022 * SS))
 
         def limb_leg(side):
             hip, kn, an = sk['hip_' + side], sk['knee_' + side], sk['ankle_' + side]
@@ -185,6 +216,7 @@ class Character:
                 hem_c = ((hem_c[0] + P[0]) / 2, max(hem_c[1], P[1] + b.H * 0.03))
             else:                                       # длинное платье: подол у земли
                 ground = max(sk['ankle_n'][1], sk['ankle_f'][1]); hem_c = (P[0] + f * b.H * 0.01, ground - b.H * 0.015)
+            hem_c = (hem_c[0] + getattr(self, '_sway', 0.0), hem_c[1])
             front_k = 0.25 + 0.6 * max(0.0, (sk['knee_n'][0] - P[0]) * f / b.H)   # присед: перед подола уходит вперёд с коленями
             flare = 1.08 if st.top_len <= 1.0 else 1.5
             # силуэт туники: скруглённые плечи, прямые бока, подол
@@ -204,11 +236,14 @@ class Character:
             col = sp(sh, 0.25, b.H * 0.005); col2 = sp(sh, 0.25, b.H * 0.075)
             d.line([T(col), T(col2)], fill=st.line, width=max(1, lw // 2 + 1))
             fold = lerp2(pts[3], pts[4], 0.45); d.line([T(lerp2(fold, P, 0.55)), T(fold)], fill=shade, width=lw)
+            if st.vest:                                       # жилет: от плеч до пояса, открыт спереди
+                vt = [sp(sh, -1.0, -b.H * 0.03), sp(sh, 0.62, -b.H * 0.012), sp(P, 0.78, b.H * 0.025), sp(P, -1.0, b.H * 0.025)]
+                d.polygon([T(q) for q in vt], fill=st.vest, outline=st.line, width=lw)
 
         def head():
             if st.head_sprite is not None:
                 im, (nx_, ny_) = st.head_sprite
-                k = b.L('head_r') * 2.2 * SS / im.height * 1.0
+                k = b.L('head_r') * st.head_scale * SS / im.height
                 hs = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
                 px, py = nx_ * k, ny_ * k
                 turn = getattr(p, 'turn', 0.0)
@@ -247,8 +282,67 @@ class Character:
         # порядок: дальние конечности, корпус, ближние
         limb_arm('f'); limb_leg('f'); limb_leg('n'); torso(); head(); limb_arm('n')
         lay = lay.resize((x1 - x0, y1 - y0), Image.LANCZOS)
-        cv.alpha_composite(lay, (x0, y0))
+        _paste_scaled(cv, lay, x0, y0, p)
         return sk
+
+    # ---------- вид анфас ----------
+    def draw_front(self, cv, p):
+        b, st = self.b, self.st; H = b.H
+        P = p.pelvis; g = getattr(p, 'ground', P[1] + (b.L('thigh') + b.L('shin')) + H * 0.012)
+        sh = (P[0], P[1] - b.L('torso')); nk = (sh[0], sh[1] - b.L('neck'))
+        x0, y0 = int(P[0] - H * 0.4), int(nk[1] - H * 0.35); x1, y1 = int(P[0] + H * 0.4), int(g + H * 0.05)
+        lay = Image.new('RGBA', ((x1 - x0) * SS, (y1 - y0) * SS)); d = ImageDraw.Draw(lay)
+        T = lambda q: ((q[0] - x0) * SS, (q[1] - y0) * SS); lw = max(2, int(H * 0.0075 * SS))
+        def chain(pts, w, fill):
+            for i in range(len(pts) - 1): _cap(d, T(pts[i]), T(pts[i + 1]), w[i] * SS + lw * 2, st.line)
+            for i in range(len(pts) - 1): _cap(d, T(pts[i]), T(pts[i + 1]), w[i] * SS, fill[i])
+        hw = H * 0.045; sw = b.L('w_torso') * 0.62
+        sk = {'pelvis': P, 'shoulder': sh, 'neck': nk, 'ok': {}}
+        for s_, sg in (('n', -1), ('f', 1)):                           # ноги: колени чуть наружу
+            hip = (P[0] + sg * hw, P[1]); ft = getattr(p, 'foot_' + s_) or (hip[0], g - H * 0.012)
+            kn, an, r = ik2(hip, ft, b.L('thigh'), b.L('shin'), bend=-sg)
+            chain([hip, kn, an], [b.L('w_leg'), b.L('w_leg') * 0.9], [st.bottom, st.bottom])
+            chain([(an[0], an[1] + H * 0.01), (an[0] + sg * H * 0.02, an[1] + H * 0.014)], [b.L('w_leg') * 0.55], [st.shoe])
+            sk['ankle_' + s_], sk['knee_' + s_] = an, kn; sk['ok']['leg_' + s_] = r
+        hem = g - H * 0.015 if st.top_len > 1 else P[1] + st.top_len * b.L('thigh')
+        flare = 1.0 if st.top_len <= 1 else 1.35
+        body = [(sh[0] - sw, sh[1] + H * 0.02), (sh[0] - sw * 0.75, sh[1]), (sh[0] + sw * 0.75, sh[1]), (sh[0] + sw, sh[1] + H * 0.02),
+                (P[0] + sw * flare, hem), (P[0] - sw * flare, hem)]
+        d.polygon([T(q) for q in body], fill=st.top, outline=st.line, width=lw)
+        if st.vest:                                                     # жилет анфас: две полы, рубаха видна посередине
+            for sg in (-1, 1):
+                pnl = [(sh[0] + sg * sw * 0.18, sh[1] + H * 0.005), (sh[0] + sg * sw * 0.98, sh[1] + H * 0.02),
+                       (P[0] + sg * sw * 1.0, P[1] + H * 0.03), (P[0] + sg * sw * 0.22, P[1] + H * 0.03)]
+                d.polygon([T(q) for q in pnl], fill=st.vest, outline=st.line, width=lw)
+        for s_, sg in (('n', -1), ('f', 1)):                           # руки
+            s0 = (sh[0] + sg * sw * 0.9, sh[1] + H * 0.03)
+            hd_ = getattr(p, 'hand_' + s_) or (s0[0] + sg * H * 0.03, s0[1] + b.L('upper_arm') + b.L('forearm'))
+            el, wr, r = ik2(s0, hd_, b.L('upper_arm'), b.L('forearm'), bend=sg)
+            chain([s0, el, wr], [b.L('w_arm'), b.L('w_arm') * 0.88], [st.skin, st.skin])
+            if st.sleeve > 0:
+                pts_ = [s0, lerp2(s0, el, min(1, st.sleeve / 0.5))] if st.sleeve <= 0.5 else [s0, el, lerp2(el, wr, min(1, (st.sleeve - 0.5) / 0.5))]
+                chain(pts_, [b.L('w_arm') * 1.3] * (len(pts_) - 1), [st.top] * (len(pts_) - 1))
+            c = T(lerp2(el, wr, 1.08)); rr = b.L('hand') * 0.55 * SS
+            d.ellipse([c[0] - rr - lw, c[1] - rr - lw, c[0] + rr + lw, c[1] + rr + lw], fill=st.line); d.ellipse([c[0] - rr, c[1] - rr, c[0] + rr, c[1] + rr], fill=st.skin)
+            sk['wrist_' + s_] = wr; sk['ok']['arm_' + s_] = r
+        if st.head_front is not None:
+            im, (hx, hy) = st.head_front; k = b.L('head_r') * 2.35 * SS / im.height
+            hs = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
+            c = T(nk); lay.alpha_composite(hs, (int(c[0] - hx * k), int(c[1] - hy * k)))
+        lay = lay.resize((x1 - x0, y1 - y0), Image.LANCZOS)
+        _paste_scaled(cv, lay, x0, y0, p)
+        sk['pose'] = p; self.last = sk
+        return sk
+
+
+def _paste_scaled(cv, lay, x0, y0, p):
+    """Разворот: персонаж сжимается по ширине вокруг таза (xscale<1) — классический приём поворота в 2D."""
+    xs = getattr(p, 'xscale', 1.0)
+    if abs(xs - 1.0) < 1e-3:
+        cv.alpha_composite(lay, (x0, y0)); return
+    w = max(1, int(lay.width * xs)); sc = lay.resize((w, lay.height), Image.LANCZOS)
+    cx = p.pelvis[0]; nx0 = int(cx - (cx - x0) * xs)
+    cv.alpha_composite(sc, (nx0, y0))
 
 
 def _cap(d, a, c, w, fill):
