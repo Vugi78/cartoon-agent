@@ -8,7 +8,10 @@ from scipy.io import wavfile
 
 EP = sys.argv[1]; D = f'episodes/{EP}'; A = 'agent/assets'
 S = json.load(open(f'{D}/script.json', encoding='utf-8'))
-DUR = json.load(open(f'{D}/tts/durations.json'))
+if os.path.exists(f'{D}/tts/durations.json'): DUR = json.load(open(f'{D}/tts/durations.json'))
+else:                                                   # озвучки ещё нет (кадры на одобрение): длительность по длине текста
+    _S = json.load(open(f'{D}/script.json'))
+    DUR = {f"{sh['id']}_{i}": max(1.5, len(t) / 14.0) for sh in _S['shots'] for i, (_, t) in enumerate(sh.get('lines', []))}
 W, H, FPS = 1920, 1080, 30          # 30 кадров/с — плавнее
 BW, BH = int(W * 1.12), int(H * 1.12)
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
@@ -180,9 +183,10 @@ def card(shot, kind):
         except Exception as e:
             print('арабский текст пропущен:', e)
     elif kind == 'quote':
-        ctext(BH * 0.28, shot.get('head', ''), font(54, False), (255, 240, 210)); y = BH * 0.40
-        for ln in shot.get('text', []): ctext(y, ln, font(64)); y += BH * 0.095
-        ctext(BH * 0.74, S['source'], font(38, False), (255, 240, 210))
+        n = len(shot.get('text', [])); step = 0.085 if n > 3 else 0.095      # текст карточки всегда выше полосы субтитров
+        y = BH * (0.38 - max(0, n - 3) * 0.05); ctext(y - BH * 0.11, shot.get('head', ''), font(54, False), (255, 240, 210))
+        for ln in shot.get('text', []): ctext(y, ln, font(64 if n <= 3 else 58)); y += BH * step
+        if S['source'] not in shot.get('head', ''): ctext(min(y + BH * 0.02, BH * 0.70), S['source'], font(38, False), (255, 240, 210))
     else:
         ctext(BH * 0.34, 'Чему учит история', font(70)); ctext(BH * 0.47, 'Щедрость — делиться, даже когда трудно.', font(56, False))
         ctext(BH * 0.56, 'Аллах любит щедрых.', font(56, False)); ctext(BH * 0.70, S['source'], font(38, False), (255, 240, 210))
@@ -254,7 +258,7 @@ def draw_actor(canvas, a, lt, talk, wind=0.0, push=None):
         x1, t0, t1 = a['walk']; u = (lt - t0) / max(0.1, t1 - t0)
         walking = 0 < u < 1; x = a['x'] + (x1 * BW - a['x']) * (ease(u) if u < 1 else 1.0)
     pdir, pk = (push[0], push[1]) if push else (0, 0.0)
-    if push and pk > 0:
+    if push:                                                  # толкающий привязан к камню: не телепортируется ни до, ни после толчка
         x = push[2]; walking = walking or pk > 0.6
     ph = lt * 6.5 if walking else 0.0; s_ = math.sin(ph)
     bob = 0.0     # правило style.yaml → no_jitter: ступни всегда на земле, герой не подпрыгивает (ни в покое, ни в речи, ни при ходьбе)
@@ -320,12 +324,13 @@ def place_free(bg, acts):
     """Каждого героя ставит на ближайшее свободное место пола (не на кувшин), не наезжая на соседей; порядок слева направо сохраняется."""
     order = sorted(acts, key=lambda a: a['x'])
     for i, a in enumerate(order):
+        if a.get('walk') or a.get('_pusher'): continue        # идущие и толкающие ставятся своей логикой
         w, h = a['sp'].width, a['sp'].height; best = None
         for dx in sorted(range(-int(BW * 0.16), int(BW * 0.16) + 1, 8), key=abs):
             x = a['x'] + dx
             if not (w * 0.6 < x < BW - w * 0.6): continue
             if any(abs(x - b['x']) < (w + b['sp'].width) * 0.58 for b in order[:i]): continue
-            c_ = clutter(bg, x, w, a['feet'], h)
+            c_ = 0.0 if bg is None else clutter(bg, x, w, a['feet'], h)
             if dx == 0: a['_c0'] = c_
             if c_ < 0.30: best = x; break
         if best is None: QA_ERR.append(f"{a['name']}: нет свободного места на полу — стоит на предмете фона")
@@ -349,7 +354,9 @@ for k, it in enumerate(timeline):
         acts.append(dict(name=name, sp=sp_, parts=rig_parts(sp_, tint=bgm), x=xf * BW, feet=BH * 0.84, ph=rnd.random() * 6))   # над субтитрами
     for a_, spec in zip(acts, sh.get('actors', [])):
         if len(spec) > 4 and isinstance(spec[4], dict) and 'walk' in spec[4]: a_['walk'] = spec[4]['walk']   # [x_цель, t0, t1]
-    if typ not in ('exterior',) and acts and not isinstance(it['base'], dict): place_free(it['base'], acts)
+    st_ = sh.get('stone') or {}
+    for a_ in acts: a_['_pusher'] = a_['name'] in st_.get('by', []) and 'move' in st_
+    if acts: place_free(None if isinstance(it['base'], dict) else it['base'], acts)
     it['actors'] = acts; it['pan'] = (-1) ** k
     it['wind'] = sh.get('wind', 1.0 if typ == 'exterior' else 0.12)
 
@@ -404,13 +411,15 @@ for f_ in (sorted(want) if PREVIEW else rng_frames):
         if st:
             sx = st['x']
             if 'move' in st: x1, t0, t1 = st['move']; sx = sx + (x1 - sx) * ease((lt - t0) / (t1 - t0))
-            cx_, cy_ = sx * BW, BH * 0.86; dd = ImageDraw.Draw(canvas)
-            dd.ellipse([cx_ - 62, cy_ - 8, cx_ + 62, cy_ + 12], fill=(150, 115, 80))
-            rot = (sx - st['x']) * BW / 55.0                     # повернулся ровно на пройденный путь (катится, а не скользит)
-            pts = [(-58, 4), (-46, -36), (-8, -56), (34, -46), (58, -10), (52, 6)]
-            cxr, cyr = cx_, cy_ - 25
-            P2 = [(cxr + (px) * math.cos(rot) - (py + 25) * math.sin(rot), cyr + (px) * math.sin(rot) + (py + 25) * math.cos(rot)) for px, py in pts]
-            dd.polygon(P2, fill=(150, 145, 140), outline=(40, 44, 66)); dd.line([P2[1], P2[2]], fill=(185, 180, 175), width=6)
+            cx_, cy_ = sx * BW, BH * 0.84; dd = ImageDraw.Draw(canvas); z = st.get('size', 1.9)   # большой валун по пояс ребёнку, стоит на земле
+            R = 52 * z; cyr = cy_ - R * 0.78
+            dd.ellipse([cx_ - R * 1.1, cy_ - R * 0.12, cx_ + R * 1.1, cy_ + R * 0.12], fill=(170, 135, 95))     # тёмный след на песке
+            dd.ellipse([cx_ - R, cyr - R * 0.8, cx_ + R, cyr + R * 0.8], fill=(150, 145, 140), outline=(40, 44, 66), width=5)
+            rot = (sx - st['x']) * BW / (R * 0.9)                 # катится: поворот ровно на пройденный путь
+            for k in range(3):                                    # трещинки вращаются вместе с камнем — видно, что катится
+                aa = rot + k * 2.1; r1, r2 = R * 0.25, R * 0.62
+                dd.line([(cx_ + r1 * math.cos(aa), cyr + 0.8 * r1 * math.sin(aa)), (cx_ + r2 * math.cos(aa + 0.4), cyr + 0.8 * r2 * math.sin(aa + 0.4))], fill=(105, 100, 98), width=5)
+            dd.arc([cx_ - R * 0.75, cyr - R * 0.65, cx_ + R * 0.3, cyr + R * 0.2], 200, 260, fill=(195, 190, 185), width=7)
     else:
         canvas = it['base'].copy()
     speaking = next((l for l in it['lines'] if l['t0'] <= lt <= l['t1']), None)
@@ -419,11 +428,11 @@ for f_ in (sorted(want) if PREVIEW else rng_frames):
     if st and 'move' in st:
         x1, t0, t1 = st['move']; sx = st['x'] + (x1 - st['x']) * ease((lt - t0) / (t1 - t0)); dr = 1 if x1 > st['x'] else -1
         k_ = min(ease((lt - t0 + 0.6) / 0.6), ease((t1 + 0.6 - lt) / 0.6))          # подошли, упёрлись, толкают, отпустили
-        acc = 40                                              # руки касаются камня
+        acc = 40 * st.get('size', 1.9)                        # руки касаются камня
         for nm in st.get('by', []):
             a_ = next((a for a in it['actors'] if a['name'] == nm), None)
             if not a_: continue
-            acc += a_['parts']['w'] * 0.42; pushers[nm] = (dr, k_, sx * BW - dr * acc); acc += a_['parts']['w'] * 0.30
+            acc += a_['parts']['w'] * 0.42; pushers[nm] = (dr, k_, sx * BW - dr * acc); acc += a_['parts']['w'] * 0.75
     for a in sorted(it['actors'], key=lambda a: a['feet']):
         talk = bool(speaking and ACTOR_OF.get(speaking['who']) == a['name'])
         draw_actor(canvas, a, lt, talk, it['wind'], pushers.get(a['name']))
