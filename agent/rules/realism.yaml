@@ -101,3 +101,15 @@ contact:                        # agent/engine/pose_lib.py → contact_qa; пр�
   give: {receiver_stands_where_hands_meet: true, handover_when_hands_close: 40px}
   pick_fruit: {fruit_at_reach_point_of_reach_frame: true}
   rule: "Сначала поза → точка рук → потом размер и место предмета. Не наоборот."
+
+# 7.12 — глубина и непрозрачность (toon2/scene.py, assets/rematte.py)
+depth_and_opacity:
+  draw_order: by_base_y           # кто ниже на экране (ближе к зрителю) — рисуется позже и закрывает дальних; пересчёт каждый кадр
+  opaque_sprites: true            # здания, люди, деревья, предметы — непрозрачны внутри контура (белые стены/одежда тоже)
+  matting: border_flood_fill      # фон = только белое, связанное с краем листа; контур объекта останавливает заливку
+  solid_categories: [houses, mosques, shops, props, furniture]   # дыры внутри силуэта запрещены (QA > 0.2% — ошибка)
+  see_through_allowed: [trees, flowers]   # только крупные просветы между ветками
+  qa: [sprite_opacity_ok, depth_order_check]
+characters_toon2:
+  method: cutout_rig_ik           # кукла на скелете; голова — рисунок Gemini; тело — в цветах и линиях оригинала
+  todo: "попросить в Gemini лист частей героя крупно (голова, туловище без рук, плечо, предплечье, кисть, бедро, голень, стопа) — для полного сходства"

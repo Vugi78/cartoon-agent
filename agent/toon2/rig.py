@@ -131,7 +131,7 @@ class Character:
         x0, y0 = int(min(xs) - pad), int(min(ys) - pad); x1, y1 = int(max(xs) + pad), int(max(ys) + pad)
         lay = Image.new('RGBA', ((x1 - x0) * SS, (y1 - y0) * SS)); d = ImageDraw.Draw(lay)
         T = lambda q: ((q[0] - x0) * SS, (q[1] - y0) * SS)
-        lw = max(2, int(b.H * 0.011 * SS))
+        lw = max(2, int(b.H * 0.0075 * SS))
         dark = lambda c: tuple(int(v * depth_tint) for v in c)
 
         def capsule(a, c, w, fill, line=True):
@@ -153,6 +153,9 @@ class Character:
                 cut = lerp2(sh, el, min(1, st.sleeve / 0.5)) if st.sleeve <= 0.5 else lerp2(el, wr, min(1, (st.sleeve - 0.5) / 0.5))
                 pts = [sh, cut] if st.sleeve <= 0.5 else [sh, el, cut]
                 chain(pts, [wa * 1.3] * (len(pts) - 1), [top] * (len(pts) - 1))
+                a_, c_ = pts[-2], pts[-1]; L_ = max(1, math.dist(a_, c_)); nx_, ny_ = -(c_[1] - a_[1]) / L_, (c_[0] - a_[0]) / L_
+                r_ = wa * 0.65
+                d.line([T((c_[0] + nx_ * r_, c_[1] + ny_ * r_)), T((c_[0] - nx_ * r_, c_[1] - ny_ * r_))], fill=st.line, width=lw)
 
         def limb_leg(side):
             hip, kn, an = sk['hip_' + side], sk['knee_' + side], sk['ankle_' + side]
@@ -161,7 +164,7 @@ class Character:
             tip = (an[0] + f * b.L('foot') * math.cos(toe), an[1] + b.H * 0.012 - b.L('foot') * math.sin(toe) * 0.7)
             heel = (an[0] - f * b.L('foot') * 0.2, an[1] + b.H * 0.014)
             chain([hip, kn, an], [wl, wl * 0.9], [col, col])
-            chain([heel, tip], [wl * 0.5], [shoe])
+            chain([heel, tip], [wl * 0.44], [shoe])
 
         def torso():
             P, sh, ang = sk['pelvis'], sk['shoulder'], sk['ang']
@@ -181,6 +184,15 @@ class Character:
             if st.top_len > 1:
                 pts[3] = (hem_c[0] + w * flare, hem_c[1]); pts[4] = (hem_c[0] - w * flare, hem_c[1])
             d.polygon([T(q) for q in pts], fill=st.top, outline=st.line, width=lw)
+            # светотень как у рисунков Gemini: задняя часть туники темнее, планка ворота, складка
+            shade = tuple(int(v * 0.86) for v in st.top)
+            back = [pts[5], pts[6], pts[7], sp(sh, -0.25, -b.H * 0.01), (lerp2(pts[4], pts[3], 0.28)), pts[4]] if True else []
+            d.polygon([T(q) for q in back], fill=shade)
+            d.line([T(q) for q in pts[3:6]], fill=st.line, width=lw)
+            d.line([T(q) for q in pts[5:8]], fill=st.line, width=lw)
+            col = sp(sh, 0.25, b.H * 0.005); col2 = sp(sh, 0.25, b.H * 0.075)
+            d.line([T(col), T(col2)], fill=st.line, width=max(1, lw // 2 + 1))
+            fold = lerp2(pts[3], pts[4], 0.45); d.line([T(lerp2(fold, P, 0.55)), T(fold)], fill=shade, width=lw)
 
         def head():
             if st.head_sprite is not None:

@@ -1,0 +1,382 @@
+{
+ "agent/assets/scenery/flowers/flower_01.png": {
+  "fill_before": 0.525,
+  "fill_after": 0.526,
+  "holes": 0.0272
+ },
+ "agent/assets/scenery/flowers/flower_02.png": {
+  "fill_before": 0.665,
+  "fill_after": 0.658,
+  "holes": 0.0072
+ },
+ "agent/assets/scenery/flowers/flower_03.png": {
+  "fill_before": 0.528,
+  "fill_after": 0.611,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/flowers/flower_04.png": {
+  "fill_before": 0.641,
+  "fill_after": 0.627,
+  "holes": 0.0373
+ },
+ "agent/assets/scenery/flowers/flower_05.png": {
+  "fill_before": 0.541,
+  "fill_after": 0.557,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/flowers/flower_06.png": {
+  "fill_before": 0.613,
+  "fill_after": 0.585,
+  "holes": 0.0352
+ },
+ "agent/assets/scenery/flowers/flower_07.png": {
+  "fill_before": 0.511,
+  "fill_after": 0.524,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/flowers/flower_08.png": {
+  "fill_before": 0.547,
+  "fill_after": 0.55,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/flowers/flower_09.png": {
+  "fill_before": 0.417,
+  "fill_after": 0.456,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/flowers/flower_10.png": {
+  "fill_before": 0.444,
+  "fill_after": 0.443,
+  "holes": 0.0225
+ },
+ "agent/assets/scenery/furniture/item_01.png": {
+  "fill_before": 0.811,
+  "fill_after": 0.815,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/furniture/item_02.png": {
+  "fill_before": 0.637,
+  "fill_after": 0.646,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/furniture/item_03.png": {
+  "fill_before": 0.662,
+  "fill_after": 0.667,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/furniture/item_04.png": {
+  "fill_before": 0.665,
+  "fill_after": 0.67,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/furniture/item_05.png": {
+  "fill_before": 0.787,
+  "fill_after": 0.81,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/furniture/item_06.png": {
+  "fill_before": 0.446,
+  "fill_after": 0.46,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/furniture/item_07.png": {
+  "fill_before": 0.482,
+  "fill_after": 0.491,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/furniture/item_08.png": {
+  "fill_before": 0.785,
+  "fill_after": 0.792,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/furniture/item_09.png": {
+  "fill_before": 0.489,
+  "fill_after": 0.498,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/furniture/item_10.png": {
+  "fill_before": 0.685,
+  "fill_after": 0.694,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/furniture/item_11.png": {
+  "fill_before": 0.363,
+  "fill_after": 0.405,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/furniture/item_12.png": {
+  "fill_before": 0.698,
+  "fill_after": 0.708,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/furniture/item_13.png": {
+  "fill_before": 0.714,
+  "fill_after": 0.729,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/furniture/item_14.png": {
+  "fill_before": 0.572,
+  "fill_after": 0.579,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/furniture/item_15.png": {
+  "fill_before": 0.555,
+  "fill_after": 0.559,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/furniture/item_16.png": {
+  "fill_before": 0.675,
+  "fill_after": 0.686,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/furniture/item_17.png": {
+  "fill_before": 0.8,
+  "fill_after": 0.809,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/houses/house_a_01.png": {
+  "fill_before": 0.95,
+  "fill_after": 0.953,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/houses/house_a_02.png": {
+  "fill_before": 0.463,
+  "fill_after": 0.955,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/houses/house_a_06.png": {
+  "fill_before": 0.978,
+  "fill_after": 0.986,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/houses/house_a_07.png": {
+  "fill_before": 0.834,
+  "fill_after": 0.836,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/houses/house_a_08.png": {
+  "fill_before": 0.867,
+  "fill_after": 0.868,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/houses/house_b_01.png": {
+  "fill_before": 0.737,
+  "fill_after": 0.742,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/houses/house_b_02.png": {
+  "fill_before": 0.69,
+  "fill_after": 0.696,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/houses/house_b_03.png": {
+  "fill_before": 0.696,
+  "fill_after": 0.699,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/houses/house_b_04.png": {
+  "fill_before": 0.693,
+  "fill_after": 0.696,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/houses/house_b_05.png": {
+  "fill_before": 0.804,
+  "fill_after": 0.809,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/houses/house_b_06.png": {
+  "fill_before": 0.629,
+  "fill_after": 0.634,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/mosques/mosque_01.png": {
+  "fill_before": 0.62,
+  "fill_after": 0.623,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/mosques/mosque_02.png": {
+  "fill_before": 0.477,
+  "fill_after": 0.662,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/mosques/mosque_03.png": {
+  "fill_before": 0.813,
+  "fill_after": 0.817,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/mosques/mosque_04.png": {
+  "fill_before": 0.647,
+  "fill_after": 0.649,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/mosques/mosque_05.png": {
+  "fill_before": 0.782,
+  "fill_after": 0.783,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/props/prop_01.png": {
+  "fill_before": 0.602,
+  "fill_after": 0.794,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/props/prop_02.png": {
+  "fill_before": 0.597,
+  "fill_after": 0.839,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/props/prop_03.png": {
+  "fill_before": 0.959,
+  "fill_after": 0.964,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/props/prop_04.png": {
+  "fill_before": 0.688,
+  "fill_after": 0.691,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/props/prop_05.png": {
+  "fill_before": 0.49,
+  "fill_after": 0.512,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/props/prop_06.png": {
+  "fill_before": 0.439,
+  "fill_after": 0.451,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/props/prop_07.png": {
+  "fill_before": 0.679,
+  "fill_after": 0.681,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/props/prop_08.png": {
+  "fill_before": 0.967,
+  "fill_after": 0.987,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/shops/shop_01.png": {
+  "fill_before": 0.887,
+  "fill_after": 0.89,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/shops/shop_02.png": {
+  "fill_before": 0.663,
+  "fill_after": 0.668,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/shops/shop_03.png": {
+  "fill_before": 0.739,
+  "fill_after": 0.738,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/shops/shop_04.png": {
+  "fill_before": 0.834,
+  "fill_after": 0.838,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/shops/shop_05.png": {
+  "fill_before": 0.76,
+  "fill_after": 0.761,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/shops/shop_06.png": {
+  "fill_before": 0.822,
+  "fill_after": 0.818,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/shops/shop_07.png": {
+  "fill_before": 0.999,
+  "fill_after": 1.0,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/trees/tree_a_01.png": {
+  "fill_before": 0.366,
+  "fill_after": 0.369,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/trees/tree_a_02.png": {
+  "fill_before": 0.491,
+  "fill_after": 0.5,
+  "holes": 0.0167
+ },
+ "agent/assets/scenery/trees/tree_a_03.png": {
+  "fill_before": 0.498,
+  "fill_after": 0.507,
+  "holes": 0.0103
+ },
+ "agent/assets/scenery/trees/tree_a_04.png": {
+  "fill_before": 0.445,
+  "fill_after": 0.447,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/trees/tree_a_05.png": {
+  "fill_before": 0.359,
+  "fill_after": 0.384,
+  "holes": 0.0783
+ },
+ "agent/assets/scenery/trees/tree_a_06.png": {
+  "fill_before": 0.756,
+  "fill_after": 0.764,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/trees/tree_a_07.png": {
+  "fill_before": 0.494,
+  "fill_after": 0.502,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/trees/tree_a_08.png": {
+  "fill_before": 0.612,
+  "fill_after": 0.616,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/trees/tree_b_01.png": {
+  "fill_before": 0.547,
+  "fill_after": 0.552,
+  "holes": 0.0122
+ },
+ "agent/assets/scenery/trees/tree_b_02.png": {
+  "fill_before": 0.497,
+  "fill_after": 0.512,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/trees/tree_b_03.png": {
+  "fill_before": 0.613,
+  "fill_after": 0.622,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/trees/tree_b_04.png": {
+  "fill_before": 0.437,
+  "fill_after": 0.447,
+  "holes": 0.0093
+ },
+ "agent/assets/scenery/trees/tree_b_05.png": {
+  "fill_before": 0.435,
+  "fill_after": 0.441,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/trees/tree_b_06.png": {
+  "fill_before": 0.419,
+  "fill_after": 0.429,
+  "holes": 0.1156
+ },
+ "agent/assets/scenery/trees/tree_b_07.png": {
+  "fill_before": 0.24,
+  "fill_after": 0.252,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/trees/tree_b_08.png": {
+  "fill_before": 0.533,
+  "fill_after": 0.541,
+  "holes": 0.0
+ },
+ "agent/assets/scenery/trees/tree_b_09.png": {
+  "fill_before": 0.68,
+  "fill_after": 0.69,
+  "holes": 0.0548
+ },
+ "agent/assets/scenery/trees/tree_b_10.png": {
+  "fill_before": 0.434,
+  "fill_after": 0.442,
+  "holes": 0.0
+ }
+}

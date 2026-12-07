@@ -10,5 +10,5 @@ def yusuf(height_px):
                top_len=0.6, sleeve=0.42, head='none',
                head_sprite=(Image.open(f'{D}/yusuf_head.png').convert('RGBA'), (30, 72)))
     b = Body(height_px, head_r=0.115, neck=0.025, torso=0.31, upper_arm=0.17, forearm=0.155, hand=0.05,
-             thigh=0.20, shin=0.20, foot=0.075, w_torso=0.17, w_arm=0.055, w_leg=0.075)
+             thigh=0.20, shin=0.20, foot=0.07, w_torso=0.155, w_arm=0.046, w_leg=0.07)
     return Character('yusuf', height_px, st, b)

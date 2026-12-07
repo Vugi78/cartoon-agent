@@ -5,6 +5,7 @@ sys.path.insert(0, 'agent')
 from PIL import Image, ImageDraw, ImageFilter
 from toon2 import bg as B
 from toon2.chars import yusuf
+from toon2.scene import Scene, sprite_opacity_ok, QA as SQA
 from toon2.actions import gait_pose, free_arms, stand_pose, push_pose, blend, smooth
 
 W, H, FPS = B.W, B.H, 30
@@ -70,12 +71,28 @@ def shadow(cv, x):
 prev = {}
 
 
+WELL = B.fit(Image.open('agent/assets/scenery/props/prop_01.png').convert('RGBA'), H * 0.30)
+sprite_opacity_ok(WELL, 'колодец')
+WX, WB = 0.20 * W, G + 0.07 * H                                     # колодец ближе к зрителю: мальчик проходит ЗА ним
+_sk = {}
+
+
+def draw_kid(cv, t):
+    p, planted, phase = pose_at(t); shadow(cv, p.pelvis[0]); _sk['v'] = (kid.draw(cv, p), planted, phase)
+
+
+def draw_well(cv, t):
+    sh = Image.new('RGBA', cv.size); ImageDraw.Draw(sh).ellipse([WX - WELL.width * 0.5, WB - 10, WX + WELL.width * 0.5, WB + 10], fill=(60, 40, 20, 80))
+    cv.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5))); cv.alpha_composite(WELL, (int(WX - WELL.width / 2), int(WB - WELL.height)))
+
+
+SC = Scene(lambda t: B.draw_bg(scene, t)).add('камень', G, stone).add('Юсуф', G + 1, draw_kid).add('колодец', WB, draw_well)
+
+
 def frame(t):
-    cv = B.draw_bg(scene, t)
-    stone(cv, t)
-    p, planted, phase = pose_at(t)
-    shadow(cv, p.pelvis[0])
-    sk = kid.draw(cv, p)
+    cv, order = SC.render(t)
+    if order.index('колодец') < order.index('Юсуф'): QA.append(f't={t:.2f} порядок глубины нарушен')
+    sk, planted, phase = _sk['v']
     # ---- проверки кадра ----
     if phase == 'push':
         cn, cf = contacts(t)
@@ -97,11 +114,11 @@ def frame(t):
 if __name__ == '__main__':
     out = sys.argv[1] if len(sys.argv) > 1 else '/tmp/toon2_stone.mp4'
     if os.environ.get('PREVIEW'):
-        ts = [1.0, 2.2, 4.8, 6.2, 7.5, 9.5, 12, 15, 17.5]
+        ts = [0.8, 1.4, 2.0, 5.0, 7.5, 9.5, 12, 15, 17.5]
         ims = [frame(t).convert('RGB').resize((427, 240)) for t in ts]
         sheet = Image.new('RGB', (427 * 3, 240 * 3))
         for i, im in enumerate(ims): sheet.paste(im, ((i % 3) * 427, (i // 3) * 240))
-        sheet.save('/tmp/toon2_preview.jpg'); print('QA', len(QA), QA[:6]); sys.exit()
+        sheet.save('/tmp/toon2_preview.jpg'); print('QA', len(QA) + len(SQA), (QA + SQA)[:6]); sys.exit()
     p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
     for i in range(int(DUR * FPS)):
@@ -110,5 +127,5 @@ if __name__ == '__main__':
         if k < 1: fr = Image.blend(Image.new('RGB', fr.size), fr, max(0, k))
         p.stdin.write(fr.tobytes())
     p.stdin.close(); p.wait()
-    print('QA ошибок:', len(QA)); print('\n'.join(QA[:20]))
+    QA.extend(SQA); print('QA ошибок:', len(QA)); print('\n'.join(QA[:20]))
     sys.exit(1 if QA else 0)
