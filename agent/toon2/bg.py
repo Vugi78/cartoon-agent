@@ -52,7 +52,14 @@ def street(skyname, houses, trees, seed=1):
     return dict(sky=sky(skyname), near=near, live=live, grass=grass)
 
 
+def room(name):
+    """Интерьер (мечеть, комната, кухня…): картинка целиком, без плывущего неба и травы; пол — линия земли сцены."""
+    im = cover(Image.open(f'{A}/scenery/interiors/{name}.jpg').convert('RGB'), W, H)
+    return dict(sky=im, near=Image.new('RGBA', (W, H)), live=[], grass=[], static=True)
+
+
 def draw_bg(bg, t):
+    if bg.get('static'): return bg['sky'].convert('RGBA')
     off = int((t * 6) % (bg['sky'].width - W))                 # облака плывут
     cv = bg['sky'].crop((off, 0, off + W, H)).convert('RGBA')
     cv.alpha_composite(bg['near'])

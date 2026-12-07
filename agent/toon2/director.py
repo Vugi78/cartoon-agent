@@ -2,7 +2,7 @@
 
 Сценарий (dict / JSON):
 {
-  "scene": {"sky": "sunny", "houses": ["house_a_01", "mosque_02"], "trees": ["tree_a_02"], "seed": 2},
+  "scene": {"sky": "sunny", "houses": ["house_a_01", "mosque_02"], "trees": ["tree_a_02"], "seed": 2},   // или {"interior": "mosque_hall"}
   "cast": {"yusuf": {"x": 0.10, "face": 1, "lane": 0}, "maryam": {"x": 0.05, "lane": 1}},
   "props": {"stone": {"kind": "stone", "x": 0.55, "size": 0.62}, "basket": {"kind": "basket", "x": 0.3, "size": 0.18}},
   "beats": [
@@ -58,7 +58,7 @@ class Actor:
 class Director:
     def __init__(self, script):
         self.s = script; sc = script.get('scene', {})
-        self.bg = B.street(sc.get('sky', 'sunny'), sc.get('houses', []), sc.get('trees', []), sc.get('seed', 1))
+        self.bg = B.room(sc['interior']) if sc.get('interior') else B.street(sc.get('sky', 'sunny'), sc.get('houses', []), sc.get('trees', []), sc.get('seed', 1))
         for o in self.bg['live']: sprite_opacity_ok(o['sp'], 'дерево', solid=False)
         self.actors = {n: Actor(n, c) for n, c in script.get('cast', {}).items()}
         for tk in script.get('talk', []):                      # реплики: жесты «говорит» поверх текущего действия, не прерывая его
