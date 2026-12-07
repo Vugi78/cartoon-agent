@@ -171,15 +171,18 @@ class Character:
             ax, ay = math.cos(ang), math.sin(ang); nx, ny = -ay, ax
             w = b.L('w_torso') / 2
             hem_len = st.top_len * b.L('thigh')
-            hem_c = (P[0] - ax * hem_len, P[1] - ay * hem_len)
-            if st.top_len > 1.0:
+            if st.top_len <= 1.0:                       # туника лежит на бёдрах: подол идёт вдоль ближнего бедра
+                kn = sk['knee_n']; hip = sk['hip_n']; u_ = min(1.0, st.top_len)
+                hem_c = lerp2(hip, kn, u_)
+                hem_c = ((hem_c[0] + P[0]) / 2, max(hem_c[1], P[1] + b.H * 0.03))
+            else:                                       # длинное платье: подол у земли
                 ground = max(sk['ankle_n'][1], sk['ankle_f'][1]); hem_c = (P[0] + f * b.H * 0.01, ground - b.H * 0.015)
+            front_k = 0.25 + 0.6 * max(0.0, (sk['knee_n'][0] - P[0]) * f / b.H)   # присед: перед подола уходит вперёд с коленями
             flare = 1.08 if st.top_len <= 1.0 else 1.5
             # силуэт туники: скруглённые плечи, прямые бока, подол
             sp = lambda c, k, t: (c[0] + nx * w * k + ax * t, c[1] + ny * w * k + ay * t)
             pts = [sp(sh, 0.55, -b.H * 0.01), sp(sh, 0.9, -b.H * 0.035), sp(sh, 1.0, -b.H * 0.07),
-                   (hem_c[0] + nx * w * flare, hem_c[1] + ny * w * flare * 0 ) if st.top_len > 1 else sp(hem_c, flare, 0),
-                   (hem_c[0] - nx * w * flare, hem_c[1]) if st.top_len > 1 else sp(hem_c, -flare, 0),
+                   (hem_c[0] + f * w * flare * (1 + front_k), hem_c[1]), (P[0] - f * w * flare * 1.05, hem_c[1]),
                    sp(sh, -1.0, -b.H * 0.07), sp(sh, -0.9, -b.H * 0.035), sp(sh, -0.55, -b.H * 0.01)]
             if st.top_len > 1:
                 pts[3] = (hem_c[0] + w * flare, hem_c[1]); pts[4] = (hem_c[0] - w * flare, hem_c[1])
