@@ -70,6 +70,9 @@ def blend(p1: Pose, p2: Pose, u, lift=12):
              foot_n=_step(p1.foot_n, p2.foot_n, un, lift), foot_f=_step(p1.foot_f, p2.foot_f, uf, lift),
              hand_n=lerp2(p1.hand_n, p2.hand_n, u), hand_f=lerp2(p1.hand_f, p2.hand_f, u),
              toe_n=lerp(p1.toe_n, p2.toe_n, u), toe_f=lerp(p1.toe_f, p2.toe_f, u), face=p2.face)
+    # таз не уходит далеко от стоп, пока они переступают (иначе нога «не достаёт»)
+    lo, hi = min(q.foot_n[0], q.foot_f[0]), max(q.foot_n[0], q.foot_f[0]); m = (hi - lo) * 0.25 + 12
+    q.pelvis = (max(lo - m, min(hi + m, q.pelvis[0])), q.pelvis[1])
     return q
 
 

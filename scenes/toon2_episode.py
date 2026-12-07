@@ -172,8 +172,7 @@ def main():
                           '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', f'output/{EP}/clip.mp4'], stdin=subprocess.PIPE)
     for sh in shots:
         d = sh['director']
-        if d is not None:
-            for a in d.actors.values(): a.ch._px = None
+        if d is not None: d.reset()                                   # предметы — в начальное положение после проверки
         for i in range(int(sh['dur'] * FPS)):
             t = i / FPS
             fr = card(sh, t) if d is None else d.frame(min(t, d.duration - 0.01), check=False)

@@ -73,6 +73,15 @@ class Director:
                 self.props[pid] = KINDS[c['kind']](pid, c['x'] * W, GROUND + LANE * (1 - c.get('lane', 0.5)), c.get('size', 0.3) * ref)   # дорожки как у героев: 0 — ближняя
         self.errs = []; self.timeline = []; self.events = []      # events: (t, функция изменения предметов)
         self.compile()
+        self._init = {pid: (pr.x, set(getattr(pr, 'picked', set()))) for pid, pr in self.props.items()}
+
+    def reset(self):
+        """Вернуть предметы в начальное состояние (перед каждым прогоном/рендером) — иначе второй прогон видит камень уже сдвинутым."""
+        for pid, (x, picked) in self._init.items():
+            pr = self.props[pid]; pr.x = x; pr.holder = None
+            if hasattr(pr, 'picked'): pr.picked = set(picked)
+        for a in self.actors.values(): a.slide = Q.SlideCheck(tol=1.6); a.ch._px = None
+        self.errs = []
 
     # ---------------- компиляция сценария в отрезки ----------------
     def compile(self):
@@ -81,6 +90,7 @@ class Director:
             who = b['who']; act = self.actors[who]
             if 'with' in b and b['with'] >= i: raise ValueError(f"команда {i}: 'with' должен ссылаться на более раннюю команду")
             t0 = b['at'] if 'at' in b else (starts[b['with']] if 'with' in b else act.free_t)
+            t0 = max(t0, act.free_t)                                 # герой не начинает новое, пока не закончил своё
             if b.get('do') == 'give':                                  # передача ждёт и получателя
                 t0 = max(t0, self.actors[b['to']].free_t)
             starts.append(t0)
@@ -129,19 +139,25 @@ class Director:
         pr = self.props.get(b.get('obj')) if b.get('obj') else None
         if do == 'push':
             side = -1 if act.x < pr.x else 1; dist = abs(b['to'] * W - pr.x)
+            h = pr.handles(side); p0, _ = A.push_pose(act.ch, h['n'], h['f'], 0, act.ground, -side)
+            pre = self._approach(act, p0.pelvis[0] + side * Hh * 0.10, t0)        # сначала подойти к камню шагами
+            if pre: t0 = pre[-1].t1
             dur = b.get('dur', max(2.0, dist / (0.35 * Hh)))
-            s = seg('push', dur + 0.8); s.a.update(side=side, p0=pr.x, p1=b['to'] * W, lead=0.8)
-            s.face = -side; act.face = -side
+            s = Seg(act.name, t0, t0 + dur + 0.6, 'push', dict(b), x0=act.x, x1=act.x, face=-side, mood=act.mood)
+            s.a.update(side=side, p0=pr.x, p1=b['to'] * W, lead=0.6); act.face = -side
             self.events.append((s.t0, s.t1, 'push', pr, s))
-            # где герой стоит в конце: по контакту
-            act.x = b['to'] * W + side * (pr.r + Hh * 0.30); return [s]
+            act.x = b['to'] * W + side * (pr.r + Hh * 0.30); return pre + [s]
         if do == 'pull':
             dist = abs(b['to'] * W - pr.x); side = 1 if act.x > pr.x else -1           # тянущий стоит со стороны side
-            dur = b.get('dur', max(2.0, dist / (0.30 * Hh)))
-            s = seg('pull', dur + 0.6); s.a.update(side=side, p0=pr.x, p1=b['to'] * W, rope=b.get('rope', 0.55) * Hh, lead=0.6)
-            s.face = -side; act.face = -side
+            dur = b.get('dur', max(2.0, dist / (0.30 * Hh))); rope = b.get('rope', 0.55) * Hh
+            ring = pr.handles(side)['ring']; rp = (ring[0] + side * rope, act.ground - Hh * 0.42)
+            p0, _ = A.pull_pose(act.ch, rp, 0, act.ground, -side)
+            pre = self._approach(act, p0.pelvis[0], t0)                           # сначала встать к верёвке шагами
+            if pre: t0 = pre[-1].t1
+            s = Seg(act.name, t0, t0 + dur + 0.6, 'pull', dict(b), x0=act.x, x1=act.x, face=-side, mood=act.mood)
+            s.a.update(side=side, p0=pr.x, p1=b['to'] * W, rope=rope, lead=0.6); act.face = -side
             self.events.append((s.t0, s.t1, 'pull', pr, s))
-            act.x = b['to'] * W + side * (s.a['rope'] + pr.size / 2); return [s]
+            act.x = b['to'] * W + side * (rope + pr.size / 2); return pre + [s]
         if do == 'take':
             face = 1 if pr.x > act.x else -1
             grip = list(pr.handles().values())[0]
@@ -152,7 +168,17 @@ class Director:
             s = Seg(act.name, t0, t0 + b.get('dur', 1.8), 'take', dict(b), x0=act.x, x1=act.x, face=face, mood=act.mood); act.face = face
             self.events.append((s.t0 + (s.t1 - s.t0) * 0.6, None, 'pickup', pr, s)); self.holding[act.name] = pr.id; return walk + [s]
         if do == 'put':
-            s = seg('put', b.get('dur', 1.6)); s.a['px'] = b.get('x', None)
+            pre = []
+            if b.get('x') is not None:                                 # положить в указанное место — сначала встать на удобном расстоянии
+                face = 1 if b['x'] * W > act.x else -1
+                dx = A.best_reach_distance(act.ch, act.ground, face, 6)
+                tx = b['x'] * W - face * dx
+                if abs(tx - act.x) > 3: pre = self._beat(act, {'who': act.name, 'do': 'walk_to', 'x': tx / W}, t0)
+                if pre: t0 = pre[-1].t1
+                act.face = face
+            s = Seg(act.name, t0, t0 + b.get('dur', 1.6), 'put', dict(b), x0=act.x, x1=act.x, face=act.face, mood=act.mood); s.a['px'] = b.get('x', None)
+            self.events.append((s.t0 + (s.t1 - s.t0) * 0.6, None, 'putdown', pr, s)); self.holding[act.name] = None; return pre + [s]
+        if False:
             self.events.append((s.t0 + (s.t1 - s.t0) * 0.6, None, 'putdown', pr, s)); self.holding[act.name] = None; return [s]
         if do == 'give':
             rc = self.actors[b['to']]; face = 1 if rc.x > act.x else -1
@@ -202,6 +228,7 @@ class Director:
         if k in SPEED or k == 'walk_to':
             spd = s.a.get('do', 'walk_to'); ease = A.smooth
             x = s.x0 + (s.x1 - s.x0) * _ramp(u, s.t1 - s.t0); dist = abs(x - s.x0)
+            g = g - self.detour(act, s, x); fl['ground'] = g             # обходит предмет позади, а не сквозь него
             if spd == 'run_to': p, pl = A.run_pose(ch, x, dist, g, s.face); fl['airborne'] = not any(pl)
             elif spd == 'skip_to': p, pl = F.skip(ch, x, dist, g, s.face); fl['airborne'] = True
             elif spd == 'elderly_to': p, pl = F.elderly_walk(ch, x, dist, g, s.face); ct['n'] = p.cane[0]
@@ -314,9 +341,28 @@ class Director:
             if pr.holder == act.name and (s is None or s.kind not in ('give', 'receive', 'put', 'take')):
                 p2, hp = A.hold_pose(act.ch, p.pelvis[0], act.ground, p.face)
                 p.hand_n, p.hand_f = p2.hand_n, p2.hand_f; p = A.ensure_reach(act.ch, p, act.ground); ct = {'n': p.hand_n}
-        p.ground = act.ground
+        p.ground = fl.get('ground', act.ground)
         p = self.talk_overlay(act, s, p, t)
         return p, pl, fl, ct
+
+    def _approach(self, act, tx, t0):
+        """Подойти шагами к нужной точке (если далеко), чтобы действие начиналось без скольжения."""
+        if abs(tx - act.x) < act.ch.b.H * 0.06: return []
+        segs = self._beat(act, {'who': act.name, 'do': 'walk_to', 'x': tx / W}, t0)
+        return segs
+
+    def detour(self, act, s, x):
+        """Подъём по экрану (уход на дальнюю дорожку) при проходе мимо крупного предмета на своей дорожке."""
+        up = 0.0
+        for pr in self.props.values():
+            if pr.holder is not None or getattr(pr, 'size', 0) < act.ch.b.H * 0.3 or abs(pr.base() - act.ground) > LANE * 0.8: continue
+            lo, hi = sorted((s.x0, s.x1))
+            if not (lo < pr.x < hi): continue
+            half = pr.size / 2 + act.ch.b.H * 0.25
+            d = abs(x - pr.x); k = 1.0 if d < half else max(0.0, 1 - (d - half) / (act.ch.b.H * 0.6))
+            ends = min(abs(x - s.x0), abs(x - s.x1)) / (act.ch.b.H * 0.35)       # у начала и конца пути — на своей дорожке
+            up = max(up, LANE * 1.3 * A.smooth(k) * A.smooth(min(1.0, ends)))
+        return up
 
     def pose_end(self, act, q, t):
         """Поза в конце предыдущего действия с учётом возврата в стойку (как её видел зритель)."""
@@ -374,7 +420,7 @@ class Director:
         if not draw: return None
         cv = B.draw_bg(self.bg, t)
         items = [(pr.base(), 'p', pr) for pr in self.props.values() if pr.holder is None]
-        items += [(self.actors[n].ground, 'a', n) for n in poses]
+        items += [(getattr(poses[n][0], 'ground', self.actors[n].ground), 'a', n) for n in poses]
         for _, typ, obj in sorted(items, key=lambda it: it[0]):
             if typ == 'p':
                 obj.draw(cv, t) if isinstance(obj, FruitTree) else obj.draw(cv)
@@ -399,22 +445,25 @@ class Director:
         for n, (p, pl, fl, ct) in poses.items():
             a = self.actors[n]; sk = hands[n]['sk']
             if getattr(p, 'view', 'side') != 'side': continue
-            Q.body(sk, a.ch, a.ground, self.errs, f'{tag} {n}', airborne=fl.get('airborne', False), kneeling=fl.get('kneeling', False),
+            Q.body(sk, a.ch, max(getattr(p, 'ground', a.ground), a.ground), self.errs,     # при обходе стопы ступают с прежней линии f'{tag} {n}', airborne=fl.get('airborne', False), kneeling=fl.get('kneeling', False),
                    lean_ok=fl.get('lean_ok', False), head_ground=fl.get('head_ground', False), lying=fl.get('lying', False))
             for side, tgt in ct.items(): Q.contact(sk, side, tgt, self.errs, f'{tag} {n}', tol=4)
             a.slide(sk, pl, self.errs, f'{tag} {n}')
         for n, (p, pl, fl, ct) in poses.items():                      # видимость: перед героем не стоит большой предмет
             a = self.actors[n]; px = p.pelvis[0]
+            sg_ = self.seg_at(a, t); moving_ = sg_ is not None and sg_.t0 <= t <= sg_.t1 and sg_.kind in SPEED
             for pr in self.props.values():
+                if moving_: break                                         # мимоходом за предметом — допустимо
                 if pr.holder is None and pr.base() > a.ground + 1 and not isinstance(pr, FruitTree):
                     w = getattr(pr, 'size', 0)
                     if abs(pr.x - px) < w * 0.25 and w > a.ch.b.H * 0.5: self.errs.append(f'{tag} {n} закрыт предметом {pr.id}')
+            ag = getattr(p, 'ground', a.ground)
             for pr in self.props.values():                            # не проходит сквозь предмет на своей дорожке
-                if pr.holder is None and abs(pr.base() - a.ground) < LANE * 0.8 and getattr(pr, 'size', 0) > a.ch.b.H * 0.3:
+                if pr.holder is None and abs(pr.base() - ag) < LANE * 0.8 and getattr(pr, 'size', 0) > a.ch.b.H * 0.3:
                     half = pr.size / 2
                     if abs(pr.x - px) < half * 0.85 and not (self.seg_at(a, t) and self.seg_at(a, t).kind in ('push', 'pull')):
                         self.errs.append(f'{tag} {n} проходит сквозь {pr.id}')
-        names = list(poses)
+        names = [n for n in poses if -0.03 * W < poses[n][0].pelvis[0] < 1.03 * W]   # за кадром не проверяем
         for i in range(len(names)):
             for j in range(i + 1, len(names)):
                 a1, a2 = self.actors[names[i]], self.actors[names[j]]
@@ -436,16 +485,14 @@ class Director:
 
     # ---------------- запуск ----------------
     def run_qa(self, step=1):
-        self.errs = []
-        for a in self.actors.values(): a.slide = Q.SlideCheck(tol=1.6)
+        self.reset()
         for i in range(0, int(self.duration * FPS), step): self.frame(i / FPS, draw=False)
         return self.errs + list(SQA)
 
     def render(self, out):
         p = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                               '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
-        self.errs = []
-        for a in self.actors.values(): a.slide = Q.SlideCheck(tol=1.6); a.ch._px = None
+        self.reset()
         n = int(self.duration * FPS)
         for i in range(n):
             t = i / FPS; fr = self.frame(t).convert('RGB')
