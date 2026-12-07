@@ -6,13 +6,29 @@ D = __path__[0]
 _img = lambda n: Image.open(f'{D}/{n}').convert('RGBA')
 
 
+def _painted(name, height_px, st, b, head_file, head_pivot):
+    """Если есть лист частей из Gemini — герой рисуется рисованными частями; длины костей берутся из рисунка."""
+    from ..parts import load
+    P = load(name)
+    if not P: return Character(name, height_px, st, b)
+    dist = lambda k: ((P[k][2][0] - P[k][1][0]) ** 2 + (P[k][2][1] - P[k][1][1]) ** 2) ** 0.5
+    ppH = dist('torso') / (b.torso + b.neck)                      # пикселей рисунка на один рост
+    ua, fa, th, sh = (dist(k) / ppH for k in ('upper_arm', 'forearm', 'thigh', 'shin'))
+    ka = (b.upper_arm + b.forearm) / (ua + fa); kl = (b.thigh + b.shin) / (th + sh)   # общая длина как у куклы — движения не ломаются,
+    b.upper_arm, b.forearm, b.thigh, b.shin = ua * ka, fa * ka, th * kl, sh * kl        # пропорции сегментов — с рисунка
+    hd = _img(f'parts/{name}/{head_file}'); st.head_sprite = (hd, head_pivot); st.head_scale = 2.2
+    b.head_r = hd.height / ppH / st.head_scale
+    st.parts = P
+    return Character(name, height_px, st, b)
+
+
 def yusuf(height_px):
     st = Style(skin=(216, 143, 105), line=(52, 44, 38), top=(57, 133, 95), bottom=(47, 64, 53), shoe=(40, 48, 42),
                top_len=0.6, sleeve=0.42, head='none',
                head_sprite=(_img('yusuf_head.png'), (30, 72)), head_front=(_img('yusuf_head_front.png'), (79, 122)))
     b = Body(height_px, head_r=0.115, neck=0.025, torso=0.31, upper_arm=0.17, forearm=0.155, hand=0.05,
              thigh=0.20, shin=0.20, foot=0.07, w_torso=0.155, w_arm=0.046, w_leg=0.07)
-    return Character('yusuf', height_px, st, b)
+    return Character('yusuf', height_px, st, b)   # рисованные части отключены: швы (см. rules/style.yaml)
 
 
 def maryam(height_px):

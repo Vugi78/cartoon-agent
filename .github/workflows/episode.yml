@@ -67,8 +67,20 @@ jobs:
         run: PREVIEW=1 python3 scenes/sprite_episode.py $EP && python3 agent/review.py "output/$EP/p_*.png"
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      - run: python3 scenes/sprite_episode.py $EP
-      - run: |
+      - name: Одобрено владельцем? (approved в script.json)
+        id: ok
+        run: |
+          python3 -c "import json,sys;sys.exit(0 if json.load(open('episodes/$EP/script.json')).get('approved') else 1)" && echo yes=1 >> $GITHUB_OUTPUT || true
+      - name: Не одобрено — только кадры на просмотр (ветка previews)
+        if: steps.ok.outputs.yes != '1'
+        run: |
+          mkdir /tmp/p && cp output/$EP/p_*.png /tmp/p/ && cd /tmp/p && git init -q -b previews && git add -A
+          git -c user.name="render-bot" -c user.email="bot@localhost" commit -qm "previews $EP ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" previews
+      - if: steps.ok.outputs.yes == '1'
+        run: python3 scenes/sprite_episode.py $EP
+      - if: steps.ok.outputs.yes == '1'
+        run: |
           mkdir /tmp/r && cp output/$EP/final.mp4 /tmp/r/$EP.mp4 && cd /tmp/r && git init -q -b renders && git add -A
           git -c user.name="render-bot" -c user.email="bot@localhost" commit -qm "episode $EP ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" renders

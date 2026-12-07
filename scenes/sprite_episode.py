@@ -44,8 +44,21 @@ def sky_img(name):
 
 
 def sprite(path, h):
-    im = Image.open(path).convert('RGBA'); s = h / im.height
+    im = defringe(Image.open(path).convert('RGBA')); s = h / im.height
     return im.resize((max(1, int(im.width * s)), int(h)), Image.LANCZOS)
+
+
+def defringe(im):
+    """Убирает белую кайму и белые «карманы» между листьями: светлые бесцветные области, касающиеся прозрачного фона, становятся прозрачными
+    (белые цветы внутри кроны фона не касаются и остаются)."""
+    from scipy import ndimage
+    a = np.asarray(im).copy(); rgb = a[..., :3].astype(int)
+    light = (rgb.min(2) > 200) & (rgb.max(2) - rgb.min(2) < 30) & (a[..., 3] > 0)
+    lab, n = ndimage.label(light)
+    if n:
+        touch = np.unique(lab[ndimage.binary_dilation(a[..., 3] == 0) & light])
+        a[np.isin(lab, touch[touch > 0]), 3] = 0
+    return Image.fromarray(a, 'RGBA')
 
 
 QA_ERR = []
@@ -68,8 +81,9 @@ def foot_row(sp):
 
 
 def contact_shadow(im, cx, base_y, w):
-    sh_ = Image.new('RGBA', (int(w), int(w * 0.12) + 2)); ImageDraw.Draw(sh_).ellipse([0, 0, sh_.width - 1, sh_.height - 1], fill=(70, 45, 25, 80))
-    sh_ = sh_.filter(ImageFilter.GaussianBlur(6)); im.paste(sh_, (int(cx - w / 2), int(base_y - sh_.height / 2)), sh_)
+    pd = 24; eh = int(w * 0.12) + 2                     # запас вокруг эллипса, чтобы размытие не обрезалось прямоугольником
+    sh_ = Image.new('RGBA', (int(w) + 2 * pd, eh + 2 * pd)); ImageDraw.Draw(sh_).ellipse([pd, pd, pd + int(w), pd + eh], fill=(70, 45, 25, 80))
+    sh_ = sh_.filter(ImageFilter.GaussianBlur(6)); im.paste(sh_, (int(cx - w / 2 - pd), int(base_y - eh / 2 - pd)), sh_)
 
 
 def ease(u):                                                  # плавный старт и остановка
@@ -243,9 +257,7 @@ def draw_actor(canvas, a, lt, talk, wind=0.0, push=None):
     if push and pk > 0:
         x = push[2]; walking = walking or pk > 0.6
     ph = lt * 6.5 if walking else 0.0; s_ = math.sin(ph)
-    bob = math.sin(lt * 2.1 + a['ph']) * P['h'] * 0.004 - (abs(s_) * P['h'] * 0.014 if walking else 0)
-    if talk: bob -= (0.5 - 0.5 * math.cos(lt * 7.0)) * P['h'] * 0.008
-    bob += pk * P['h'] * 0.03                                                   # присел, упираясь
+    bob = 0.0     # правило style.yaml → no_jitter: ступни всегда на земле, герой не подпрыгивает (ни в покое, ни в речи, ни при ходьбе)
     # собираем героя на отдельном слое, затем наклоняем целиком у ступней
     pw, phh = int(P['w'] * 1.8), int(P['h'] * 1.25); lay = Image.new('RGBA', (pw, phh)); ox, oy = (pw - P['w']) // 2, phh - P['h'] - 4
     lift = P['h'] * 0.03; k_leg = 0.35 if P.get('robe') else 1.0
@@ -261,11 +273,7 @@ def draw_actor(canvas, a, lt, talk, wind=0.0, push=None):
     hd = P['head'].rotate(ang, resample=Image.BICUBIC, center=(P['w'] / 2, P['neck'])); lay.paste(hd, (ox, oy), hd)
     lean = -pdir * 12 * pk                                                      # наклон всего тела к предмету
     if abs(lean) > 0.1: lay = lay.rotate(lean, resample=Image.BICUBIC, center=(pw / 2, phh - 4))
-    shd = a.get('_shadow')
-    if shd is None:
-        shd = Image.new('RGBA', (int(P['w'] * 0.8), 34)); ImageDraw.Draw(shd).ellipse([0, 0, shd.width - 1, 33], fill=(60, 40, 20, 70))
-        a['_shadow'] = shd = shd.filter(ImageFilter.GaussianBlur(5))
-    canvas.paste(shd, (int(x - shd.width / 2), int(a['feet']) - 17), shd)
+    # без пятен-теней под ногами (style.yaml → no_shadow_under_feet)
     canvas.paste(lay, (int(x - pw / 2), int(a['feet'] + bob - phh + 4)), lay)
 
 
@@ -297,6 +305,35 @@ for sh in S['shots']:
 TOTAL = t; N = int(TOTAL * FPS)
 print(f'длительность {TOTAL:.1f} с, кадров {N}', flush=True)
 
+# ---------- свободное место на полу (style.yaml → no_overlap_bg_props) ----------
+def clutter(bg, cx, w, feet, h):
+    """Доля «чужих» пикселей (кувшин, горшок, скамья) на уровне ступней героя: сравнение с цветом пола."""
+    a = np.asarray(bg).astype(int); y0, y1 = int(feet - 0.11 * h), int(min(a.shape[0] - 1, feet + 0.015 * h))
+    floor = np.median(a[y0:y1].reshape(-1, 3), 0)
+    x0, x1 = int(max(0, cx - w * 0.38)), int(min(a.shape[1], cx + w * 0.38))
+    if x1 <= x0: return 0.0
+    patch = a[y0:y1, x0:x1]; dist = np.abs(patch - floor).sum(2)
+    return float((dist > 70).mean())
+
+
+def place_free(bg, acts):
+    """Каждого героя ставит на ближайшее свободное место пола (не на кувшин), не наезжая на соседей; порядок слева направо сохраняется."""
+    order = sorted(acts, key=lambda a: a['x'])
+    for i, a in enumerate(order):
+        w, h = a['sp'].width, a['sp'].height; best = None
+        for dx in sorted(range(-int(BW * 0.16), int(BW * 0.16) + 1, 8), key=abs):
+            x = a['x'] + dx
+            if not (w * 0.6 < x < BW - w * 0.6): continue
+            if any(abs(x - b['x']) < (w + b['sp'].width) * 0.58 for b in order[:i]): continue
+            c_ = clutter(bg, x, w, a['feet'], h)
+            if dx == 0: a['_c0'] = c_
+            if c_ < 0.30: best = x; break
+        if best is None: QA_ERR.append(f"{a['name']}: нет свободного места на полу — стоит на предмете фона")
+        else:
+            if abs(best - a['x']) > 1: print(f"  {a['name']}: сдвинут на {best - a['x']:+.0f} px — на месте был предмет фона (занято {a.get('_c0', 0):.2f})")
+            a['x'] = best
+
+
 # ---------- подготовка фонов ----------
 for k, it in enumerate(timeline):
     sh = it['shot']; typ = sh.get('type', 'interior')
@@ -309,9 +346,10 @@ for k, it in enumerate(timeline):
         hh = BH * (0.54 if typ != 'exterior' else 0.44) * rel        # на улице дом заметно выше человека
         sp_ = sprite(f'{A}/characters/{name}.png', hh)
         bgm = np.asarray((it['base']['near'] if isinstance(it['base'], dict) else it['base']).convert('RGB').resize((32, 18))).reshape(-1, 3).mean(0)
-        acts.append(dict(name=name, sp=sp_, parts=rig_parts(sp_, tint=bgm), x=xf * BW, feet=BH * (0.86 if typ == 'exterior' else 0.90), ph=rnd.random() * 6))   # над субтитрами
+        acts.append(dict(name=name, sp=sp_, parts=rig_parts(sp_, tint=bgm), x=xf * BW, feet=BH * 0.84, ph=rnd.random() * 6))   # над субтитрами
     for a_, spec in zip(acts, sh.get('actors', [])):
         if len(spec) > 4 and isinstance(spec[4], dict) and 'walk' in spec[4]: a_['walk'] = spec[4]['walk']   # [x_цель, t0, t1]
+    if typ not in ('exterior',) and acts and not isinstance(it['base'], dict): place_free(it['base'], acts)
     it['actors'] = acts; it['pan'] = (-1) ** k
     it['wind'] = sh.get('wind', 1.0 if typ == 'exterior' else 0.12)
 
@@ -343,7 +381,8 @@ def subtitle(fr, who, text):
 # ---------- рендер ----------
 os.makedirs(f'output/{EP}', exist_ok=True)
 PREVIEW = os.environ.get('PREVIEW')
-want = {int((it['t'] + it['dur'] * q) * FPS) for it in timeline for q in (0.25, 0.55, 0.85)} if PREVIEW else None   # 3 кадра на сцену
+want = {int((it['t'] + it['dur'] * q) * FPS) for it in timeline for q in (0.25, 0.55, 0.85)} if PREVIEW else None
+if os.environ.get('FRAMES'): want = {int(v) for v in os.environ['FRAMES'].split(',')}   # 3 кадра на сцену
 JUMP = []; prev = None; prev_idx = -1
 ff = None if PREVIEW else subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', f'output/{EP}/clip.mp4'], stdin=subprocess.PIPE)
@@ -397,7 +436,7 @@ for f_ in (sorted(want) if PREVIEW else rng_frames):
     if speaking: subtitle(fr, speaking['who'], speaking['text'])
     fade = min(1, lt / 0.35, (it['dur'] - lt) / 0.35)
     if fade < 1: fr = Image.fromarray((np.asarray(fr) * max(0, fade)).astype(np.uint8))
-    if PREVIEW: fr.resize((640, 360)).save(f'output/{EP}/p_{f_:05d}.png'); continue
+    if PREVIEW: (fr if PREVIEW == 'full' else fr.resize((640, 360))).save(f'output/{EP}/p_{f_:05d}.png'); continue
     small = np.asarray(fr.resize((96, 54))).astype(np.int16)  # проверка соседних кадров: резкие скачки внутри сцены
     if prev is not None and prev_idx == idx and fade >= 1 and np.abs(small - prev).mean() > 14:
         JUMP.append(f'кадр {f_} (сцена {it["shot"]["id"]}): резкий скачок изображения')

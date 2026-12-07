@@ -45,6 +45,7 @@ class Style:
     head_front: object = None           # (PIL RGBA, (x_шеи, y_шеи)) — голова анфас
     vest: tuple = None                  # жилет поверх рубахи (цвет) или None
     head_scale: float = 2.2             # высота спрайта головы в радиусах головы
+    parts: object = None                # «кожа» из рисунка Gemini: {часть: (RGBA, точка_A, точка_B)} — рисованные части вместо векторных
 
 
 @dataclass
@@ -280,7 +281,41 @@ class Character:
                 d.chord([c[0] - r * 1.12, c[1] - r * 1.15, c[0] + r * 1.12, c[1] + r * 0.9], 180, 360, fill=st.headcol, outline=st.line, width=lw)
 
         # порядок: дальние конечности, корпус, ближние
-        limb_arm('f'); limb_leg('f'); limb_leg('n'); torso(); head(); limb_arm('n')
+        P_ = st.parts or {}
+
+        def skin(part, A_, B_, tint=1.0):
+            """Рисованная часть: картинка натягивается так, чтобы её точки A,B совпали с суставами A_,B_ (поворот+масштаб)."""
+            im, pa, pb = P_[part]
+            if f < 0: im = im.transpose(Image.FLIP_LEFT_RIGHT); pa = (im.width - pa[0], pa[1]); pb = (im.width - pb[0], pb[1])
+            if tint < 1: im = Image.eval(im.convert('RGBA'), lambda v: v).copy(); im = Image.merge('RGBA', [c.point(lambda v, t=tint: int(v * t)) for c in im.split()[:3]] + [im.split()[3]])
+            ax_, ay_ = T(A_); bx_, by_ = T(B_)
+            sv = math.hypot(pb[0] - pa[0], pb[1] - pa[1]) or 1; dv = math.hypot(bx_ - ax_, by_ - ay_) or 1
+            k = dv / sv; ang = math.atan2(by_ - ay_, bx_ - ax_) - math.atan2(pb[1] - pa[1], pb[0] - pa[0])
+            ca, sa = math.cos(ang) * k, math.sin(ang) * k
+            # обратное аффинное: точка холста → точка картинки
+            det = ca * ca + sa * sa
+            ia, ib = ca / det, sa / det
+            c0 = pa[0] - (ia * ax_ + ib * ay_); c1 = pa[1] - (-ib * ax_ + ia * ay_)
+            tr = im.transform(lay.size, Image.AFFINE, (ia, ib, c0, -ib, ia, c1), resample=Image.BICUBIC)
+            lay.alpha_composite(tr)
+
+        if P_:
+            dk = depth_tint
+            skin('upper_arm', sk['sh_f'], sk['elbow_f'], dk); skin('forearm', sk['elbow_f'], sk['wrist_f'], dk)
+            skin('thigh', sk['hip_f'], sk['knee_f'], dk); skin('shin', sk['knee_f'], sk['ankle_f'], dk)
+            skin('thigh', sk['hip_n'], sk['knee_n']); skin('shin', sk['knee_n'], sk['ankle_n'])
+            if 'skirt' in P_:                                          # подол висит от таза: между осью корпуса и вертикалью
+                im_s, sa, sb = P_['skirt']; L_s = math.hypot(sb[0] - sa[0], sb[1] - sa[1]) * (math.dist(sk['neck'], sk['pelvis']) / max(1, math.hypot(P_['torso'][2][0] - P_['torso'][1][0], P_['torso'][2][1] - P_['torso'][1][1])))
+                ax_, ay_ = math.cos(sk['ang']), math.sin(sk['ang'])
+                hx_, hy_ = -ax_ * 0.35, -ay_ * 0.35 + 0.65; hn_ = math.hypot(hx_, hy_) or 1
+                kn_ = sk['knee_n']; fwd = max(0.0, (kn_[0] - sk['pelvis'][0]) * f) / b.H     # в приседе подол ложится на колени
+                hx_ += f * fwd * 1.2; hn_ = math.hypot(hx_, hy_) or 1
+                tip = (sk['pelvis'][0] + hx_ / hn_ * L_s, sk['pelvis'][1] + hy_ / hn_ * L_s)
+                skin('skirt', sk['pelvis'], (tip[0] + getattr(self, '_sway', 0.0), tip[1]))
+            skin('torso', sk['neck'], sk['pelvis']); head()
+            skin('upper_arm', sk['sh_n'], sk['elbow_n']); skin('forearm', sk['elbow_n'], sk['wrist_n'])
+        else:
+            limb_arm('f'); limb_leg('f'); limb_leg('n'); torso(); head(); limb_arm('n')
         lay = lay.resize((x1 - x0, y1 - y0), Image.LANCZOS)
         _paste_scaled(cv, lay, x0, y0, p)
         return sk
