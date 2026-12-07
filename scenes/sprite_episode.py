@@ -8,7 +8,8 @@ from scipy.io import wavfile
 
 EP = sys.argv[1]; D = f'episodes/{EP}'; A = 'agent/assets'
 S = json.load(open(f'{D}/script.json', encoding='utf-8'))
-if os.path.exists(f'{D}/tts/durations.json'): DUR = json.load(open(f'{D}/tts/durations.json'))
+TTS = S.get('voice_dir', f'{D}/tts')                    # озвучка может лежать в другой папке (части одной серии)
+if os.path.exists(f'{TTS}/durations.json'): DUR = json.load(open(f'{TTS}/durations.json'))
 else:                                                   # озвучки ещё нет (кадры на одобрение): длительность по длине текста
     _S = json.load(open(f'{D}/script.json'))
     DUR = {f"{sh['id']}_{i}": max(1.5, len(t) / 14.0) for sh in _S['shots'] for i, (_, t) in enumerate(sh.get('lines', []))}
@@ -512,7 +513,7 @@ for it in timeline:
 speech = np.zeros(NS)
 for it in timeline:
     for l in it['lines']:
-        sr, w = wavfile.read(f'{D}/tts/{l["key"]}.wav'); w = w.astype(float); w /= (np.abs(w).max() + 1e-9)
+        sr, w = wavfile.read(f'{TTS}/{l["key"]}.wav'); w = w.astype(float); w /= (np.abs(w).max() + 1e-9)
         i0 = int((it['t'] + l['t0']) * SR); speech[i0:i0 + len(w)] += w[:NS - i0] * 0.85
 duck = np.convolve((np.abs(speech) > 0.02).astype(float), np.ones(int(0.3 * SR)) / int(0.3 * SR), 'same')
 out = mix * (1 - 0.55 * np.clip(duck, 0, 1)) + speech; out /= max(1.0, np.abs(out).max() / 0.95)

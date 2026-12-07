@@ -1,0 +1,29 @@
+# Серия частями (параллельно): episodes/<EP>_p1..p3 → видео каждой части (артефакт + ветка renders-<EP>-pN)
+name: episode-parts
+on:
+  workflow_dispatch:
+    inputs:
+      ep: {description: 'серия (без _pN)', default: 'sosed_full'}
+permissions:
+  contents: write
+jobs:
+  part:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy: {fail-fast: false, matrix: {n: [1, 2, 3]}}
+    env:
+      EP: ${{ inputs.ep }}_p${{ matrix.n }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core libraqm0 > /dev/null && pip install -q pillow numpy scipy
+      - run: python3 scenes/sprite_episode.py $EP
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.EP }}
+          path: output/${{ env.EP }}/final.mp4
+          retention-days: 30
+      - run: |
+          mkdir /tmp/r && cd /tmp/r && git init -q -b renders-$EP
+          split -b 90m -d $GITHUB_WORKSPACE/output/$EP/final.mp4 $EP.mp4.part
+          git add -A && git -c user.name="render-bot" -c user.email="bot@localhost" commit -qm "episode $EP ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" renders-$EP
