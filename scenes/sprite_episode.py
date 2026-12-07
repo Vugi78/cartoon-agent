@@ -364,6 +364,7 @@ for it in timeline:
     st = it['shot'].get('stone')
     if st and 'move' in st:
         names = [a['name'] for a in it['actors']]
+        if not st.get('allow_push'): QA_ERR.append(f'{it["shot"]["id"]}: камень двигают в кадре — запрещено (style.yaml → no_push_on_screen): покажите «до/после», действие — словами')
         if not st.get('by'): QA_ERR.append(f'{it["shot"]["id"]}: камень двигается сам — нужен герой, который его толкает (by)')
         for nm in st.get('by', []):
             if nm not in names: QA_ERR.append(f'{it["shot"]["id"]}: толкает {nm}, но его нет в кадре')
