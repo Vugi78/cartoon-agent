@@ -201,20 +201,20 @@ def give_pose(ch, x, target, ground, face, u):
 
 
 def pull_pose(ch, rope_pt, dist, ground, face):
-    """Тянет за верёвку: корпус откинут назад, руки впереди на верёвке, ноги шагают назад по пройденному пути.
-    face — куда смотрит герой (на предмет); идёт он спиной вперёд."""
+    """Тянет за верёвку: выпад — передняя нога впереди (упор), задняя позади, корпус откинут назад,
+    руки вытянуты к верёвке; шагает назад по пройденному пути. face — куда смотрит герой (на предмет)."""
     H = ch.b.H; arm = ch.b.L('upper_arm') + ch.b.L('forearm'); torso = ch.b.L('torso')
-    lean = -0.32; ang = -math.pi / 2 + face * lean
-    py = ground - leg_len(ch) * 0.90 - H * 0.012
+    lean = -0.24; ang = -math.pi / 2 + face * lean
+    py = ground - leg_len(ch) * 0.95 - H * 0.012
     shy = py + torso * math.sin(ang); dy = rope_pt[1] - shy
-    dx = math.sqrt(max(1, (arm * 0.85) ** 2 - dy * dy))
+    dx = math.sqrt(max(1, (arm * 0.88) ** 2 - dy * dy))
     px = rope_pt[0] - face * dx - torso * math.cos(ang)
-    stride = 0.26 * H; ph = -dist / stride                       # обратная фаза — шаги назад
-    rn, ln_ = foot_rel(ph, stride, 0.05 * H); rf, lf = foot_rel(ph + 0.5, stride, 0.05 * H)
-    fwd = face * H * 0.07                                        # упор: стопы впереди таза
-    p = Pose(pelvis=(px, py), lean=lean, face=face, head_tilt=0.1,
-             foot_n=(px + fwd + face * rn, ground - H * 0.012 - ln_), foot_f=(px + fwd + face * rf + face * H * 0.04, ground - H * 0.012 - lf),
-             hand_n=rope_pt, hand_f=(rope_pt[0] - face * H * 0.06, rope_pt[1] + H * 0.01), toe_n=-0.2, toe_f=-0.2)
+    stride = 0.24 * H; ph = -dist / stride                       # обратная фаза — шаги назад
+    rn, ln_ = foot_rel(ph, stride, 0.04 * H); rf, lf = foot_rel(ph + 0.5, stride, 0.04 * H)
+    p = Pose(pelvis=(px, py), lean=lean, face=face, head_tilt=0.05,
+             foot_n=(px + face * (H * 0.10 + rn), ground - H * 0.012 - ln_), foot_f=(px + face * (-H * 0.10 + rf), ground - H * 0.012 - lf),
+             hand_n=rope_pt, hand_f=(rope_pt[0] - face * H * 0.05, rope_pt[1] + H * 0.008), toe_n=0.15, toe_f=0.0)
+    p.hand_n_shape = 'fist'; p.hand_f_shape = 'fist'
     return ensure_reach(ch, p, ground), (ln_ == 0, lf == 0)
 
 

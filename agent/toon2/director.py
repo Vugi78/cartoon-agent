@@ -235,7 +235,7 @@ class Director:
             return p, pl, fl, ct
         if k == 'pull':
             pr = self.props[s.a['obj']]; ring = pr.handles(s.a['side'])['ring']
-            moved = abs(pr.x - s.a['p0']); rope_pt = (ring[0] + s.a['side'] * s.a['rope'], ring[1] - ch.b.H * 0.05)
+            moved = abs(pr.x - s.a['p0']); rope_pt = (ring[0] + s.a['side'] * s.a['rope'], g - ch.b.H * 0.42)   # руки на уровне пояса, верёвка идёт вниз к кольцу
             p, pl = A.pull_pose(ch, rope_pt, moved, g, s.face); ct = {'n': rope_pt}
             if t < s.t0 + s.a['lead']:
                 base = A.stand_pose(ch, s.x0, g, s.face); p = A.blend(base, p, (t - s.t0) / s.a['lead']); pl = (False, False); ct = {}
@@ -271,10 +271,11 @@ class Director:
 
     def pose(self, act, t):
         s = self.seg_at(act, t)
-        if s is not None and t > s.t1 and s.kind in ('give', 'put', 'pick', 'say', 'receive', 'take'):
+        if s is not None and t > s.t1 and s.kind in ('give', 'put', 'pick', 'say', 'receive', 'take', 'push', 'pull'):
             # действие закончилось — герой возвращается в спокойную стойку (с дыханием), руки свободны или на предмете
             endp, _, _, _ = self.raw_pose(act, s, s.t1)
-            calm = A.stand_pose(act.ch, s.x0, act.ground, s.face); calm.ground = act.ground
+            cx = endp.pelvis[0] if s.kind in ('push', 'pull') else s.x0       # после толкания/тяги — стоит там, где закончил
+            calm = A.stand_pose(act.ch, cx, act.ground, s.face); calm.ground = act.ground
             calm = F.idle(act.ch, calm, t, seed=act.seed)
             p = A.blend(endp, calm, min(1.0, (t - s.t1) / BLEND)) if t - s.t1 < BLEND else calm
             pl, fl, ct = ((False, False) if t - s.t1 < BLEND else (True, True)), {}, {}
@@ -346,7 +347,12 @@ class Director:
             if typ == 'p':
                 obj.draw(cv, t) if isinstance(obj, FruitTree) else obj.draw(cv)
             else:
-                p = poses[obj][0]; self.actors[obj].ch.draw(cv, p)
+                p = poses[obj][0]; sg = self.seg_at(self.actors[obj], t)
+                if sg is not None and sg.kind == 'pull' and sg.t0 + sg.a['lead'] <= t <= sg.t1:      # верёвка: от рук к кольцу ящика
+                    from PIL import ImageDraw
+                    pr = self.props[sg.a['obj']]; ring = pr.handles(sg.a['side'])['ring']; hw = hands[obj]['n']
+                    ImageDraw.Draw(cv).line([hw, ring], fill=(120, 90, 50), width=max(3, int(H * 0.005)))
+                self.actors[obj].ch.draw(cv, p)
                 for pr in self.props.values():                        # предмет в руках — поверх ладоней
                     if pr.holder == obj: pr.draw(cv)
                 for key, who in self.fruit_holders.items():
@@ -376,6 +382,17 @@ class Director:
                     half = pr.size / 2
                     if abs(pr.x - px) < half * 0.85 and not (self.seg_at(a, t) and self.seg_at(a, t).kind in ('push', 'pull')):
                         self.errs.append(f'{tag} {n} проходит сквозь {pr.id}')
+        names = list(poses)
+        for i in range(len(names)):
+            for j in range(i + 1, len(names)):
+                a1, a2 = self.actors[names[i]], self.actors[names[j]]
+                if a1.lane != a2.lane: continue
+                s1, s2 = self.seg_at(a1, t), self.seg_at(a2, t)
+                together = {'hold_hands_to', 'give', 'receive'}
+                if (s1 and s1.kind in together) or (s2 and s2.kind in together): continue
+                if s1 and s1.a.get('mate_of') or s2 and s2.a.get('mate_of'): continue
+                dx = abs(poses[names[i]][0].pelvis[0] - poses[names[j]][0].pelvis[0])
+                if dx < (a1.ch.b.H + a2.ch.b.H) * 0.14: self.errs.append(f'{tag} {names[i]} и {names[j]} стоят друг в друге (одна дорожка)')
         for (t0, t1, kind, pr, s) in self.events:                     # передача: руки должны встретиться
             if kind == 'handover' and abs(t - t0) < 0.5 / FPS:
                 g_, r_ = s; d = math.dist(hands[g_]['n'], hands[r_]['n'])
