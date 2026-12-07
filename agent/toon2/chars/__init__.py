@@ -54,3 +54,19 @@ halima = _adult('halima', (42, 59, 49), (42, 59, 49), (41, 55, 48), (226, 148, 1
 
 CAST = {'yusuf': yusuf, 'maryam': maryam, 'ahmad': ahmad, 'amina': amina, 'mahmud': mahmud, 'halima': halima}
 HEIGHT = {'yusuf': 0.40, 'maryam': 0.36, 'ahmad': 0.56, 'amina': 0.53, 'mahmud': 0.53, 'halima': 0.50}   # доля высоты кадра
+
+
+# ---- герои из каталога (agent/toon2/add_character.py) — без программирования ----
+import json as _json, os as _os
+def _from_catalog(name, c):
+    def make(height_px):
+        col = c['colors']
+        st = Style(skin=tuple(col['skin']), line=(50, 42, 36), top=tuple(col['top']), bottom=tuple(col['bottom']), shoe=tuple(col['shoe']),
+                   top_len=c['top_len'], sleeve=c['sleeve'], head='none', head_scale=2.3 if c['kind'] not in ('kid_boy', 'kid_girl') else 2.2,
+                   head_sprite=(_img(c['head_side'][0]), tuple(c['head_side'][1])), head_front=(_img(c['head_front'][0]), tuple(c['head_front'][1])))
+        ch = Character(name, height_px, st, Body(height_px, **c['body'])); ch.female = c['female']; ch.side_head_approx = c.get('side_head_approx', False)
+        return ch
+    return make
+if _os.path.exists(f'{D}/catalog.json'):
+    for _n, _c in _json.load(open(f'{D}/catalog.json', encoding='utf-8')).items():
+        if _n not in CAST: CAST[_n] = _from_catalog(_n, _c); HEIGHT[_n] = _c['height']
