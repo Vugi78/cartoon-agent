@@ -8,7 +8,7 @@ if os.path.exists(f'{D}/tts/durations.json') and '--force' not in sys.argv:
     print('озвучка уже есть'); sys.exit(0)
 SIL = {'Рассказчик': ('aidar', 'slow', 'medium'), 'Дедушка': ('aidar', 'slow', 'low'), 'Отец': ('eugene', 'medium', 'medium'),
        'Марьям': ('xenia', 'medium', 'high'), 'Юсуф': ('baya', 'fast', 'x-high'), 'Мама': ('kseniya', 'medium', 'medium'),
-       'Халима': ('kseniya', 'slow', 'low')}
+       'Халима': ('kseniya', 'slow', 'low'), 'Тимур': ('eugene', 'fast', 'x-high')}
 VC_ROLES = {'Рассказчик', 'Дедушка', 'Отец'}
 sil, _ = torch.hub.load('snakers4/silero-models', 'silero_tts', language='ru', speaker='v5_ru', trust_repo=True)
 vc = None

@@ -16,7 +16,7 @@ W, H, FPS = 1920, 1080, 30          # 30 кадров/с — плавнее
 BW, BH = int(W * 1.12), int(H * 1.12)
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 FONT_R = '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'
-ACTOR_OF = {'Марьям': 'maryam', 'Юсуф': 'yusuf', 'Дедушка': 'mahmud', 'Мама': 'amina', 'Халима': 'halima', 'Отец': 'ahmad'}
+ACTOR_OF = {'Марьям': 'maryam', 'Юсуф': 'yusuf', 'Дедушка': 'mahmud', 'Мама': 'amina', 'Халима': 'halima', 'Отец': 'ahmad', 'Тимур': 'timur'}
 rnd = random.Random(7)
 
 
