@@ -1,0 +1,234 @@
+"""toon2 — кукольная (cut-out) анимация: герой = части тела на скелете.
+Руки и ноги ставятся обратной кинематикой (IK) в целевые точки, поэтому контакт с предметами и землёй
+получается по построению, а не подгонкой картинок. Кадр рисуется заново каждый раз — мигания нет.
+Вид сбоку, герой смотрит вправо (face=+1) или влево (face=-1). Экранные координаты: y вниз."""
+import math
+from dataclasses import dataclass, field
+from PIL import Image, ImageDraw
+
+SS = 2  # суперсэмплинг для сглаженных линий
+
+
+def ik2(S, T, L1, L2, bend):
+    """Двухзвенная IK: от S к T, длины L1, L2. bend=+1/-1 — в какую сторону сгиб (по часовой/против).
+    Возвращает (локоть/колено, конечная точка, достаёт_ли)."""
+    dx, dy = T[0] - S[0], T[1] - S[1]
+    d = math.hypot(dx, dy); reach = d <= L1 + L2 - 1e-6
+    d = max(1e-6, min(d, L1 + L2 - 1e-6), abs(L1 - L2) + 1e-6)
+    a = math.atan2(dy, dx)
+    c = (L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)
+    b = math.acos(max(-1, min(1, c)))
+    ang = a - bend * b
+    J = (S[0] + L1 * math.cos(ang), S[1] + L1 * math.sin(ang))
+    ang2 = math.atan2(T[1] - J[1], T[0] - J[0]) if reach else a
+    E = (J[0] + L2 * math.cos(ang2), J[1] + L2 * math.sin(ang2)) if not reach else T
+    if not reach:
+        J = (S[0] + L1 * math.cos(a), S[1] + L1 * math.sin(a)); E = (S[0] + (L1 + L2) * math.cos(a), S[1] + (L1 + L2) * math.sin(a))
+    return J, E, reach
+
+
+@dataclass
+class Style:
+    skin: tuple = (214, 152, 108)
+    line: tuple = (48, 36, 30)
+    top: tuple = (46, 128, 82)          # рубаха
+    bottom: tuple = (32, 48, 38)        # брюки
+    shoe: tuple = (38, 32, 28)
+    head: str = 'keffiyeh'              # keffiyeh | hijab | turban | cap | none
+    headcol: tuple = (244, 244, 238)
+    band: tuple = (28, 28, 28)
+    top_len: float = 0.62               # подол рубахи: доля бедра (1 = до колена, 2 = до пят — длинное платье)
+    sleeve: float = 0.75                # рукав: доля всей руки
+    beard: bool = False
+    beardcol: tuple = (40, 30, 26)
+    head_sprite: object = None          # (PIL RGBA, (x_шеи, y_шеи)) — голова из рисунка Gemini, смотрит вправо
+
+
+@dataclass
+class Body:
+    """Пропорции в долях роста H (ребёнок: крупная голова)."""
+    H: float
+    head_r: float = 0.115
+    neck: float = 0.025
+    torso: float = 0.29
+    upper_arm: float = 0.16
+    forearm: float = 0.15
+    hand: float = 0.045
+    thigh: float = 0.215
+    shin: float = 0.205
+    foot: float = 0.085
+    w_torso: float = 0.15
+    w_arm: float = 0.052
+    w_leg: float = 0.07
+
+    def L(self, k): return getattr(self, k) * self.H
+
+
+@dataclass
+class Pose:
+    """Всё в мировых координатах кадра (пиксели). Цели рук/ног — точки; остальное — углы."""
+    pelvis: tuple
+    lean: float = 0.0            # наклон корпуса вперёд, рад (+ — вперёд по направлению взгляда)
+    head_tilt: float = 0.0
+    foot_n: tuple = None         # ближняя нога — точка пятки/щиколотки
+    foot_f: tuple = None         # дальняя нога
+    hand_n: tuple = None         # ближняя рука — точка ладони
+    hand_f: tuple = None
+    toe_n: float = 0.0           # наклон стопы (рад), 0 — стопа горизонтальна
+    toe_f: float = 0.0
+    face: int = 1
+
+
+def lerp(a, b, u): return a + (b - a) * u
+def lerp2(a, b, u): return (lerp(a[0], b[0], u), lerp(a[1], b[1], u))
+
+
+class Character:
+    def __init__(self, name, height_px, style=None, body=None):
+        self.name, self.st = name, style or Style()
+        self.b = body or Body(height_px); self.b.H = height_px
+        self.last = None   # последний рассчитанный скелет — для проверки контакта
+
+    # ---------- скелет ----------
+    def solve(self, p: Pose):
+        b, f = self.b, p.face
+        P = p.pelvis
+        # ограничение «ноги стоят на земле»: если стопа дальше длины ноги — таз опускается (как у живого человека)
+        Lg = (b.L('thigh') + b.L('shin')) * 0.985
+        for ft, hx in ((p.foot_n, P[0] + f * b.H * 0.012), (p.foot_f, P[0] - f * b.H * 0.012)):
+            if ft is None: continue
+            dx = abs(ft[0] - hx)
+            if dx < Lg:
+                need_y = ft[1] - math.sqrt(Lg * Lg - dx * dx)
+                if P[1] < need_y: P = (P[0], need_y)
+        p.pelvis = P
+        ang = -math.pi / 2 + f * p.lean                       # вверх с наклоном вперёд
+        sh = (P[0] + b.L('torso') * math.cos(ang), P[1] + b.L('torso') * math.sin(ang))
+        nk = (sh[0] + b.L('neck') * math.cos(ang), sh[1] + b.L('neck') * math.sin(ang))
+        hd = (nk[0] + b.L('head_r') * 0.95 * math.cos(ang + f * p.head_tilt), nk[1] + b.L('head_r') * 0.95 * math.sin(ang + f * p.head_tilt))
+        hip_n = (P[0] + f * b.H * 0.012, P[1]); hip_f = (P[0] - f * b.H * 0.012, P[1])
+        sh_n = (sh[0] + f * b.H * 0.01, sh[1] + b.H * 0.012); sh_f = (sh[0] - f * b.H * 0.02, sh[1] + b.H * 0.012)
+        sk = {'pelvis': P, 'shoulder': sh, 'neck': nk, 'head': hd, 'ang': ang}
+        ok = {}
+        for side, hip, ft in (('n', hip_n, p.foot_n), ('f', hip_f, p.foot_f)):
+            ft = ft or (hip[0], hip[1] + b.L('thigh') + b.L('shin'))
+            kn, an, r = ik2(hip, ft, b.L('thigh'), b.L('shin'), bend=f)        # колено вперёд
+            sk['hip_' + side], sk['knee_' + side], sk['ankle_' + side] = hip, kn, an; ok['leg_' + side] = r
+        for side, s0, hd_ in (('n', sh_n, p.hand_n), ('f', sh_f, p.hand_f)):
+            hd_ = hd_ or (s0[0] + f * b.H * 0.02, s0[1] + b.L('upper_arm') + b.L('forearm'))
+            el, wr, r = ik2(s0, hd_, b.L('upper_arm'), b.L('forearm'), bend=-f)  # локоть назад/вниз
+            sk['sh_' + side], sk['elbow_' + side], sk['wrist_' + side] = s0, el, wr; ok['arm_' + side] = r
+        sk['ok'] = ok; sk['pose'] = p
+        self.last = sk
+        return sk
+
+    # ---------- рисование ----------
+    def draw(self, cv: Image.Image, p: Pose, depth_tint=0.82):
+        sk = self.solve(p); b, st, f = self.b, self.st, p.face
+        xs = [v[0] for k, v in sk.items() if isinstance(v, tuple) and len(v) == 2 and isinstance(v[0], float)]
+        ys = [v[1] for k, v in sk.items() if isinstance(v, tuple) and len(v) == 2 and isinstance(v[0], float)]
+        pad = b.H * 0.35
+        x0, y0 = int(min(xs) - pad), int(min(ys) - pad); x1, y1 = int(max(xs) + pad), int(max(ys) + pad)
+        lay = Image.new('RGBA', ((x1 - x0) * SS, (y1 - y0) * SS)); d = ImageDraw.Draw(lay)
+        T = lambda q: ((q[0] - x0) * SS, (q[1] - y0) * SS)
+        lw = max(2, int(b.H * 0.011 * SS))
+        dark = lambda c: tuple(int(v * depth_tint) for v in c)
+
+        def capsule(a, c, w, fill, line=True):
+            a, c = T(a), T(c); w = w * SS
+            if line: _cap(d, a, c, w + lw * 2, st.line)
+            _cap(d, a, c, w, fill)
+
+        def chain(pts, w, fill):                      # конечность одним «шлангом»: сначала контур, потом заливка — без швов в суставах
+            for i in range(len(pts) - 1): _cap(d, T(pts[i]), T(pts[i + 1]), (w[i] + 0) * SS + lw * 2, st.line)
+            for i in range(len(pts) - 1): _cap(d, T(pts[i]), T(pts[i + 1]), w[i] * SS, fill[i])
+
+        def limb_arm(side):
+            sh, el, wr = sk['sh_' + side], sk['elbow_' + side], sk['wrist_' + side]
+            top = st.top if side == 'n' else dark(st.top); skin = st.skin if side == 'n' else dark(st.skin)
+            wa = b.L('w_arm')
+            hand = lerp2(el, wr, 1.0 + b.L('hand') * 0.5 / max(1, math.dist(el, wr)))
+            chain([sh, el, wr, hand], [wa, wa * 0.88, wa * 1.05], [skin, skin, skin])
+            if st.sleeve > 0:
+                cut = lerp2(sh, el, min(1, st.sleeve / 0.5)) if st.sleeve <= 0.5 else lerp2(el, wr, min(1, (st.sleeve - 0.5) / 0.5))
+                pts = [sh, cut] if st.sleeve <= 0.5 else [sh, el, cut]
+                chain(pts, [wa * 1.3] * (len(pts) - 1), [top] * (len(pts) - 1))
+
+        def limb_leg(side):
+            hip, kn, an = sk['hip_' + side], sk['knee_' + side], sk['ankle_' + side]
+            col = st.bottom if side == 'n' else dark(st.bottom); shoe = st.shoe if side == 'n' else dark(st.shoe)
+            toe = getattr(p, 'toe_' + side); wl = b.L('w_leg')
+            tip = (an[0] + f * b.L('foot') * math.cos(toe), an[1] + b.H * 0.012 - b.L('foot') * math.sin(toe) * 0.7)
+            heel = (an[0] - f * b.L('foot') * 0.2, an[1] + b.H * 0.014)
+            chain([hip, kn, an], [wl, wl * 0.9], [col, col])
+            chain([heel, tip], [wl * 0.5], [shoe])
+
+        def torso():
+            P, sh, ang = sk['pelvis'], sk['shoulder'], sk['ang']
+            ax, ay = math.cos(ang), math.sin(ang); nx, ny = -ay, ax
+            w = b.L('w_torso') / 2
+            hem_len = st.top_len * b.L('thigh')
+            hem_c = (P[0] - ax * hem_len, P[1] - ay * hem_len)
+            if st.top_len > 1.0:
+                ground = max(sk['ankle_n'][1], sk['ankle_f'][1]); hem_c = (P[0] + f * b.H * 0.01, ground - b.H * 0.015)
+            flare = 1.08 if st.top_len <= 1.0 else 1.5
+            # силуэт туники: скруглённые плечи, прямые бока, подол
+            sp = lambda c, k, t: (c[0] + nx * w * k + ax * t, c[1] + ny * w * k + ay * t)
+            pts = [sp(sh, 0.55, -b.H * 0.01), sp(sh, 0.9, -b.H * 0.035), sp(sh, 1.0, -b.H * 0.07),
+                   (hem_c[0] + nx * w * flare, hem_c[1] + ny * w * flare * 0 ) if st.top_len > 1 else sp(hem_c, flare, 0),
+                   (hem_c[0] - nx * w * flare, hem_c[1]) if st.top_len > 1 else sp(hem_c, -flare, 0),
+                   sp(sh, -1.0, -b.H * 0.07), sp(sh, -0.9, -b.H * 0.035), sp(sh, -0.55, -b.H * 0.01)]
+            if st.top_len > 1:
+                pts[3] = (hem_c[0] + w * flare, hem_c[1]); pts[4] = (hem_c[0] - w * flare, hem_c[1])
+            d.polygon([T(q) for q in pts], fill=st.top, outline=st.line, width=lw)
+
+        def head():
+            if st.head_sprite is not None:
+                im, (nx_, ny_) = st.head_sprite
+                k = b.L('head_r') * 2.2 * SS / im.height * 1.0
+                hs = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
+                px, py = nx_ * k, ny_ * k
+                if f < 0: hs = hs.transpose(Image.FLIP_LEFT_RIGHT); px = hs.width - px
+                rot = -math.degrees(f * (p.lean * 0.6 + p.head_tilt))
+                big = Image.new('RGBA', (hs.width * 3, hs.height * 3)); big.alpha_composite(hs, (hs.width, hs.height))
+                big = big.rotate(rot, resample=Image.BICUBIC, center=(hs.width + px, hs.height + py))
+                nk = T(sk['neck']); lay.alpha_composite(big, (int(nk[0] - hs.width - px), int(nk[1] - hs.height - py)))
+                return
+            c = T(sk['head']); r = b.L('head_r') * SS
+            if st.head in ('keffiyeh', 'hijab'):            # платок сзади до плеч
+                back = [(c[0] - f * r * 0.2, c[1] - r * 1.05), (c[0] - f * r * 1.15, c[1] - r * 0.2), (c[0] - f * r * 1.25, c[1] + r * 1.55),
+                        (c[0] - f * r * 0.1, c[1] + r * 1.35), (c[0] + f * r * 0.35, c[1] + r * 0.6)]
+                d.polygon(back, fill=st.headcol, outline=st.line, width=lw)
+            d.ellipse([c[0] - r - lw, c[1] - r - lw, c[0] + r + lw, c[1] + r + lw], fill=st.line)
+            d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill=st.skin)
+            # нос, ухо
+            nose = [(c[0] + f * r * 0.92, c[1] - r * 0.05), (c[0] + f * r * 1.12, c[1] + r * 0.18), (c[0] + f * r * 0.9, c[1] + r * 0.25)]
+            d.polygon(nose, fill=st.skin, outline=st.line); d.line(nose, fill=st.line, width=lw)
+            ex, ey = c[0] + f * r * 0.52, c[1] - r * 0.05; er = r * 0.09
+            d.ellipse([ex - er, ey - er * 1.3, ex + er, ey + er * 1.3], fill=(30, 22, 18))
+            d.line([(ex - f * r * 0.15, ey - r * 0.28), (ex + f * r * 0.15, ey - r * 0.3)], fill=st.line, width=lw)
+            d.arc([c[0] + f * r * 0.35 - r * 0.2, c[1] + r * 0.3, c[0] + f * r * 0.35 + r * 0.2, c[1] + r * 0.55], 20 if f > 0 else 0, 160 if f > 0 else 180, fill=st.line, width=lw)
+            if st.beard:
+                d.chord([c[0] - r * 0.6, c[1] - r * 0.2, c[0] + r * 1.0 * f if f > 0 else c[0] + r * 0.6, c[1] + r * 1.15], 0, 180, fill=st.beardcol)
+            if st.head == 'keffiyeh':                       # платок сверху + чёрный обруч
+                top = [(c[0] + f * r * 0.75, c[1] - r * 0.55), (c[0] + f * r * 0.3, c[1] - r * 1.12), (c[0] - f * r * 0.6, c[1] - r * 1.05),
+                       (c[0] - f * r * 1.08, c[1] - r * 0.25), (c[0] - f * r * 0.55, c[1] + r * 0.1), (c[0] - f * r * 0.1, c[1] - r * 0.4)]
+                d.polygon(top, fill=st.headcol, outline=st.line, width=lw)
+                d.line([(c[0] + f * r * 0.72, c[1] - r * 0.62), (c[0] - f * r * 1.02, c[1] - r * 0.5)], fill=st.band, width=int(r * 0.2))
+            elif st.head == 'hijab':
+                d.chord([c[0] - r * 1.12, c[1] - r * 1.15, c[0] + r * 1.12, c[1] + r * 0.9], 180, 360, fill=st.headcol, outline=st.line, width=lw)
+
+        # порядок: дальние конечности, корпус, ближние
+        limb_arm('f'); limb_leg('f'); limb_leg('n'); torso(); head(); limb_arm('n')
+        lay = lay.resize((x1 - x0, y1 - y0), Image.LANCZOS)
+        cv.alpha_composite(lay, (x0, y0))
+        return sk
+
+
+def _cap(d, a, c, w, fill):
+    """Капсула: отрезок a–c толщины w со скруглёнными концами."""
+    r = w / 2
+    dx, dy = c[0] - a[0], c[1] - a[1]; L = math.hypot(dx, dy) or 1e-6
+    nx, ny = -dy / L * r, dx / L * r
+    d.polygon([(a[0] + nx, a[1] + ny), (c[0] + nx, c[1] + ny), (c[0] - nx, c[1] - ny), (a[0] - nx, a[1] - ny)], fill=fill)
+    for q in (a, c): d.ellipse([q[0] - r, q[1] - r, q[0] + r, q[1] + r], fill=fill)
