@@ -18,7 +18,8 @@ words = [w for seg in WJ for w in seg['words']]
 
 
 def norm(t):
-    t = t.lower().replace('ё', 'е')
+    t = t.lower().replace('ё', 'е'); t = re.sub(r'\bаль-', 'аль', t)   # «аль-Бухари» = «Альбухари»
+    for a_, b_ in (('юсов', 'юсуф'), ('ахмат', 'ахмад'), ('тимор', 'тимур')): t = t.replace(a_, b_)   # как распознаватель пишет имена
     return [w[:5] for w in re.findall(r'[а-яa-z0-9]+', t)]          # грубая основа слова: устойчиво к окончаниям
 
 
@@ -90,6 +91,46 @@ while i >= 0 and q >= 0:
     if q < 0 and i >= 0 and choice[i]:
         q = int(np.argmax([v for v, _ in choice[i]]))
 
+# номера реплик, прочитанные вслух («Сцена 002», «145.»), — точные метки начала; повтор номера = перезапись
+MARK = {}
+for k, w in enumerate(words):
+    m_ = re.fullmatch(r'\W*0*(\d{1,3})\W*', w['w'].strip())
+    if m_ and 1 <= int(m_.group(1)) <= len(lines):
+        v = int(m_.group(1)); pv = pick[v - 1]
+        if pv is not None and abs(FK[pv[0]] - k) <= 40:          # метка верна, только если рядом и текст этой реплики
+            MARK.setdefault(v, []).append(k)
+allmarks = sorted(k for v in MARK.values() for k in v)
+wstem = [set(t) for t in toks]
+span = [None] * len(lines)
+for i in range(len(lines)):
+    n = i + 1; ls = set(LT[i]); p = pick[i]
+    k0 = FK[p[0]] if p else None; k1 = FK[min(p[1], N) - 1] if p else None
+    ms = [m for m in MARK.get(n, []) if k1 is None or m <= k1 + 3]
+    if ms:                                                         # последний прочитанный номер этой реплики — с него и начинаем
+        m = ms[-1]; nxt = next((x for x in allmarks if x > m), len(words))
+        k0 = m + 1
+        if k1 is None or k1 < k0 or k1 >= nxt: k1 = nxt - 1
+    if k0 is None: continue
+    nxt = next((x for x in allmarks if x > k0), len(words)); k1 = min(k1, nxt - 1)
+    while k0 < k1 and not (wstem[k0] & ls): k0 += 1             # срезаем лишнее по краям (имя роли, номер)
+    while k1 > k0 and not (wstem[k1] & ls): k1 -= 1
+    lo = max([x for x in allmarks if x < k0] + [-1]) + 1            # не заходить за предыдущий номер
+    hi = next((x for x in allmarks if x > k1), len(words)) - 1
+    prev_end = span[i - 1][1] if i and span[i - 1] else -1
+    # оговорка с повтором без номера: последний заход, с которым не теряется ни одно слово реплики
+    def tail(k):
+        c = Counter(t for q in range(k, k1 + 1) for t in toks[q]); return sum((Counter(LT[i]) & c).values())
+    full = tail(k0); restarted = False
+    for k in range(k1 - 1, k0, -1):
+        if tail(k) >= full and (wstem[k] & ls):
+            for _ in range(2):                                     # до начала фразы: не больше 2 слов назад, вплотную
+                if k - 1 > k0 and words[k]['s'] - words[k - 1]['e'] < 0.35 and not (wstem[k - 1] & set(LT[i][1:])): k -= 1
+            k0 = k; restarted = True; break
+    for _ in range(4):                                              # вернуть срезанные слова реплики по краям
+        if not restarted and k0 - 1 >= max(lo, prev_end + 1) and (wstem[k0 - 1] & ls) and words[k0]['s'] - words[k0 - 1]['e'] < 1.6: k0 -= 1
+        if k1 + 1 <= hi and (wstem[k1 + 1] & ls) and words[k1 + 1]['s'] - words[k1]['e'] < 1.6: k1 += 1
+    span[i] = (k0, k1)
+
 # исходник целиком в память: 24 кГц моно с чисткой шума
 clean = f'/tmp/{EP}_clean.wav'
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', SRC, '-ac', '1', '-ar', str(SR),
@@ -98,15 +139,18 @@ sr, A = wavfile.read(clean); A = A.astype(np.float32) / 32768.0
 os.makedirs(f'{D}/tts', exist_ok=True)
 dur, rep = {}, []
 for i, (key, who, txt) in enumerate(lines):
-    p = pick[i]
-    if p is None or p[2] < 0.45:
-        rep.append(dict(n=i + 1, key=key, who=who, text=txt, score=round(p[2], 2) if p else 0, status='не найдена' if p is None else 'слабая'))
-    if p is None:
+    p = pick[i]; sp = span[i]
+    if sp is not None:                                              # итоговая похожесть найденного куска на текст реплики
+        sc = score(LT[i], [t for k in range(sp[0], sp[1] + 1) for t in toks[k]])
+        if sc < float(os.environ.get('REP', 0.8)): rep.append(dict(n=i + 1, key=key, who=who, text=txt, score=round(sc, 2), status='слабая',
+                                     heard=' '.join(words[k]['w'].strip() for k in range(sp[0], sp[1] + 1))))
+    else: rep.append(dict(n=i + 1, key=key, who=who, text=txt, score=0, status='не найдена'))
+    if sp is None:
         seg = np.zeros(int(SR * max(1.5, len(txt) / 14)), np.float32)
     else:
-        k0, k1 = FK[p[0]], FK[min(p[1], N) - 1]
+        k0, k1 = sp
         t0 = max(0.0, words[k0]['s'] - 0.12); t1 = words[k1]['e'] + 0.22
-        if i + 1 < len(lines) and pick[i + 1] is not None: t1 = min(t1, words[FK[pick[i + 1][0]]]['s'] - 0.05)
+        if k1 + 1 < len(words): t1 = min(t1, words[k1 + 1]['s'] - 0.03)
         parts, last = [], t0                                      # длинные паузы внутри реплики → 0,35 с
         for k in range(k0, k1 + 1):
             if words[k]['s'] - last > 0.7 and k > k0:
@@ -123,5 +167,5 @@ for i, (key, who, txt) in enumerate(lines):
     dur[key] = round(len(seg) / SR, 3)
 json.dump(dur, open(f'{D}/tts/durations.json', 'w'), ensure_ascii=False, indent=1)
 json.dump(rep, open(f'{D}/raw/report.json', 'w'), ensure_ascii=False, indent=1)
-print(f'реплик {len(lines)}, найдено {sum(p is not None for p in pick)}, слабых/ненайденных {len(rep)}; итог речи {sum(dur.values()) / 60:.1f} мин')
+print(f'реплик {len(lines)}, найдено {sum(x is not None for x in span)}, слабых/ненайденных {len(rep)}; итог речи {sum(dur.values()) / 60:.1f} мин')
 for r in rep: print(f"  {r['n']:03d} {r['status']} ({r['score']}) {r['who']}: {r['text'][:60]}")
