@@ -262,10 +262,25 @@ def ensure_reach(ch, p, ground, max_iter=140):
         low = ty > p.pelvis[1] - ch.b.H * 0.05                    # цель ниже пояса: сначала присесть, потом наклон
         ahead = (tx - sh[0]) * f > 0
         max_lean = 1.0 if low else 0.45
-        if low and p.pelvis[1] < ground - ch.b.H * 0.21: p.pelvis = (p.pelvis[0], p.pelvis[1] + ch.b.H * 0.012)
+        if low and p.pelvis[1] < ground - ch.b.H * 0.17: p.pelvis = (p.pelvis[0], p.pelvis[1] + ch.b.H * 0.012)
         elif down and ahead and p.lean < max_lean: p.lean += 0.04
-        else:                                                     # шаг к цели: таз и стопы вместе
+        else:                                                     # таз подаётся к цели; стопы стоят (шаг — отдельной командой)
             dx = (1 if tx > sh[0] else -1) * ch.b.H * 0.01
+            mid = (p.foot_n[0] + p.foot_f[0]) / 2
+            if abs(p.pelvis[0] + dx - mid) > ch.b.H * 0.14: break
             p.pelvis = (p.pelvis[0] + dx, p.pelvis[1])
-            p.foot_n = (p.foot_n[0] + dx, p.foot_n[1]); p.foot_f = (p.foot_f[0] + dx, p.foot_f[1])
     return p
+
+
+def best_reach_distance(ch, ground, face, obj_h, lo=0.08, hi=0.45):
+    """Подбор места: на каком расстоянии от предмета встать, чтобы взять его без лишнего шага и без перегиба.
+    obj_h — высота точки хвата над землёй (px). Возвращает расстояние (px) от таза до предмета."""
+    H = ch.b.H; best, score = None, 1e9
+    for k in range(int(lo * 100), int(hi * 100) + 1, 2):
+        dx = k / 100 * H; x = 1000.0
+        p, _ = take_pose(ch, x, (x + face * dx, ground - obj_h), ground, face, 0.6)
+        sk = ch.solve(p)
+        err = math.dist(sk['wrist_n'], p.hand_n)
+        sc = err * 10 + abs(p.lean - 0.7) * 30 + (200 if p.lean > 1.0 else 0)
+        if sc < score: best, score = dx, sc
+    return best

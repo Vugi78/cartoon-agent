@@ -42,10 +42,10 @@ HANDS_DOWN = K(pel=(-0.05, 0.215), lean=1.2, head=0.4, hn=(0.25, 0.012), hf=(0.2
 SUJUD = K(pel=(-0.05, 0.25), lean=1.95, head=0.58, hn=(0.255, 0.012), hf=(0.235, 0.012), elbow_up=True,
           fn=(-0.16, 0.075), ff=(-0.18, 0.075), tn=-1.25, tf=-1.25)                         # потом лоб и нос
 IFTIRASH = dict(pel=(-0.11, 0.16), fn=(-0.15, 0.022), ff=(-0.19, 0.075), tn=math.pi, tf=-1.25)   # левая стопа под собой, правая вертикально
-JALSA = K(lean=0.05, head=0.2, hn=(0.08, 0.195), hf=(0.07, 0.19), **IFTIRASH)
-TASHAHHUD = K(lean=0.05, head=0.2, hn=(0.08, 0.195), hf=(0.11, 0.215), hs_f='point', hs_n='open', **IFTIRASH)        # правая: указательный палец поднят
-TAWARRUK = K(pel=(-0.10, 0.10), lean=0.05, head=0.2, hn=(0.07, 0.12), hf=(0.10, 0.135), hs_f='point', hs_n='open',
-             fn=(-0.20, 0.02), ff=(-0.20, 0.075), tn=math.pi, tf=-1.25)
+JALSA = K(lean=0.05, head=0.2, hn=(0.0, 0.172), hf=(-0.01, 0.168), **IFTIRASH)
+TASHAHHUD = K(lean=0.05, head=0.2, hn=(0.0, 0.172), hf=(0.02, 0.185), hs_f='point', hs_n='open', **IFTIRASH)        # правая: указательный палец поднят
+TAWARRUK = K(pel=(-0.10, 0.10), lean=0.05, head=0.2, hn=(0.0, 0.12), hf=(0.02, 0.13), hs_f='point', hs_n='open',
+             fn=(-0.11, 0.02), ff=(-0.125, 0.07), tn=math.pi, tf=-1.25)
 RISE_KNEES = K(pel=(-0.03, 0.26), lean=0.55, head=0.2, hn=(0.07, 0.24), hf=(0.06, 0.235),
                fn=(-0.10, 0.04), ff=(-0.12, 0.04), tn=-0.9, tf=-0.9)                         # встаёт с упором на колени
 KNEEL_UP = KNEES_DOWN
@@ -55,12 +55,12 @@ SUJUD_W = K(pel=(-0.07, 0.24), lean=1.92, head=0.62, hn=(0.22, 0.012), hf=(0.20,
             fn=(-0.17, 0.06), ff=(-0.19, 0.06), tn=-1.25, tf=-1.25)
 HANDS_DOWN_W = K(pel=(-0.06, 0.205), lean=1.3, head=0.35, hn=(0.22, 0.012), hf=(0.20, 0.012),
                  fn=(-0.17, 0.06), ff=(-0.19, 0.06), tn=-1.25, tf=-1.25)
-SADL = dict(pel=(-0.08, 0.09), fn=(-0.16, 0.02), ff=(-0.18, 0.02), tn=math.pi, tf=math.pi)
-JALSA_W = K(lean=0.05, head=0.2, hn=(0.09, 0.14), hf=(0.08, 0.135), **SADL)
-TASHAHHUD_W = K(lean=0.05, head=0.2, hn=(0.09, 0.14), hf=(0.11, 0.155), hs_f='point', hs_n='open', **SADL)
+SADL = dict(pel=(-0.08, 0.09), fn=(-0.085, 0.02), ff=(-0.095, 0.02), tn=math.pi, tf=math.pi)
+JALSA_W = K(lean=0.05, head=0.2, hn=(0.0, 0.11), hf=(-0.01, 0.108), **SADL)
+TASHAHHUD_W = K(lean=0.05, head=0.2, hn=(0.0, 0.11), hf=(0.02, 0.12), hs_f='point', hs_n='open', **SADL)
 # сунна в быту
-EAT_SIT_A = K(lean=0.10, head=0.25, hn=(0.08, 0.195), hf=(0.20, 0.17), **IFTIRASH)            # сидя, правой рукой из блюда
-EAT_SIT_B = K(lean=0.05, head=0.05, hn=(0.08, 0.195), hf=(0.10, 0.385), **IFTIRASH)           # правая рука ко рту
+EAT_SIT_A = K(lean=0.30, head=0.30, hn=(0.0, 0.172), hf=(0.12, 0.17), **IFTIRASH)            # сидя, правой рукой из блюда
+EAT_SIT_B = K(lean=0.05, head=0.05, hn=(0.0, 0.172), hf=(0.06, 0.40), **IFTIRASH)           # правая рука ко рту
 SLEEP_RIGHT = K(pel=(0.0, 0.06), lean=-math.pi / 2, head=0.15, hn=None, hf=None,
                 fn=(-0.30, 0.04), ff=(-0.32, 0.03), tn=-0.4, tf=-0.4)                           # на правом боку, ладонь под щекой
 # быт
@@ -88,7 +88,7 @@ THROW_A = K(hn=(-0.20, 0.80), lean=-0.15, ff=(-0.12, 0.012)); THROW_B = K(hn=(0.
 CATCH = K(hn=(0.24, 0.72), hf=(0.21, 0.70), head=-0.15, hs_n='open', hs_f='open')
 LIFT_LOW = K(pel=(-0.08, 0.22), lean=0.55, hn=(0.20, 0.10), hf=(0.17, 0.10), fn=(0.07, 0.012), ff=(-0.06, 0.012))
 LIFT_UP = K(hn=(0.18, 0.55), hf=(0.15, 0.55), fn=(0.07, 0.012), ff=(-0.06, 0.012))
-OVERHEAD = K(hn=(0.08, 1.03), hf=(0.05, 1.02), fn=(0.07, 0.012), ff=(-0.06, 0.012))        # нести на голове/поднять над головой
+OVERHEAD = K(hn=(0.07, 0.99), hf=(0.05, 0.98), fn=(0.07, 0.012), ff=(-0.06, 0.012))        # нести на голове/поднять над головой
 OPEN_DOOR_A = K(hn=(0.30, 0.50)); OPEN_DOOR_B = K(pel=(-0.06, 0.405), hn=(0.20, 0.50), lean=-0.05)
 CHAIR = K(pel=(-0.06, 0.24), lean=0.0, hn=(0.12, 0.27), hf=(0.10, 0.26), fn=(0.15, 0.012), ff=(0.12, 0.012))   # сидит на стуле высотой 0.24H
 LIE = K(pel=(0.0, 0.05), lean=-math.pi / 2, head=0.0, hn=None, hf=None, fn=(-0.38, 0.03), ff=(-0.40, 0.025), tn=-0.4, tf=-0.4)
@@ -217,6 +217,7 @@ def _mix(ch, a, b, u, x, ground, face):
              foot_n=_step(pa.foot_n, pb.foot_n, un, lift), foot_f=_step(pa.foot_f, pb.foot_f, uf, lift),
              toe_n=lerp(pa.toe_n, pb.toe_n, s), toe_f=lerp(pa.toe_f, pb.toe_f, s))
     p.turn = lerp(pa.turn, pb.turn, s); p.ground = ground
+    p._planted = (math.dist(pa.foot_n, pb.foot_n) < 3, math.dist(pa.foot_f, pb.foot_f) < 3)
     p.elbow_up = (pa.elbow_up if s < 0.5 else pb.elbow_up) and (pa.elbow_up or pb.elbow_up)
     src = pa if s < 0.5 else pb; p.hand_n_shape, p.hand_f_shape = src.hand_n_shape, src.hand_f_shape
     # руки: обе цели заданы — ведём ладонь по миру (к предмету); иначе — относительно плеча (рука движется вместе с телом)
@@ -232,7 +233,10 @@ def _mix(ch, a, b, u, x, ground, face):
         if ha0 is None or hb0 is None: p._free.add(side)
         ha = ha0 or getattr(fa, 'hand_' + side); hb = hb0 or getattr(fb, 'hand_' + side)
         if ha0 is not None and hb0 is not None:
-            setattr(p, 'hand_' + side, lerp2(ha, hb, s))
+            h = lerp2(ha, hb, s); sm = skm['sh_' + side]
+            Lm = (ch.b.L('upper_arm') + ch.b.L('forearm')) * 0.985; r = (h[0] - sm[0], h[1] - sm[1]); rl = math.hypot(*r)
+            if 0.02 < s < 0.98 and rl > Lm: h = (sm[0] + r[0] * Lm / rl, sm[1] + r[1] * Lm / rl)   # в пути рука идёт по достижимой дуге
+            setattr(p, 'hand_' + side, h)
         else:
             ra = (ha[0] - shA[side][0], ha[1] - shA[side][1]); rb = (hb[0] - shB[side][0], hb[1] - shB[side][1])
             r = lerp2(ra, rb, s); sm = skm['sh_' + side]
@@ -264,3 +268,7 @@ def play_sequence(ch, seq, x, ground, face, t):
 
 
 def sequence_duration(seq): return sum(SEQ_DUR.get(n, 1.5) for n in SEQUENCES[seq])
+
+
+# движения, в которых можно добавить дыхание (в намазе — нет: там герой неподвижен)
+STATIC_IDLE = {'think', 'read', 'look_up', 'look_down', 'salam_hand', 'point', 'hug', 'cry', 'water_plants', 'catch'}

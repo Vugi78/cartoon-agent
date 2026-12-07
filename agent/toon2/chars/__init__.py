@@ -53,4 +53,4 @@ mahmud = _adult('mahmud', (136, 102, 71), (110, 82, 58), (78, 56, 43), (223, 154
 halima = _adult('halima', (42, 59, 49), (42, 59, 49), (41, 55, 48), (226, 148, 109), 2.0, 0.085, True, (67, 138), (86, 138))
 
 CAST = {'yusuf': yusuf, 'maryam': maryam, 'ahmad': ahmad, 'amina': amina, 'mahmud': mahmud, 'halima': halima}
-HEIGHT = {'yusuf': 0.40, 'maryam': 0.38, 'ahmad': 0.56, 'amina': 0.53, 'mahmud': 0.53, 'halima': 0.50}   # доля высоты кадра
+HEIGHT = {'yusuf': 0.40, 'maryam': 0.36, 'ahmad': 0.56, 'amina': 0.53, 'mahmud': 0.53, 'halima': 0.50}   # доля высоты кадра
