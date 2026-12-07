@@ -105,7 +105,8 @@ class Character:
         ang = -math.pi / 2 + f * p.lean                       # вверх с наклоном вперёд
         sh = (P[0] + b.L('torso') * math.cos(ang), P[1] + b.L('torso') * math.sin(ang))
         nk = (sh[0] + b.L('neck') * math.cos(ang), sh[1] + b.L('neck') * math.sin(ang))
-        hd = (nk[0] + b.L('head_r') * 0.95 * math.cos(ang + f * p.head_tilt), nk[1] + b.L('head_r') * 0.95 * math.sin(ang + f * p.head_tilt))
+        ha_ = -math.pi / 2 + f * (p.lean * 0.6 + p.head_tilt)          # как при рисовании головы
+        hd = (nk[0] + b.L('head_r') * 0.95 * math.cos(ha_), nk[1] + b.L('head_r') * 0.95 * math.sin(ha_))
         hip_n = (P[0] + f * b.H * 0.012, P[1]); hip_f = (P[0] - f * b.H * 0.012, P[1])
         sh_n = (sh[0] + f * b.H * 0.01, sh[1] + b.H * 0.012); sh_f = (sh[0] - f * b.H * 0.02, sh[1] + b.H * 0.012)
         sk = {'pelvis': P, 'shoulder': sh, 'neck': nk, 'head': hd, 'ang': ang}
@@ -116,8 +117,15 @@ class Character:
             sk['hip_' + side], sk['knee_' + side], sk['ankle_' + side] = hip, kn, an; ok['leg_' + side] = r
         for side, s0, hd_ in (('n', sh_n, p.hand_n), ('f', sh_f, p.hand_f)):
             hd_ = hd_ or (s0[0] + f * b.H * 0.02, s0[1] + b.L('upper_arm') + b.L('forearm'))
-            el, wr, r = ik2(s0, hd_, b.L('upper_arm'), b.L('forearm'), bend=-f)  # локоть назад/вниз
+            el, wr, r = ik2(s0, hd_, b.L('upper_arm'), b.L('forearm'), bend=(f if getattr(p, 'elbow_up', False) else -f))  # локоть назад/вниз; в суджуде — вверх
             sk['sh_' + side], sk['elbow_' + side], sk['wrist_' + side] = s0, el, wr; ok['arm_' + side] = r
+        # ограничение «колено не уходит в землю»: поднимаем таз, пока колено над землёй
+        g = getattr(p, 'ground', None)
+        if g is not None and not getattr(p, '_knee_fixed', False):
+            low = max(sk['knee_n'][1], sk['knee_f'][1]) - (g - b.H * 0.02)
+            if low > 0.5:
+                p.pelvis = (p.pelvis[0], p.pelvis[1] - low); p._knee_fixed = True
+                r = self.solve(p); p._knee_fixed = False; return r
         sk['ok'] = ok; sk['pose'] = p
         self.last = sk
         return sk
@@ -182,7 +190,7 @@ class Character:
             # силуэт туники: скруглённые плечи, прямые бока, подол
             sp = lambda c, k, t: (c[0] + nx * w * k + ax * t, c[1] + ny * w * k + ay * t)
             pts = [sp(sh, 0.55, -b.H * 0.01), sp(sh, 0.9, -b.H * 0.035), sp(sh, 1.0, -b.H * 0.07),
-                   (hem_c[0] + f * w * flare * (1 + front_k), hem_c[1]), (P[0] - f * w * flare * 1.05, hem_c[1]),
+                   (hem_c[0] + f * w * flare * (1 + front_k), hem_c[1]), (P[0] - f * w * flare * 1.05 * max(0.0, math.cos(min(abs(p.lean), 1.57))), hem_c[1]),
                    sp(sh, -1.0, -b.H * 0.07), sp(sh, -0.9, -b.H * 0.035), sp(sh, -0.55, -b.H * 0.01)]
             if st.top_len > 1:
                 pts[3] = (hem_c[0] + w * flare, hem_c[1]); pts[4] = (hem_c[0] - w * flare, hem_c[1])
@@ -203,6 +211,9 @@ class Character:
                 k = b.L('head_r') * 2.2 * SS / im.height * 1.0
                 hs = im.resize((max(1, int(im.width * k)), max(1, int(im.height * k))), Image.LANCZOS)
                 px, py = nx_ * k, ny_ * k
+                turn = getattr(p, 'turn', 0.0)
+                if abs(turn) > 0.02:                      # салям: поворот головы — сужение по ширине
+                    k2 = 1 - 0.38 * abs(turn); hs = hs.resize((max(1, int(hs.width * k2)), hs.height), Image.LANCZOS); px *= k2
                 if f < 0: hs = hs.transpose(Image.FLIP_LEFT_RIGHT); px = hs.width - px
                 rot = -math.degrees(f * (p.lean * 0.6 + p.head_tilt))
                 big = Image.new('RGBA', (hs.width * 3, hs.height * 3)); big.alpha_composite(hs, (hs.width, hs.height))

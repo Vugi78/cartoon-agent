@@ -113,3 +113,21 @@ depth_and_opacity:
 characters_toon2:
   method: cutout_rig_ik           # кукла на скелете; голова — рисунок Gemini; тело — в цветах и линиях оригинала
   todo: "попросить в Gemini лист частей героя крупно (голова, туловище без рук, плечо, предплечье, кисть, бедро, голень, стопа) — для полного сходства"
+
+# 7.12 — намаз по сунне, ханбалитский мазхаб (agent/toon2/moves.py: takbir…salam, SEQUENCES, namaz(rakats))
+namaz_hanbali:
+  takbir: {hands: shoulders_level, fingers: together, palms: qibla}
+  raf_yadayn: [takbir_ihram, before_ruku, rising_from_ruku]
+  qiyam: {right_over_left: true, position: below_navel, gaze: place_of_sujud}
+  ruku: {back: flat, head: level_with_back, hands: grasp_knees, elbows: away}
+  itidal: {full_standing: true}
+  to_sujud: knees_then_hands_then_face
+  sujud: {seven_parts: [forehead_nose, palms, knees, toes], toes_to_qibla: true, elbows_raised: true, belly_off_thighs: true, palms: shoulder_level}
+  between_sujud: iftirash           # на левой стопе, правая вертикально
+  rise_to_next_rakah: {on_front_of_feet: true, lean_on_knees: true, jalsat_istiraha: false}
+  first_tashahhud: iftirash
+  last_tashahhud: {two_rakah: iftirash, three_four_rakah: tawarruk}
+  tashahhud_hands: {left: on_left_thigh, right: on_right_thigh_index_raised}
+  salam: [right, left]
+  todo_women: "тадамму' — собранность в руку и суджуде; садль при сидении (по мазхабу) — добавить для героинь"
+  check: tests/test_toon2_moves.py
