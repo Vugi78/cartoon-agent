@@ -418,8 +418,12 @@ class Director:
         for i in range(len(names)):
             for j in range(i + 1, len(names)):
                 a1, a2 = self.actors[names[i]], self.actors[names[j]]
-                if a1.lane != a2.lane: continue
                 s1, s2 = self.seg_at(a1, t), self.seg_at(a2, t)
+                if a1.lane != a2.lane:                                  # на разных дорожках: долго стоять «один в другом» нельзя
+                    dx = abs(poses[names[i]][0].pelvis[0] - poses[names[j]][0].pelvis[0])
+                    moving = any(q and q.t0 <= t <= q.t1 + BLEND and (q.kind in SPEED or q.kind in ('push', 'pull', 'walk_to')) for q in (s1, s2))
+                    if dx < (a1.ch.b.H + a2.ch.b.H) * 0.05 and not moving: self.errs.append(f'{tag} {names[i]} и {names[j]} закрывают друг друга')
+                    continue
                 together = {'hold_hands_to', 'give', 'receive'}
                 if (s1 and s1.kind in together) or (s2 and s2.kind in together): continue
                 if s1 and s1.a.get('mate_of') or s2 and s2.a.get('mate_of'): continue

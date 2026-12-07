@@ -199,8 +199,17 @@ def namaz_steps(rakats, female=False):
     return [WOMEN.get(n, n) for n in steps] if female else steps
 
 
+KID_LEG, KID_UP = 0.40, 0.335      # ключи заданы в пропорциях ребёнка; взрослым — пересчёт по длине ног и корпуса
+
+
+def _yk(ch, y):
+    """Высота ключа (доля роста ребёнка) → высота для этого героя: ноги и корпус масштабируются отдельно."""
+    rl = (ch.b.thigh + ch.b.shin) / KID_LEG; ru = (ch.b.torso + ch.b.neck) / KID_UP
+    return y * rl if y <= 0.405 else 0.405 * rl + (y - 0.405) * ru
+
+
 def key_pose(ch, key, x, ground, face):
-    H = ch.b.H; X = lambda q: None if q is None else (x + face * q[0] * H, ground - q[1] * H)
+    H = ch.b.H; X = lambda q: None if q is None else (x + face * q[0] * H, ground - _yk(ch, q[1]) * H)
     p = Pose(pelvis=X(key['pel']), lean=key['lean'], head_tilt=key['head'], face=face,
              foot_n=X(key['fn']), foot_f=X(key['ff']), toe_n=key.get('tn', 0.0), toe_f=key.get('tf', 0.0),
              hand_n=X(key['hn']), hand_f=X(key['hf']))

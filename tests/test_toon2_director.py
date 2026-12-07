@@ -7,7 +7,7 @@ SCRIPT = {
     "scene": {"sky": "sunny", "houses": ["house_a_01", "mosque_02", "house_b_03"], "trees": ["tree_b_04"], "seed": 2},
     "cast": {"yusuf": {"x": 0.05, "face": 1, "lane": 0}, "maryam": {"x": 0.02, "lane": 1}, "ahmad": {"x": 0.95, "face": -1, "lane": 1}},
     "props": {"stone": {"kind": "stone", "x": 0.42, "size": 0.62, "for": "yusuf", "lane": 0},
-              "basket": {"kind": "basket", "x": 0.25, "size": 0.18, "for": "yusuf", "lane": 1},
+              "basket": {"kind": "basket", "x": 0.12, "size": 0.18, "for": "yusuf", "lane": 1},
               "tree": {"kind": "fruit_tree", "x": 0.86, "sprite": "tree_a_05", "h": 0.5}},
     "beats": [
         {"who": "yusuf", "do": "walk_to", "x": 0.25},
