@@ -80,7 +80,14 @@ jobs:
       - if: steps.ok.outputs.yes == '1'
         run: python3 scenes/sprite_episode.py $EP
       - if: steps.ok.outputs.yes == '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: episode-video
+          path: output/${{ env.EP }}/final.mp4
+          retention-days: 30
+      - if: steps.ok.outputs.yes == '1'
         run: |
-          mkdir /tmp/r && cp output/$EP/final.mp4 /tmp/r/$EP.mp4 && cd /tmp/r && git init -q -b renders && git add -A
-          git -c user.name="render-bot" -c user.email="bot@localhost" commit -qm "episode $EP ${GITHUB_SHA::7}"
+          mkdir /tmp/r && cd /tmp/r && git init -q -b renders
+          split -b 90m -d $GITHUB_WORKSPACE/output/$EP/final.mp4 $EP.mp4.part   # файлы >100 МБ GitHub не принимает — по частям
+          git add -A && git -c user.name="render-bot" -c user.email="bot@localhost" commit -qm "episode $EP ${GITHUB_SHA::7}"
           git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" renders

@@ -402,7 +402,7 @@ want = {int((it['t'] + it['dur'] * q) * FPS) for it in timeline for q in (0.25, 
 if os.environ.get('FRAMES'): want = {int(v) for v in os.environ['FRAMES'].split(',')}   # 3 кадра на сцену
 JUMP = []; prev = None; prev_idx = -1
 ff = None if PREVIEW else subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
-                       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', f'output/{EP}/clip.mp4'], stdin=subprocess.PIPE)
+                       '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23', '-pix_fmt', 'yuv420p', f'output/{EP}/clip.mp4'], stdin=subprocess.PIPE)
 idx = 0
 CLIP = os.environ.get('CLIP')                              # отладка: только одна сцена, без звука
 rng_frames = range(N)
