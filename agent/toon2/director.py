@@ -52,7 +52,7 @@ class Actor:
         self.ch = CAST[name](int(HEIGHT[name] * H))
         self.x = cfg.get('x', 0.5) * W; self.face = cfg.get('face', 1); self.view = cfg.get('view', 'side')
         self.mood = cfg.get('mood', 'neutral'); self.segs = []; self.free_t = 0.0
-        self.slide = Q.SlideCheck(tol=1.6); self.seed = (hash(name) % 100) / 100
+        self.slide = Q.SlideCheck(tol=1.6); self.seed = (hash(name) % 100) / 100; self.talk = []
 
 
 class Director:
@@ -61,6 +61,8 @@ class Director:
         self.bg = B.street(sc.get('sky', 'sunny'), sc.get('houses', []), sc.get('trees', []), sc.get('seed', 1))
         for o in self.bg['live']: sprite_opacity_ok(o['sp'], 'дерево', solid=False)
         self.actors = {n: Actor(n, c) for n, c in script.get('cast', {}).items()}
+        for tk in script.get('talk', []):                      # реплики: жесты «говорит» поверх текущего действия, не прерывая его
+            if tk['who'] in self.actors: self.actors[tk['who']].talk.append((tk['t0'], tk['t0'] + tk['dur']))
         self.props = {}
         for pid, c in script.get('props', {}).items():
             ref = self.actors[c['for']].ch.b.H if 'for' in c else HEIGHT['yusuf'] * H
@@ -68,7 +70,7 @@ class Director:
                 sp = B.fit(Image.open(f"agent/assets/scenery/trees/{c['sprite']}.png").convert('RGBA'), H * c.get('h', 0.55))
                 self.props[pid] = FruitTree(pid, c['x'] * W, GROUND - LANE * 0.6, 0, sp, [])     # деревья — позади героев, чтобы не закрывали их
             else:
-                self.props[pid] = KINDS[c['kind']](pid, c['x'] * W, GROUND + LANE * c.get('lane', 0.5), c.get('size', 0.3) * ref)
+                self.props[pid] = KINDS[c['kind']](pid, c['x'] * W, GROUND + LANE * (1 - c.get('lane', 0.5)), c.get('size', 0.3) * ref)   # дорожки как у героев: 0 — ближняя
         self.errs = []; self.timeline = []; self.events = []      # events: (t, функция изменения предметов)
         self.compile()
 
@@ -77,6 +79,7 @@ class Director:
         beats = self.s['beats']; starts = []; self.holding = {}
         for i, b in enumerate(beats):
             who = b['who']; act = self.actors[who]
+            if 'with' in b and b['with'] >= i: raise ValueError(f"команда {i}: 'with' должен ссылаться на более раннюю команду")
             t0 = b['at'] if 'at' in b else (starts[b['with']] if 'with' in b else act.free_t)
             if b.get('do') == 'give':                                  # передача ждёт и получателя
                 t0 = max(t0, self.actors[b['to']].free_t)
@@ -121,6 +124,8 @@ class Director:
             return out
         if do in M.ACTIONS:
             return [seg('move', b.get('dur', 2.0), name=do)]
+        if do in ('jump', 'crouch', 'kneel', 'sit'):                      # движения из actions.py
+            return [seg(do, b.get('dur', {'jump': 1.2}.get(do, 1.6)))]
         pr = self.props.get(b.get('obj')) if b.get('obj') else None
         if do == 'push':
             side = -1 if act.x < pr.x else 1; dist = abs(b['to'] * W - pr.x)
@@ -201,7 +206,6 @@ class Director:
             elif spd == 'skip_to': p, pl = F.skip(ch, x, dist, g, s.face); fl['airborne'] = True
             elif spd == 'elderly_to': p, pl = F.elderly_walk(ch, x, dist, g, s.face); ct['n'] = p.cane[0]
             else: p, pl = F.walk(ch, x, dist, g, s.face)
-            if t > s.t1: p, pl = F.idle(ch, A.stand_pose(ch, s.x1, g, s.face), t, seed=act.seed), (True, True)
             return p, pl, fl, ct
         if k == 'turn':
             if t >= s.t1:
@@ -225,6 +229,12 @@ class Director:
             p = M.play(ch, name, s.x0, g, s.face, uu); fl.update(act_def.get('flags', {}))
             if name in M.STATIC_IDLE: p = F.idle(ch, p, t, amp=0.5, seed=act.seed)
             return p, getattr(p, '_planted', (True, True)), fl, ct
+        if k in ('jump', 'crouch', 'kneel', 'sit'):
+            if k == 'jump':
+                p, lift = A.jump_pose(ch, s.x0, g, s.face, u); fl['airborne'] = lift > 0
+                return p, (lift == 0, lift == 0), fl, ct
+            fn = {'crouch': A.crouch_pose, 'kneel': A.kneel_pose, 'sit': A.sit_pose}[k]
+            return fn(ch, s.x0, g, s.face, u), (True, True), dict(fl, kneeling=(k == 'kneel')), ct
         if k == 'push':
             pr = self.props[s.a['obj']]; h = pr.handles(s.a['side'])
             moved = abs(pr.x - s.a['p0'])
@@ -271,10 +281,10 @@ class Director:
 
     def pose(self, act, t):
         s = self.seg_at(act, t)
-        if s is not None and t > s.t1 and s.kind in ('give', 'put', 'pick', 'say', 'receive', 'take', 'push', 'pull'):
+        if s is not None and t > s.t1 and s.kind in ('give', 'put', 'pick', 'say', 'receive', 'take', 'push', 'pull', 'walk_to', 'run_to', 'skip_to', 'elderly_to', 'hold_hands_to', 'jump'):
             # действие закончилось — герой возвращается в спокойную стойку (с дыханием), руки свободны или на предмете
-            endp, _, _, _ = self.raw_pose(act, s, s.t1)
-            cx = endp.pelvis[0] if s.kind in ('push', 'pull') else s.x0       # после толкания/тяги — стоит там, где закончил
+            endp, _, _, _ = self.raw_pose(act, s, s.t1 - 1e-4)
+            cx = endp.pelvis[0] if s.kind in ('push', 'pull') else (s.x1 if s.kind in SPEED or s.kind == 'walk_to' else s.x0)   # стоит там, где закончил
             calm = A.stand_pose(act.ch, cx, act.ground, s.face); calm.ground = act.ground
             calm = F.idle(act.ch, calm, t, seed=act.seed)
             p = A.blend(endp, calm, min(1.0, (t - s.t1) / BLEND)) if t - s.t1 < BLEND else calm
@@ -284,12 +294,15 @@ class Director:
                     p2, hp = A.hold_pose(act.ch, p.pelvis[0], act.ground, p.face)
                     p.hand_n, p.hand_f = p2.hand_n, p2.hand_f; p = A.ensure_reach(act.ch, p, act.ground)
             p.ground = act.ground
-            return p, pl, fl, ct
+            return self.talk_overlay(act, None, p, t), pl, fl, ct
+        if s is None:
+            p, pl, fl, ct = self.raw_pose(act, s, t); p.ground = act.ground
+            return self.talk_overlay(act, s, p, t), pl, fl, ct
         p, pl, fl, ct = self.raw_pose(act, s, t)
         if s is not None and t - s.t0 < BLEND and s.kind not in ('push', 'pull'):       # плавный переход из предыдущего действия
             prev = [q for q in act.segs if q.t1 <= s.t0 + 1e-6]
-            if prev:
-                pq, _, _, _ = self.raw_pose(act, prev[-1], s.t0 - 1e-3)
+            if prev or s.t0 > 0:
+                pq = self.pose_end(act, prev[-1], s.t0 - 1e-3) if prev else F.idle(act.ch, A.stand_pose(act.ch, s.x0, act.ground, s.face), s.t0, seed=act.seed)
                 if getattr(pq, 'view', 'side') == getattr(p, 'view', 'side'):
                     keep = {k: getattr(p, k, None) for k in ('hand_n_shape', 'hand_f_shape', 'turn', 'elbow_up', 'cane', 'xscale', 'view', '_free')}
                     p = A.blend(pq, p, (t - s.t0) / BLEND)
@@ -302,7 +315,26 @@ class Director:
                 p2, hp = A.hold_pose(act.ch, p.pelvis[0], act.ground, p.face)
                 p.hand_n, p.hand_f = p2.hand_n, p2.hand_f; p = A.ensure_reach(act.ch, p, act.ground); ct = {'n': p.hand_n}
         p.ground = act.ground
+        p = self.talk_overlay(act, s, p, t)
         return p, pl, fl, ct
+
+    def pose_end(self, act, q, t):
+        """Поза в конце предыдущего действия с учётом возврата в стойку (как её видел зритель)."""
+        if t > q.t1 and q.kind in ('give', 'put', 'pick', 'say', 'receive', 'take', 'push', 'pull', 'walk_to', 'run_to', 'skip_to', 'elderly_to', 'hold_hands_to', 'jump'):
+            saved = act.segs; act.segs = [x for x in saved if x.t0 <= q.t0]
+            try: p = self.pose(act, t)[0]
+            finally: act.segs = saved
+            return p
+        return self.raw_pose(act, q, min(t, q.t1 - 1e-4))[0]
+
+    def talk_overlay(self, act, s, p, t):
+        """Говорит: если герой стоит (ничего не делает руками) — лёгкий жест ближней ладонью."""
+        if not any(a <= t <= b for a, b in act.talk): return p
+        busy = s is not None and t <= s.t1 and s.kind not in ('wait', 'say')
+        if busy or any(pr.holder == act.name for pr in self.props.values()) or getattr(p, 'view', 'side') != 'side': return p
+        ch = act.ch; w = math.sin(t * 3.1) * 0.5 + 0.5; sk = ch.solve(p); s0 = sk['sh_n']
+        p.hand_n = (s0[0] + p.face * ch.b.H * (0.12 + 0.06 * w), s0[1] + ch.b.H * (0.22 - 0.05 * w)); p.hand_n_shape = 'open'
+        return p
 
     # ---------------- предметы в момент t ----------------
     def update_props(self, t, hands):
