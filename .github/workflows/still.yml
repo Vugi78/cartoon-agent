@@ -24,7 +24,9 @@ jobs:
           test -f episodes/$EP/tts/durations.json || { pip install -q chatterbox-tts omegaconf && python3 agent/voice/ep_voices.py $EP; }
       - run: python3 scenes/still_episode.py $EP
       - uses: actions/upload-artifact@v4
-        with: {name: video, path: output/${{ env.EP }}/${{ env.EP }}.mp4}
+        with:
+          name: video
+          path: output/${{ env.EP }}/${{ env.EP }}.mp4
       - name: В ветку previews
         run: |
           cp output/$EP/$EP.mp4 /tmp/v.mp4; git fetch -q origin previews && git checkout -q previews || git checkout -q --orphan previews
