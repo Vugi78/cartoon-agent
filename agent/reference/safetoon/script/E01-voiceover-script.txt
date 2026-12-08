@@ -1,0 +1,61 @@
+SafeToon Episode 1 - Lifting Operations - Voiceover script (29 blocks)
+Format: block | start in video (s) | text
+
+01 |    0.1 s | SafeToon. Episode one: Lifting Operations. The rules, the mistakes, and the best practice.
+
+02 |    7.4 s | Every lift needs a team. This is our Lift Supervisor, in charge of the whole job. Nika, the Lift Planner. Rauf, the Crane Operator. Leyla, the Rigger. Ali, our Signaller. And Sam he is new on site. Let's see how his day goes.
+
+03 |   25.9 s | A suspended load can weigh many tonnes. If it falls, there is no second chance. Here are eight golden rules of safe lifting.
+
+04 |   37.8 s | Rule one. Plan the lift.
+
+05 |   40.9 s | The supervisor guesses: About three tonnes. Just lift it! But the block weighs six. The crane is overloaded, and its back lifts off the ground. Never guess the weight.
+
+06 |   54.0 s | Nika prepares a lift plan: load weight, rigging, radius and crane capacity. The crane works at sixty-five percent. Know the weight, check the load chart, follow the plan.
+
+07 |   67.8 s | Rule two. A firm, level set-up.
+
+08 |   70.9 s | Outriggers half out, no pads, and soft ground. As the load goes up, the outrigger sinks into the mud, and the crane starts to tip.
+
+09 |   83.4 s | Extend the outriggers fully. Put timber mats under the pads, on firm ground. Check that the crane is level. Only then, lift.
+
+10 |   97.8 s | Rule three. Inspect the lifting gear.
+
+11 |  101.1 s | Sam grabs a sling. It is cut, but he says, Looks fine to me! Halfway up, the sling breaks and the load drops. Damaged gear means a dropped load.
+
+12 |  114.1 s | Leyla checks everything before the lift: no cuts or burns, a valid colour tag, the shackle pin fully in, and a working safety latch. Damaged gear goes in the red bin.
+
+13 |  127.8 s | Rule four. Rig it balanced.
+
+14 |  130.9 s | The hook is not over the centre of gravity. The beam tilts and swings, and nobody can control it. It smashes into the scaffold.
+
+15 |  143.5 s | Put the hook right over the centre of gravity. Do a test lift: twenty centimetres up, stop, check the balance. Control the load with tag lines, never with your hands.
+
+16 |  157.8 s | Rule five. Never under the load.
+
+17 |  160.9 s | Sam takes a shortcut, right under the load, eyes on his phone. The brake slips. One more second, and it would be too late.
+
+18 |  171.9 s | Set up barriers and warning signs around the lifting zone. The signaller controls the area. Nobody walks under a suspended load. Ever.
+
+19 |  187.3 s | Rule six. One signaller, clear signals.
+
+20 |  190.4 s | Up! Down! Over here! Three people give three different signals. The operator is confused, and the load swings.
+
+21 |  201.9 s | Only one appointed signaller, using standard signals. Hoist. Lower. Stop. Emergency stop. If a signal is not clear, the operator stops.
+
+22 |  217.3 s | Rule seven. Watch the wind and power lines.
+
+23 |  220.7 s | Strong wind, and live power lines nearby. The load swings, the boom drifts closer, and touches the wire. Wind and power lines can kill.
+
+24 |  232.8 s | Check the wind speed before and during the lift. Too windy? Stop and wait. Keep a safe distance from power lines. When in doubt, stop the lift.
+
+25 |  247.3 s | Rule eight. Land it safely.
+
+26 |  250.4 s | A fast landing, hands on the load, and no bearers. Sam's hand nearly gets trapped. Keep your hands and feet clear.
+
+27 |  261.8 s | Place timber bearers first. Lower the load slowly, under control, and guide it with tag lines. Now the slings come out easily, and everyone is safe.
+
+28 |  276.8 s | Eight golden rules. Plan the lift. Set up firm and level. Inspect the gear. Rig it balanced. Never under the load. One signaller. Watch the wind and power lines. Land it safely. Plan it, check it, lift it safely.
+
+29 |  293.0 s | Everyone goes home safe. Subscribe to SafeToon for more safety cartoons.
+

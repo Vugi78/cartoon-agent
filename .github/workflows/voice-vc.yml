@@ -1,0 +1,23 @@
+name: voice-vc
+on:
+  push:
+    branches: [main]
+    paths: ['agent/voice/vc_sample.py', '.github/workflows/voice-vc.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  vc:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: pip install -q chatterbox-tts soundfile omegaconf
+      - run: python3 agent/voice/vc_sample.py
+      - run: |
+          mkdir /tmp/s && cp story_vc.mp3 /tmp/s/ && cd /tmp/s && git init -q -b samples-vc && git add -A
+          git -c user.name=bot -c user.email=bot@localhost commit -qm s
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" samples-vc

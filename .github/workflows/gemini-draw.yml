@@ -1,0 +1,21 @@
+# Нарисовать листы через Gemini API: задание art/jobs/<name>.json → картинки в art/out/<name>/ (коммит в main)
+name: gemini-draw
+on:
+  workflow_dispatch:
+    inputs:
+      job: {description: 'имя задания в art/jobs (без .json)', required: true}
+permissions:
+  contents: write
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Рисование
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY || secrets.GEMINI_API_KEY2 }}
+        run: python3 agent/art/gemini_draw.py art/jobs/${{ inputs.job }}.json art/out/${{ inputs.job }}
+      - run: |
+          git config user.name art-bot && git config user.email bot@localhost
+          git add art/out/${{ inputs.job }} && git commit -qm "Листы Gemini: ${{ inputs.job }} [skip ci]" && git pull -q --rebase && git push -q

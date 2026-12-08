@@ -1,0 +1,65 @@
+# Правила качества анимации. Движок читает их при каждом рендере.
+
+lighting:
+  # Время суток задаёт палитру, направление и длину всех теней.
+  presets:
+    morning: {shadow_dir: -1, skew: 0.9, flat: 0.16, tint: [1.00, 0.99, 0.96], shadow_opacity: 0.32}
+    noon:    {shadow_dir: 1,  skew: 0.25, flat: 0.10, tint: [1.02, 1.01, 0.98], shadow_opacity: 0.42}
+    sunset:  {shadow_dir: 1,  skew: 1.10, flat: 0.18, tint: [1.04, 1.00, 0.93], shadow_opacity: 0.36}
+    night:   {shadow_dir: 1,  skew: 0.50, flat: 0.12, tint: [0.80, 0.86, 1.05], shadow_opacity: 0.25}
+  rim_light: true           # светлый край фигуры со стороны солнца
+  all_shadows_same_direction: true
+
+mood_grading:
+  # Цвет сцены по эмоции.
+  warm_kindness: {mul: [1.04, 1.00, 0.94], contrast: 1.04}
+  joy:           {mul: [1.05, 1.02, 0.95], contrast: 1.06}
+  calm:          {mul: [1.00, 1.00, 1.00], contrast: 1.00}
+  sadness:       {mul: [0.92, 0.96, 1.06], contrast: 0.96}
+  remorse:       {mul: [0.90, 0.94, 1.04], contrast: 0.94}
+
+camera:
+  shots:
+    wide:    {zoom: 1.0}
+    medium:  {zoom: 1.6}
+    closeup: {zoom: 2.0}     # крупно — только руки и предметы, не лица
+  parallax: {far: 0.35, mid: 0.7, near: 1.0}
+  max_zoom_speed_per_sec: 0.12
+  rules: [no_cut_heads, rule_of_180_degrees, vary_shots_within_scene]
+
+animation_principles:
+  anticipation: true        # подготовка перед движением
+  ease_in_out: true         # плавный разгон и торможение
+  follow_through: true      # одежда и предметы продолжают движение после остановки
+  overlapping_action: true  # части тела с небольшой задержкой
+  breathing_idle: true      # стоящие герои слегка «дышат»
+  springs:
+    hem:   {k: 70, damping: 7}
+    scarf: {k: 40, damping: 5}
+    leaves: {k: 30, damping: 4}
+
+emotion_icons: [joy_sparkles, question_mark, sweat_drop, thought_cloud]  # вместо мимики
+
+ink:
+  thick_thin_outline: true  # контур толще на теневой стороне
+  outline_color: [58, 38, 34]
+  paper_texture: 0.035
+
+background_life: [birds_flying, smoke_from_hearth, dust_motes, palm_sway, background_extras_faceless, animals]
+
+qa:
+  per_frame: [support, cut_heads, shadow_direction, costume_consistency, liquid_physics]
+  key_frames_visual_review: true
+  on_error: fix_and_rerender
+
+smooth_motion:                        # плавность (внедрено в scenes/sprite_episode.py)
+  fps: 30
+  easing: smoothstep_and_ease_back    # все движения с мягким стартом и остановкой
+  rig: head_neck_pivot + arms_shoulder_pivot + legs_split + shoulder_sway
+  walk: weight_shift_bob + arms_opposite_legs
+  wind: cloth_hem_wave + tree_crown_sway + flowers_shear + grass_tufts
+  sky: clouds_drift_parallax
+  life: dust_in_light + birds + lamp_flicker
+  checks: [frame_jump_check, vision_review_3_frames_per_scene, placement_qa, scale_house_taller_than_person]
+  layout: characters_above_subtitles  # ноги героев выше полосы субтитров
+  harmonize: sprites_tinted_8pct_to_scene

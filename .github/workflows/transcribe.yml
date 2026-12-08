@@ -1,0 +1,27 @@
+# Распознать общую запись озвучки (episodes/<EP>/raw/family.mp3) → episodes/<EP>/raw/words.json
+name: transcribe
+on:
+  workflow_dispatch:
+    inputs:
+      ep: {description: 'папка серии', default: 'sosed_full'}
+      model: {description: 'модель', default: 'medium'}
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: sudo apt-get install -y -qq ffmpeg > /dev/null && pip install -q faster-whisper
+      - run: python3 agent/voice/transcribe.py episodes/${{ inputs.ep }}/raw/family.mp3 episodes/${{ inputs.ep }}/raw/words.json ${{ inputs.model }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: words
+          path: episodes/${{ inputs.ep }}/raw/words.json
+      - run: |
+          git config user.name voice-bot && git config user.email bot@localhost
+          git add episodes/${{ inputs.ep }}/raw/words.json
+          git -c user.name="voice-bot" -c user.email="bot@localhost" commit -qm "Распознана запись ${{ inputs.ep }} [skip ci]" && git pull -q --rebase && git push -q

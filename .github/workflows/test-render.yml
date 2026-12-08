@@ -1,0 +1,28 @@
+# Пробный рендер на сервере GitHub: проверяет, что движок работает, и замеряет скорость.
+name: test-render
+on:
+  push:
+    branches: [main]
+    paths: ['agent/**', 'scenes/**', '.github/workflows/test-render.yml']
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Установка ffmpeg и шрифтов
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core libraqm0 > /dev/null
+      - name: Установка Python-библиотек
+        run: pip install -q pillow numpy scipy pyyaml
+      - name: Информация о сервере
+        run: nproc && free -h | head -2
+      - name: Фон сцены
+        run: time python3 scenes/courtyard_bg.py cache/courtyard
+      - name: Анимация с покадровой проверкой качества
+        run: time python3 scenes/courtyard_pour.py output/pour
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-render
+          path: output/pour/

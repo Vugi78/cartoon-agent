@@ -1,0 +1,38 @@
+# Тестовый 30-секундный мультфильм с голосами: рендер + звук на сервере, результат — в ветку renders.
+name: test-30s
+on:
+  push:
+    branches: [main]
+    paths: ['scenes/share_30s.py', 'agent/audio_mix.py', 'agent/tts_google.py', '.github/workflows/test-30s.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core libraqm0 > /dev/null
+      - run: pip install -q pillow numpy scipy pyyaml edge-tts
+      - name: Фоны локаций
+        run: python3 scenes/courtyard_bg.py cache/courtyard && python3 scenes/market_bg.py cache/market
+      - name: Анимация 30 с с проверкой качества
+        run: time python3 scenes/share_30s.py output/share
+      - name: Звук и голоса
+        env:
+          GOOGLE_TTS_KEY: ${{ secrets.GOOGLE_TTS_KEY }}
+        run: python3 agent/audio_mix.py output/share
+      - name: Сохранить счётчик символов озвучки
+        if: always()
+        run: |
+          [ -f usage/tts_usage.json ] || exit 0
+          git -c user.name="render-bot" -c user.email="bot@localhost" add usage/tts_usage.json
+          git -c user.name="render-bot" -c user.email="bot@localhost" commit -qm "Счётчик озвучки" || exit 0
+          git push -q || true
+      - name: Выложить результат в ветку renders
+        run: |
+          mkdir /tmp/r && cp output/share/final.mp4 output/share/*.png /tmp/r/
+          cd /tmp/r && git init -q -b renders && git add -A
+          git -c user.name="render-bot" -c user.email="bot@localhost" commit -qm "test-30s ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" renders

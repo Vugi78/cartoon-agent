@@ -1,0 +1,40 @@
+# Каждая серия должна выглядеть по-новому: другие места, время суток, погода, палитра, архитектура,
+# оформление карточек и детали. Агент выбирает сочетание, максимально непохожее на последние серии.
+
+avoid_repeat_last: 6            # не повторять сочетание основных параметров из последних 6 серий
+min_difference: 4               # минимум 4 параметра из списка ниже должны отличаться от прошлой серии
+
+options:
+  locations:                    # библиотека мест; каждая серия берёт 2–3, новые места агент добавляет постоянно
+    - market                    # рынок (готово)
+    - courtyard                 # двор с колодцем (готово)
+    - desert_oasis              # оазис с пальмами и шатрами
+    - village_fields            # село: поля, сад, хлев, тропинки
+    - mosque_courtyard          # двор мечети: аркада, фонтан для омовения (без людей-пророков, только семья)
+    - home_interior             # дом изнутри: ковры, подушки, низкий стол, ниши с посудой
+    - school_madrasa            # класс, доски для письма, книги
+    - caravan_road              # дорога каравана, верблюды, холмы
+    - harbor                    # пристань, лодки, сети
+    - mountain_village          # горное село, террасы
+    - rooftop_night             # крыша ночью, звёзды, луна
+  time_of_day: [morning, noon, sunset, night]
+  weather: [clear, windy_sand, light_rain, clouds, mist_morning]
+  season: [spring_flowers, summer_heat, autumn_leaves, winter_cool]
+  palette:                      # смещение основной палитры сцены
+    - warm_ochre
+    - white_blue
+    - green_tiles
+    - rose_sandstone
+    - earthy_brown
+  architecture: [adobe_flat_roofs, whitewashed_domes, tiled_arches, stone_towers, tents_and_wood]
+  title_card: [sun_rays, geometric_pattern, arabesque_frame, starry_night, calligraphy_border]
+  transitions: [fade, pattern_wipe, door_open, page_turn, iris]
+  camera_style: [follow_pan, slow_push, wide_static_with_cuts, crane_up, orbit_parallax]
+  background_life: [birds, cats, goats_and_sheep, camels, kites, market_crowd, fishermen, children_playing]
+  props_theme: [dates_and_baskets, pottery, books_and_lanterns, fabrics_and_rugs, fruit_trees, water_and_wells]
+
+constant:                       # что НЕ меняется между сериями (узнаваемость канала)
+  - стиль персонажей (объёмный 3D, стиль 4 пластилин, style_test.jpg)
+  - постоянные герои и их одежда
+  - шариатские рамки и правила реализма
+  - структура серии: хадис → история → итог

@@ -1,0 +1,23 @@
+name: youtube-check
+on:
+  push:
+    branches: [main]
+    paths: ['agent/youtube_check.py', '.github/workflows/youtube-check.yml']
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Проверка подключения к YouTube
+        env:
+          YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
+          YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
+          YOUTUBE_REFRESH_TOKEN: ${{ secrets.YOUTUBE_REFRESH_TOKEN }}
+          V_ID: ${{ vars.YOUTUBE_CLIENT_ID != '' }}
+          V_SECRET: ${{ vars.YOUTUBE_CLIENT_SECRET != '' }}
+          V_TOKEN: ${{ vars.YOUTUBE_REFRESH_TOKEN != '' }}
+        run: |
+          echo "В разделе Variables (а не Secrets): ID=$V_ID SECRET=$V_SECRET TOKEN=$V_TOKEN"
+          python3 agent/youtube_check.py

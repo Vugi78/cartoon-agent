@@ -1,0 +1,2264 @@
+{
+ "khalid": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    136,
+    113,
+    99
+   ],
+   "bottom": [
+    140,
+    116,
+    103
+   ],
+   "shoe": [
+    40,
+    43,
+    57
+   ],
+   "skin": [
+    254,
+    195,
+    165
+   ]
+  },
+  "head_side": [
+   "khalid_head.png",
+   [
+    90,
+    166
+   ]
+  ],
+  "head_front": [
+   "khalid_head_front.png",
+   [
+    115,
+    166
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "zaynab": {
+  "kind": "woman",
+  "female": true,
+  "height": 0.53,
+  "top_len": 2.0,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    102,
+    136,
+    100
+   ],
+   "bottom": [
+    103,
+    137,
+    100
+   ],
+   "shoe": [
+    39,
+    42,
+    55
+   ],
+   "skin": [
+    254,
+    194,
+    164
+   ]
+  },
+  "head_side": [
+   "zaynab_head.png",
+   [
+    84,
+    156
+   ]
+  ],
+  "head_front": [
+   "zaynab_head_front.png",
+   [
+    109,
+    156
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.085,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.14,
+   "w_arm": 0.045,
+   "w_leg": 0.055
+  }
+ },
+ "ali": {
+  "kind": "kid_boy",
+  "female": false,
+  "height": 0.4,
+  "top_len": 0.6,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    238,
+    195,
+    103
+   ],
+   "bottom": [
+    117,
+    84,
+    63
+   ],
+   "shoe": [
+    39,
+    43,
+    60
+   ],
+   "skin": [
+    242,
+    191,
+    161
+   ]
+  },
+  "head_side": [
+   "ali_head.png",
+   [
+    80,
+    141
+   ]
+  ],
+  "head_front": [
+   "ali_head_front.png",
+   [
+    103,
+    141
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.115,
+   "neck": 0.025,
+   "torso": 0.31,
+   "upper_arm": 0.17,
+   "forearm": 0.155,
+   "hand": 0.05,
+   "thigh": 0.2,
+   "shin": 0.2,
+   "foot": 0.07,
+   "w_torso": 0.155,
+   "w_arm": 0.046,
+   "w_leg": 0.07
+  }
+ },
+ "safiya": {
+  "kind": "kid_girl",
+  "female": true,
+  "height": 0.36,
+  "top_len": 2.0,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    186,
+    140,
+    191
+   ],
+   "bottom": [
+    186,
+    139,
+    191
+   ],
+   "shoe": [
+    39,
+    43,
+    60
+   ],
+   "skin": [
+    252,
+    194,
+    165
+   ]
+  },
+  "head_side": [
+   "safiya_head.png",
+   [
+    71,
+    120
+   ]
+  ],
+  "head_front": [
+   "safiya_head_front.png",
+   [
+    92,
+    120
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.12,
+   "neck": 0.02,
+   "torso": 0.3,
+   "upper_arm": 0.165,
+   "forearm": 0.15,
+   "hand": 0.048,
+   "thigh": 0.205,
+   "shin": 0.205,
+   "foot": 0.065,
+   "w_torso": 0.16,
+   "w_arm": 0.05,
+   "w_leg": 0.065
+  }
+ },
+ "ruqaya": {
+  "kind": "elder_woman",
+  "female": true,
+  "height": 0.5,
+  "top_len": 2.0,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    56,
+    80,
+    118
+   ],
+   "bottom": [
+    56,
+    79,
+    118
+   ],
+   "shoe": [
+    40,
+    44,
+    61
+   ],
+   "skin": [
+    251,
+    194,
+    164
+   ]
+  },
+  "head_side": [
+   "ruqaya_head.png",
+   [
+    82,
+    113
+   ]
+  ],
+  "head_front": [
+   "ruqaya_head_front.png",
+   [
+    106,
+    113
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.085,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.14,
+   "w_arm": 0.045,
+   "w_leg": 0.055
+  }
+ },
+ "hasan": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    73,
+    100,
+    93
+   ],
+   "bottom": [
+    73,
+    100,
+    93
+   ],
+   "shoe": [
+    42,
+    43,
+    56
+   ],
+   "skin": [
+    255,
+    191,
+    161
+   ]
+  },
+  "head_side": [
+   "hasan_head.png",
+   [
+    85,
+    165
+   ]
+  ],
+  "head_front": [
+   "hasan_head_front.png",
+   [
+    109,
+    165
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "karim": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    80,
+    55,
+    52
+   ],
+   "bottom": [
+    228,
+    151,
+    72
+   ],
+   "shoe": [
+    42,
+    44,
+    56
+   ],
+   "skin": [
+    255,
+    192,
+    162
+   ]
+  },
+  "head_side": [
+   "karim_head.png",
+   [
+    75,
+    137
+   ]
+  ],
+  "head_front": [
+   "karim_head_front.png",
+   [
+    97,
+    137
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "rashid": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    201,
+    167,
+    104
+   ],
+   "bottom": [
+    200,
+    166,
+    104
+   ],
+   "shoe": [
+    41,
+    45,
+    69
+   ],
+   "skin": [
+    254,
+    190,
+    162
+   ]
+  },
+  "head_side": [
+   "rashid_head.png",
+   [
+    95,
+    94
+   ]
+  ],
+  "head_front": [
+   "rashid_head_front.png",
+   [
+    122,
+    94
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "timur": {
+  "kind": "kid_boy",
+  "female": false,
+  "height": 0.4,
+  "top_len": 0.6,
+  "sleeve": 0.42,
+  "colors": {
+   "top": [
+    197,
+    68,
+    66
+   ],
+   "bottom": [
+    128,
+    128,
+    133
+   ],
+   "shoe": [
+    43,
+    46,
+    60
+   ],
+   "skin": [
+    35,
+    44,
+    78
+   ]
+  },
+  "head_side": [
+   "timur_head.png",
+   [
+    69,
+    126
+   ]
+  ],
+  "head_front": [
+   "timur_head_front.png",
+   [
+    89,
+    126
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.115,
+   "neck": 0.025,
+   "torso": 0.31,
+   "upper_arm": 0.17,
+   "forearm": 0.155,
+   "hand": 0.05,
+   "thigh": 0.2,
+   "shin": 0.2,
+   "foot": 0.07,
+   "w_torso": 0.155,
+   "w_arm": 0.046,
+   "w_leg": 0.07
+  }
+ },
+ "leyla": {
+  "kind": "kid_girl",
+  "female": true,
+  "height": 0.36,
+  "top_len": 2.0,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    60,
+    120,
+    170
+   ],
+   "bottom": [
+    62,
+    122,
+    172
+   ],
+   "shoe": [
+    40,
+    46,
+    72
+   ],
+   "skin": [
+    254,
+    190,
+    161
+   ]
+  },
+  "head_side": [
+   "leyla_head.png",
+   [
+    64,
+    102
+   ]
+  ],
+  "head_front": [
+   "leyla_head_front.png",
+   [
+    83,
+    102
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.12,
+   "neck": 0.02,
+   "torso": 0.3,
+   "upper_arm": 0.165,
+   "forearm": 0.15,
+   "hand": 0.048,
+   "thigh": 0.205,
+   "shin": 0.205,
+   "foot": 0.065,
+   "w_torso": 0.16,
+   "w_arm": 0.05,
+   "w_leg": 0.065
+  }
+ },
+ "jamil": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    79,
+    61,
+    72
+   ],
+   "bottom": [
+    136,
+    137,
+    144
+   ],
+   "shoe": [
+    42,
+    42,
+    52
+   ],
+   "skin": [
+    254,
+    190,
+    162
+   ]
+  },
+  "head_side": [
+   "jamil_head.png",
+   [
+    71,
+    139
+   ]
+  ],
+  "head_front": [
+   "jamil_head_front.png",
+   [
+    91,
+    139
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "naim": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    121,
+    107,
+    77
+   ],
+   "bottom": [
+    126,
+    112,
+    83
+   ],
+   "shoe": [
+    41,
+    43,
+    55
+   ],
+   "skin": [
+    252,
+    191,
+    161
+   ]
+  },
+  "head_side": [
+   "naim_head.png",
+   [
+    73,
+    122
+   ]
+  ],
+  "head_front": [
+   "naim_head_front.png",
+   [
+    94,
+    122
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "samir": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    199,
+    199,
+    199
+   ],
+   "bottom": [
+    200,
+    200,
+    200
+   ],
+   "shoe": [
+    40,
+    42,
+    57
+   ],
+   "skin": [
+    253,
+    192,
+    163
+   ]
+  },
+  "head_side": [
+   "samir_head.png",
+   [
+    71,
+    94
+   ]
+  ],
+  "head_front": [
+   "samir_head_front.png",
+   [
+    92,
+    94
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "zahir": {
+  "kind": "kid_boy",
+  "female": false,
+  "height": 0.4,
+  "top_len": 0.6,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    122,
+    147,
+    118
+   ],
+   "bottom": [
+    122,
+    148,
+    120
+   ],
+   "shoe": [
+    43,
+    44,
+    62
+   ],
+   "skin": [
+    234,
+    183,
+    155
+   ]
+  },
+  "head_side": [
+   "zahir_head.png",
+   [
+    58,
+    110
+   ]
+  ],
+  "head_front": [
+   "zahir_head_front.png",
+   [
+    75,
+    110
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.115,
+   "neck": 0.025,
+   "torso": 0.31,
+   "upper_arm": 0.17,
+   "forearm": 0.155,
+   "hand": 0.05,
+   "thigh": 0.2,
+   "shin": 0.2,
+   "foot": 0.07,
+   "w_torso": 0.155,
+   "w_arm": 0.046,
+   "w_leg": 0.07
+  }
+ },
+ "murad": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    233,
+    219,
+    204
+   ],
+   "bottom": [
+    233,
+    229,
+    223
+   ],
+   "shoe": [
+    44,
+    44,
+    57
+   ],
+   "skin": [
+    252,
+    193,
+    165
+   ]
+  },
+  "head_side": [
+   "murad_head.png",
+   [
+    50,
+    119
+   ]
+  ],
+  "head_front": [
+   "murad_head_front.png",
+   [
+    66,
+    119
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "faruk": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    92,
+    120,
+    159
+   ],
+   "bottom": [
+    86,
+    71,
+    68
+   ],
+   "shoe": [
+    46,
+    46,
+    56
+   ],
+   "skin": [
+    252,
+    189,
+    161
+   ]
+  },
+  "head_side": [
+   "faruk_head.png",
+   [
+    63,
+    86
+   ]
+  ],
+  "head_front": [
+   "faruk_head_front.png",
+   [
+    82,
+    86
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "nasir": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    80,
+    52,
+    64
+   ],
+   "bottom": [
+    45,
+    44,
+    58
+   ],
+   "shoe": [
+    45,
+    45,
+    62
+   ],
+   "skin": [
+    111,
+    75,
+    66
+   ]
+  },
+  "head_side": [
+   "nasir_head.png",
+   [
+    86,
+    117
+   ]
+  ],
+  "head_front": [
+   "nasir_head_front.png",
+   [
+    110,
+    117
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "nur": {
+  "kind": "woman",
+  "female": true,
+  "height": 0.53,
+  "top_len": 2.0,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    213,
+    181,
+    128
+   ],
+   "bottom": [
+    243,
+    196,
+    116
+   ],
+   "shoe": [
+    46,
+    51,
+    69
+   ],
+   "skin": [
+    246,
+    183,
+    153
+   ]
+  },
+  "head_side": [
+   "nur_head.png",
+   [
+    71,
+    92
+   ]
+  ],
+  "head_front": [
+   "nur_head_front.png",
+   [
+    91,
+    92
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.085,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.14,
+   "w_arm": 0.045,
+   "w_leg": 0.055
+  }
+ },
+ "gani": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    144,
+    139,
+    112
+   ],
+   "bottom": [
+    114,
+    92,
+    81
+   ],
+   "shoe": [
+    47,
+    46,
+    55
+   ],
+   "skin": [
+    245,
+    178,
+    150
+   ]
+  },
+  "head_side": [
+   "gani_head.png",
+   [
+    95,
+    117
+   ]
+  ],
+  "head_front": [
+   "gani_head_front.png",
+   [
+    123,
+    117
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "tarik": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    63,
+    64,
+    83
+   ],
+   "bottom": [
+    88,
+    89,
+    100
+   ],
+   "shoe": [
+    48,
+    48,
+    60
+   ],
+   "skin": [
+    244,
+    180,
+    153
+   ]
+  },
+  "head_side": [
+   "tarik_head.png",
+   [
+    70,
+    94
+   ]
+  ],
+  "head_front": [
+   "tarik_head_front.png",
+   [
+    91,
+    94
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "madina": {
+  "kind": "woman",
+  "female": true,
+  "height": 0.53,
+  "top_len": 2.0,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    190,
+    107,
+    87
+   ],
+   "bottom": [
+    193,
+    108,
+    88
+   ],
+   "shoe": [
+    48,
+    47,
+    58
+   ],
+   "skin": [
+    249,
+    183,
+    156
+   ]
+  },
+  "head_side": [
+   "madina_head.png",
+   [
+    56,
+    92
+   ]
+  ],
+  "head_front": [
+   "madina_head_front.png",
+   [
+    73,
+    92
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.085,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.14,
+   "w_arm": 0.045,
+   "w_leg": 0.055
+  }
+ },
+ "shakir": {
+  "kind": "elder_man",
+  "female": false,
+  "height": 0.53,
+  "top_len": 2.0,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    231,
+    231,
+    233
+   ],
+   "bottom": [
+    188,
+    188,
+    190
+   ],
+   "shoe": [
+    47,
+    46,
+    58
+   ],
+   "skin": [
+    238,
+    174,
+    149
+   ]
+  },
+  "head_side": [
+   "shakir_head.png",
+   [
+    80,
+    82
+   ]
+  ],
+  "head_front": [
+   "shakir_head_front.png",
+   [
+    103,
+    82
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.085,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.14,
+   "w_arm": 0.045,
+   "w_leg": 0.055
+  }
+ },
+ "mansur": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    218,
+    178,
+    126
+   ],
+   "bottom": [
+    218,
+    177,
+    126
+   ],
+   "shoe": [
+    50,
+    47,
+    60
+   ],
+   "skin": [
+    239,
+    175,
+    147
+   ]
+  },
+  "head_side": [
+   "mansur_head.png",
+   [
+    80,
+    87
+   ]
+  ],
+  "head_front": [
+   "mansur_head_front.png",
+   [
+    103,
+    87
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "yasin": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    109,
+    81,
+    105
+   ],
+   "bottom": [
+    108,
+    80,
+    103
+   ],
+   "shoe": [
+    51,
+    50,
+    63
+   ],
+   "skin": [
+    220,
+    174,
+    149
+   ]
+  },
+  "head_side": [
+   "yasin_head.png",
+   [
+    85,
+    101
+   ]
+  ],
+  "head_front": [
+   "yasin_head_front.png",
+   [
+    109,
+    101
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "feysal": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    102,
+    62,
+    75
+   ],
+   "bottom": [
+    110,
+    64,
+    83
+   ],
+   "shoe": [
+    51,
+    49,
+    62
+   ],
+   "skin": [
+    161,
+    117,
+    104
+   ]
+  },
+  "head_side": [
+   "feysal_head.png",
+   [
+    77,
+    142
+   ]
+  ],
+  "head_front": [
+   "feysal_head_front.png",
+   [
+    100,
+    142
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "nadiya": {
+  "kind": "woman",
+  "female": true,
+  "height": 0.53,
+  "top_len": 2.0,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    142,
+    201,
+    181
+   ],
+   "bottom": [
+    141,
+    202,
+    181
+   ],
+   "shoe": [
+    141,
+    203,
+    180
+   ],
+   "skin": [
+    240,
+    174,
+    146
+   ]
+  },
+  "head_side": [
+   "nadiya_head.png",
+   [
+    47,
+    86
+   ]
+  ],
+  "head_front": [
+   "nadiya_head_front.png",
+   [
+    61,
+    86
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.085,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.14,
+   "w_arm": 0.045,
+   "w_leg": 0.055
+  }
+ },
+ "kamil": {
+  "kind": "kid_boy",
+  "female": false,
+  "height": 0.4,
+  "top_len": 0.6,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    67,
+    70,
+    87
+   ],
+   "bottom": [
+    53,
+    52,
+    66
+   ],
+   "shoe": [
+    50,
+    49,
+    62
+   ],
+   "skin": [
+    239,
+    171,
+    141
+   ]
+  },
+  "head_side": [
+   "kamil_head.png",
+   [
+    76,
+    110
+   ]
+  ],
+  "head_front": [
+   "kamil_head_front.png",
+   [
+    98,
+    110
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.115,
+   "neck": 0.025,
+   "torso": 0.31,
+   "upper_arm": 0.17,
+   "forearm": 0.155,
+   "hand": 0.05,
+   "thigh": 0.2,
+   "shin": 0.2,
+   "foot": 0.07,
+   "w_torso": 0.155,
+   "w_arm": 0.046,
+   "w_leg": 0.07
+  }
+ },
+ "jafar": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    111,
+    83,
+    78
+   ],
+   "bottom": [
+    55,
+    54,
+    68
+   ],
+   "shoe": [
+    49,
+    47,
+    59
+   ],
+   "skin": [
+    236,
+    183,
+    163
+   ]
+  },
+  "head_side": [
+   "jafar_head.png",
+   [
+    84,
+    85
+   ]
+  ],
+  "head_front": [
+   "jafar_head_front.png",
+   [
+    108,
+    85
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "anvar": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    157,
+    179,
+    193
+   ],
+   "bottom": [
+    129,
+    110,
+    97
+   ],
+   "shoe": [
+    55,
+    54,
+    67
+   ],
+   "skin": [
+    220,
+    165,
+    140
+   ]
+  },
+  "head_side": [
+   "anvar_head.png",
+   [
+    38,
+    90
+   ]
+  ],
+  "head_front": [
+   "anvar_head_front.png",
+   [
+    50,
+    90
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "zahra": {
+  "kind": "elder_woman",
+  "female": true,
+  "height": 0.5,
+  "top_len": 2.0,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    103,
+    68,
+    83
+   ],
+   "bottom": [
+    90,
+    58,
+    73
+   ],
+   "shoe": [
+    89,
+    59,
+    73
+   ],
+   "skin": [
+    223,
+    162,
+    132
+   ]
+  },
+  "head_side": [
+   "zahra_head.png",
+   [
+    71,
+    83
+   ]
+  ],
+  "head_front": [
+   "zahra_head_front.png",
+   [
+    91,
+    83
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.085,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.14,
+   "w_arm": 0.045,
+   "w_leg": 0.055
+  }
+ },
+ "raniya": {
+  "kind": "kid_girl",
+  "female": true,
+  "height": 0.36,
+  "top_len": 2.0,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    206,
+    142,
+    120
+   ],
+   "bottom": [
+    246,
+    128,
+    121
+   ],
+   "shoe": [
+    57,
+    54,
+    70
+   ],
+   "skin": [
+    233,
+    159,
+    128
+   ]
+  },
+  "head_side": [
+   "raniya_head.png",
+   [
+    43,
+    68
+   ]
+  ],
+  "head_front": [
+   "raniya_head_front.png",
+   [
+    56,
+    68
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.12,
+   "neck": 0.02,
+   "torso": 0.3,
+   "upper_arm": 0.165,
+   "forearm": 0.15,
+   "hand": 0.048,
+   "thigh": 0.205,
+   "shin": 0.205,
+   "foot": 0.065,
+   "w_torso": 0.16,
+   "w_arm": 0.05,
+   "w_leg": 0.065
+  }
+ },
+ "hamid": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    106,
+    123,
+    105
+   ],
+   "bottom": [
+    83,
+    67,
+    68
+   ],
+   "shoe": [
+    58,
+    55,
+    70
+   ],
+   "skin": [
+    228,
+    176,
+    152
+   ]
+  },
+  "head_side": [
+   "hamid_head.png",
+   [
+    79,
+    98
+   ]
+  ],
+  "head_front": [
+   "hamid_head_front.png",
+   [
+    102,
+    98
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "samira": {
+  "kind": "woman",
+  "female": true,
+  "height": 0.53,
+  "top_len": 2.0,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    69,
+    85,
+    118
+   ],
+   "bottom": [
+    68,
+    84,
+    118
+   ],
+   "shoe": [
+    70,
+    86,
+    117
+   ],
+   "skin": [
+    214,
+    163,
+    136
+   ]
+  },
+  "head_side": [
+   "samira_head.png",
+   [
+    46,
+    85
+   ]
+  ],
+  "head_front": [
+   "samira_head_front.png",
+   [
+    59,
+    85
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.085,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.14,
+   "w_arm": 0.045,
+   "w_leg": 0.055
+  }
+ },
+ "amir": {
+  "kind": "kid_boy",
+  "female": false,
+  "height": 0.4,
+  "top_len": 0.6,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    99,
+    170,
+    172
+   ],
+   "bottom": [
+    93,
+    78,
+    74
+   ],
+   "shoe": [
+    45,
+    46,
+    56
+   ],
+   "skin": [
+    148,
+    109,
+    101
+   ]
+  },
+  "head_side": [
+   "amir_head.png",
+   [
+    69,
+    114
+   ]
+  ],
+  "head_front": [
+   "amir_head_front.png",
+   [
+    89,
+    114
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.115,
+   "neck": 0.025,
+   "torso": 0.31,
+   "upper_arm": 0.17,
+   "forearm": 0.155,
+   "hand": 0.05,
+   "thigh": 0.2,
+   "shin": 0.2,
+   "foot": 0.07,
+   "w_torso": 0.155,
+   "w_arm": 0.046,
+   "w_leg": 0.07
+  }
+ },
+ "hana": {
+  "kind": "kid_girl",
+  "female": true,
+  "height": 0.36,
+  "top_len": 2.0,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    150,
+    146,
+    143
+   ],
+   "bottom": [
+    136,
+    132,
+    129
+   ],
+   "shoe": [
+    179,
+    144,
+    135
+   ],
+   "skin": [
+    222,
+    147,
+    120
+   ]
+  },
+  "head_side": [
+   "hana_head.png",
+   [
+    63,
+    82
+   ]
+  ],
+  "head_front": [
+   "hana_head_front.png",
+   [
+    82,
+    82
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.12,
+   "neck": 0.02,
+   "torso": 0.3,
+   "upper_arm": 0.165,
+   "forearm": 0.15,
+   "hand": 0.048,
+   "thigh": 0.205,
+   "shin": 0.205,
+   "foot": 0.065,
+   "w_torso": 0.16,
+   "w_arm": 0.05,
+   "w_leg": 0.065
+  }
+ },
+ "adil": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    201,
+    158,
+    89
+   ],
+   "bottom": [
+    53,
+    52,
+    66
+   ],
+   "shoe": [
+    48,
+    46,
+    60
+   ],
+   "skin": [
+    201,
+    149,
+    125
+   ]
+  },
+  "head_side": [
+   "adil_head.png",
+   [
+    71,
+    76
+   ]
+  ],
+  "head_front": [
+   "adil_head_front.png",
+   [
+    91,
+    76
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "ilham": {
+  "kind": "man",
+  "female": false,
+  "height": 0.56,
+  "top_len": 0.95,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    228,
+    227,
+    228
+   ],
+   "bottom": [
+    56,
+    54,
+    70
+   ],
+   "shoe": [
+    56,
+    54,
+    69
+   ],
+   "skin": [
+    205,
+    154,
+    130
+   ]
+  },
+  "head_side": [
+   "ilham_head.png",
+   [
+    40,
+    90
+   ]
+  ],
+  "head_front": [
+   "ilham_head_front.png",
+   [
+    52,
+    90
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.075,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.13,
+   "w_arm": 0.04,
+   "w_leg": 0.055
+  }
+ },
+ "riyad": {
+  "kind": "kid_boy",
+  "female": false,
+  "height": 0.4,
+  "top_len": 0.6,
+  "sleeve": 0.42,
+  "colors": {
+   "top": [
+    219,
+    153,
+    95
+   ],
+   "bottom": [
+    81,
+    108,
+    147
+   ],
+   "shoe": [
+    57,
+    55,
+    69
+   ],
+   "skin": [
+    211,
+    165,
+    142
+   ]
+  },
+  "head_side": [
+   "riyad_head.png",
+   [
+    39,
+    82
+   ]
+  ],
+  "head_front": [
+   "riyad_head_front.png",
+   [
+    51,
+    82
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.115,
+   "neck": 0.025,
+   "torso": 0.31,
+   "upper_arm": 0.17,
+   "forearm": 0.155,
+   "hand": 0.05,
+   "thigh": 0.2,
+   "shin": 0.2,
+   "foot": 0.07,
+   "w_torso": 0.155,
+   "w_arm": 0.046,
+   "w_leg": 0.07
+  }
+ },
+ "najiya": {
+  "kind": "woman",
+  "female": true,
+  "height": 0.53,
+  "top_len": 2.0,
+  "sleeve": 0.97,
+  "colors": {
+   "top": [
+    180,
+    139,
+    90
+   ],
+   "bottom": [
+    207,
+    163,
+    90
+   ],
+   "shoe": [
+    95,
+    80,
+    81
+   ],
+   "skin": [
+    236,
+    183,
+    163
+   ]
+  },
+  "head_side": [
+   "najiya_head.png",
+   [
+    56,
+    83
+   ]
+  ],
+  "head_front": [
+   "najiya_head_front.png",
+   [
+    71,
+    83
+   ]
+  ],
+  "side_head_approx": true,
+  "body": {
+   "head_r": 0.085,
+   "neck": 0.02,
+   "torso": 0.31,
+   "upper_arm": 0.18,
+   "forearm": 0.16,
+   "hand": 0.04,
+   "thigh": 0.235,
+   "shin": 0.235,
+   "foot": 0.06,
+   "w_torso": 0.14,
+   "w_arm": 0.045,
+   "w_leg": 0.055
+  }
+ }
+}

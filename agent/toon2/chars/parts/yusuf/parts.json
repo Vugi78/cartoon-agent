@@ -1,0 +1,68 @@
+{
+ "torso": {
+  "file": "yusuf/torso_up.png",
+  "a": [
+   116.05000000000001,
+   7.0
+  ],
+  "b": [
+   104.0,
+   280
+  ]
+ },
+ "upper_arm": {
+  "file": "yusuf/upper_arm.png",
+  "a": [
+   29.0,
+   14.0
+  ],
+  "b": [
+   32.0,
+   132.0
+  ]
+ },
+ "forearm": {
+  "file": "yusuf/forearm.png",
+  "a": [
+   33.5,
+   9.0
+  ],
+  "b": [
+   65.5,
+   141.0
+  ]
+ },
+ "thigh": {
+  "file": "yusuf/thigh.png",
+  "a": [
+   47.0,
+   16.0
+  ],
+  "b": [
+   62.0,
+   194.0
+  ]
+ },
+ "shin": {
+  "file": "yusuf/shin.png",
+  "a": [
+   74.0,
+   9.0
+  ],
+  "b": [
+   76.5,
+   188.0
+  ]
+ },
+ "skirt": {
+  "file": "yusuf/skirt.png",
+  "a": [
+   104.0,
+   20
+  ],
+  "b": [
+   106.5,
+   116
+  ]
+ }
+}

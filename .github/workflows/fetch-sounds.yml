@@ -1,0 +1,24 @@
+name: fetch-sounds
+on:
+  push:
+    branches: [main]
+    paths: ['agent/assets/fetch_sounds.py', '.github/workflows/fetch-sounds.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: python3 agent/assets/fetch_sounds.py
+      - name: Привести к wav 24 кГц моно, обрезать до 30 с
+        run: |
+          cd agent/assets/sounds
+          for f in *.*; do case "$f" in *.json|*.wav) continue;; esac; ffmpeg -v error -y -i "$f" -t 30 -ac 1 -ar 24000 "${f%.*}.wav" && rm "$f"; done
+          ls -la
+      - run: |
+          git add -f agent/assets/sounds
+          git -c user.name="asset-bot" -c user.email="bot@localhost" commit -qm "Звуки CC0 [skip ci]" || exit 0
+          git pull -q --rebase && git push -q

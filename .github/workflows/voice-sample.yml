@@ -1,0 +1,20 @@
+name: voice-sample
+on:
+  push:
+    branches: [main]
+    paths: ['agent/voice/silero_sample.py', '.github/workflows/voice-sample.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y -qq ffmpeg > /dev/null
+      - run: pip install -q torch --index-url https://download.pytorch.org/whl/cpu && pip install -q numpy scipy omegaconf
+      - run: python3 agent/voice/silero_sample.py
+      - run: |
+          mkdir /tmp/s && cp sample.mp3 /tmp/s/ && cd /tmp/s && git init -q -b samples && git add -A
+          git -c user.name="bot" -c user.email="bot@localhost" commit -qm sample
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" samples

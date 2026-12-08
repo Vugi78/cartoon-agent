@@ -1,0 +1,14 @@
+{
+ "heroes6": ["characters", ["yusuf","maryam","amina","ahmad","mahmud","halima"]],
+ "yusuf_crouch_kneel": ["poses/yusuf", ["crouch_0","crouch_1","crouch_2","crouch_3","kneel_0","kneel_1","kneel_2","kneel_3"]],
+ "yusuf_sit_jump": ["poses/yusuf", ["sit_0","sit_1","sit_2","sit_3","jump_0","jump_1","jump_2","jump_3"]],
+ "yusuf_push_pull_take_give": ["poses/yusuf", ["push_0","push_1","pull_0","pull_1","take_0","take_1","hold_0","give_0"]],
+ "yusuf_fruit_run": ["poses/yusuf", ["fruit_0","fruit_1","fruit_2","fruit_3","run_0","run_1","run_2","run_3"]],
+ "maryam_crouch_kneel": ["poses/maryam", ["crouch_0","crouch_1","crouch_2","crouch_3","kneel_0","kneel_1","kneel_2","kneel_3"]],
+ "maryam_sit_jump": ["poses/maryam", ["sit_0","sit_1","sit_2","sit_3","jump_0","jump_1","jump_2","jump_3"]],
+ "maryam_push_pull_take_give": ["poses/maryam", ["push_0","push_1","pull_0","pull_1","take_0","take_1","hold_0","give_0"]],
+ "maryam_fruit_run": ["poses/maryam", ["fruit_0","fruit_1","fruit_2","fruit_3","run_0","run_1","run_2","run_3"]],
+ "ahmad_crouch_kneel": ["poses/ahmad", ["crouch_0","crouch_1","crouch_2","crouch_3","kneel_0","kneel_1","kneel_2","kneel_3"]],
+ "ahmad_sit_push_pull": ["poses/ahmad", ["sit_0","sit_1","sit_2","sit_3","push_0","push_1","pull_0","pull_1"]],
+ "ahmad_take_give_fruit_dua": ["poses/ahmad", ["take_0","take_1","hold_0","give_0","fruit_0","fruit_1","fruit_2","dua_0"]]
+}

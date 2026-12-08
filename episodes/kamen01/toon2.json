@@ -1,0 +1,375 @@
+{
+ "title": "Камень на дороге",
+ "subtitle": "Каждое доброе дело — садака",
+ "source": "Сахих аль-Бухари, 2989",
+ "shots": [
+  {
+   "id": "title",
+   "card": "title",
+   "dur": 5
+  },
+  {
+   "id": "street1",
+   "amb": "birds",
+   "lines": [
+    {
+     "key": "street1_0",
+     "who": "yusuf",
+     "role": "Юсуф",
+     "text": "Марьям, смотри! Большой камень прямо посреди дороги!"
+    },
+    {
+     "key": "street1_1",
+     "who": "maryam",
+     "role": "Марьям",
+     "text": "Ой, здесь каждый день ходит бабушка Халима с палочкой. Она может споткнуться!"
+    },
+    {
+     "key": "street1_2",
+     "who": "yusuf",
+     "role": "Юсуф",
+     "text": "Давай уберём его вместе!"
+    }
+   ],
+   "script": {
+    "scene": {
+     "sky": "sunny",
+     "houses": [
+      "house_a_01",
+      "house_b_05",
+      "house_b_03"
+     ],
+     "trees": [
+      "tree_a_07",
+      "tree_b_05"
+     ],
+     "seed": 3
+    },
+    "cast": {
+     "yusuf": {
+      "x": 0.02,
+      "lane": 0
+     },
+     "maryam": {
+      "x": -0.04,
+      "lane": 1
+     }
+    },
+    "props": {
+     "stone": {
+      "kind": "stone",
+      "x": 0.62,
+      "size": 0.62,
+      "for": "yusuf",
+      "lane": 0
+     }
+    },
+    "beats": [
+     {
+      "who": "yusuf",
+      "do": "walk_to",
+      "x": 0.36
+     },
+     {
+      "who": "maryam",
+      "do": "walk_to",
+      "x": 0.27,
+      "with": 0
+     },
+     {
+      "who": "yusuf",
+      "do": "point",
+      "dur": 2.2
+     },
+     {
+      "who": "maryam",
+      "do": "think",
+      "dur": 3.0,
+      "at": 4.6
+     }
+    ]
+   }
+  },
+  {
+   "id": "street2",
+   "amb": "birds",
+   "lines": [
+    {
+     "key": "street2_0",
+     "who": "maryam",
+     "role": "Марьям",
+     "text": "Раз, два — взяли! Ещё чуть-чуть!"
+    },
+    {
+     "key": "street2_1",
+     "who": "halima",
+     "role": "Халима",
+     "text": "Ох, дети мои, это вы убрали камень с дороги? Да благословит вас Аллах!"
+    },
+    {
+     "key": "street2_2",
+     "who": "yusuf",
+     "role": "Юсуф",
+     "text": "И вас, бабушка Халима!"
+    }
+   ],
+   "script": {
+    "scene": {
+     "sky": "sunny",
+     "houses": [
+      "house_a_01",
+      "house_b_05",
+      "house_b_03"
+     ],
+     "trees": [
+      "tree_a_07",
+      "tree_b_05"
+     ],
+     "seed": 3
+    },
+    "cast": {
+     "yusuf": {
+      "x": 0.36,
+      "lane": 0
+     },
+     "maryam": {
+      "x": 0.27,
+      "lane": 1
+     },
+     "halima": {
+      "x": 1.08,
+      "face": -1,
+      "lane": 1
+     }
+    },
+    "props": {
+     "stone": {
+      "kind": "stone",
+      "x": 0.5,
+      "size": 0.62,
+      "for": "yusuf",
+      "lane": 0
+     }
+    },
+    "beats": [
+     {
+      "who": "yusuf",
+      "do": "push",
+      "obj": "stone",
+      "to": 0.84
+     },
+     {
+      "who": "maryam",
+      "do": "walk_to",
+      "x": 0.4,
+      "with": 0
+     },
+     {
+      "who": "halima",
+      "do": "elderly_to",
+      "x": 0.58,
+      "at": 5.5
+     },
+     {
+      "who": "yusuf",
+      "do": "turn",
+      "face": -1,
+      "dur": 0.6
+     },
+     {
+      "who": "yusuf",
+      "do": "salam_hand",
+      "dur": 2.0
+     },
+     {
+      "who": "maryam",
+      "do": "salam_hand",
+      "dur": 2.0,
+      "with": 4
+     }
+    ]
+   }
+  },
+  {
+   "id": "yard1",
+   "amb": "birds",
+   "lines": [
+    {
+     "key": "yard1_0",
+     "who": "maryam",
+     "role": "Марьям",
+     "text": "Папа, сегодня мы убрали камень с дороги, чтобы никто не споткнулся."
+    },
+    {
+     "key": "yard1_1",
+     "who": "ahmad",
+     "role": "Отец",
+     "text": "Молодцы! А вы знаете, что это доброе дело — тоже милостыня?"
+    },
+    {
+     "key": "yard1_2",
+     "who": "yusuf",
+     "role": "Юсуф",
+     "text": "Милостыня? Но мы же никому не дали денег."
+    },
+    {
+     "key": "yard1_3",
+     "who": "ahmad",
+     "role": "Отец",
+     "text": "Послушайте, что сказал Посланник Аллаха, мир ему и благословение."
+    }
+   ],
+   "script": {
+    "scene": {
+     "sky": "cloudy",
+     "houses": [
+      "house_a_06",
+      "house_b_01"
+     ],
+     "trees": [
+      "tree_b_02"
+     ],
+     "seed": 5
+    },
+    "cast": {
+     "ahmad": {
+      "x": 0.7,
+      "face": -1,
+      "lane": 1
+     },
+     "maryam": {
+      "x": 0.1,
+      "lane": 0
+     },
+     "yusuf": {
+      "x": 0.02,
+      "lane": 1
+     }
+    },
+    "beats": [
+     {
+      "who": "maryam",
+      "do": "skip_to",
+      "x": 0.4
+     },
+     {
+      "who": "yusuf",
+      "do": "walk_to",
+      "x": 0.3,
+      "with": 0
+     },
+     {
+      "who": "ahmad",
+      "do": "sit_cross",
+      "dur": 2.0,
+      "at": 8.5
+     },
+     {
+      "who": "ahmad",
+      "do": "think",
+      "dur": 2.5
+     }
+    ]
+   }
+  },
+  {
+   "id": "hadith",
+   "card": "quote",
+   "text": "Посланник Аллаха, мир ему и благословение, сказал: «…и убрать с дороги то, что причиняет вред, — это милостыня».",
+   "amb": "wind",
+   "lines": [
+    {
+     "key": "hadith_0",
+     "who": null,
+     "role": "Рассказчик",
+     "text": "Посланник Аллаха, мир ему и благословение, сказал: «…и убрать с дороги то, что причиняет вред, — это милостыня»."
+    }
+   ]
+  },
+  {
+   "id": "yard2",
+   "amb": "crickets",
+   "lines": [
+    {
+     "key": "yard2_0",
+     "who": "maryam",
+     "role": "Марьям",
+     "text": "Значит, добрые дела можно делать каждый день!"
+    },
+    {
+     "key": "yard2_1",
+     "who": "ahmad",
+     "role": "Отец",
+     "text": "Да, дочка. Доброе слово, помощь соседу, убранный с дороги камень — всё это садака."
+    },
+    {
+     "key": "yard2_2",
+     "who": "yusuf",
+     "role": "Юсуф",
+     "text": "Тогда завтра я найду ещё одно доброе дело!"
+    }
+   ],
+   "script": {
+    "scene": {
+     "sky": "sunset",
+     "houses": [
+      "house_a_06",
+      "house_b_01"
+     ],
+     "trees": [
+      "tree_b_02"
+     ],
+     "seed": 5
+    },
+    "cast": {
+     "ahmad": {
+      "x": 0.62,
+      "face": -1,
+      "lane": 1
+     },
+     "maryam": {
+      "x": 0.4,
+      "lane": 0
+     },
+     "yusuf": {
+      "x": 0.28,
+      "lane": 1
+     }
+    },
+    "beats": [
+     {
+      "who": "maryam",
+      "do": "clap",
+      "dur": 2.0
+     },
+     {
+      "who": "ahmad",
+      "do": "nod",
+      "dur": 2.0,
+      "at": 3.5
+     },
+     {
+      "who": "yusuf",
+      "do": "jump",
+      "dur": 1.2,
+      "at": 12.0
+     }
+    ]
+   }
+  },
+  {
+   "id": "end",
+   "card": "quote",
+   "text": "Даже маленькое доброе дело — садака, если оно сделано ради Аллаха.",
+   "amb": "wind",
+   "lines": [
+    {
+     "key": "end_0",
+     "who": null,
+     "role": "Рассказчик",
+     "text": "Даже маленькое доброе дело — садака, если оно сделано ради Аллаха."
+    }
+   ]
+  }
+ ]
+}

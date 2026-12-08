@@ -1,0 +1,133 @@
+# Правила реализма. Агент проверяет каждую сцену по этим правилам ДО рендера.
+# Любое нарушение = сцена не рисуется, агент обязан переставить героев/предметы.
+
+ground:
+  # Земля под открытым небом — только естественная: песок или утоптанная земля.
+  # Кирпич, плитка и брусчатка на земле запрещены.
+  outdoor_allowed: [sand, packed_earth]
+  outdoor_forbidden: [brick, tile, paving]
+  # В помещении: глиняный пол, доски, ковры, циновки.
+  indoor_allowed: [clay_floor, wood_planks, rug, mat]
+  # Отдельные каменные предметы допустимы: порог у двери, ступени, кладка колодца.
+  stone_objects_allowed: [door_threshold, steps, well_masonry]
+  sand_details: [ripples, pebbles, footprints, dry_grass_near_walls, sand_drift_at_wall_base]
+
+support:
+  # Ни человек, ни животное, ни предмет не висит в воздухе.
+  every_actor_feet_on_ground: true
+  every_object_rests_on_surface_or_in_hand: true
+  forbidden: [flying, walking_on_air, walking_on_void, floating, levitation, passing_through_walls]
+
+liquids:
+  # Жидкость подчиняется гравитации.
+  pour:
+    stream_shape: parabola          # струя падает по параболе, а не по произвольной кривой
+    exits_from: lowest_point_of_lip # вытекает из самой низкой точки края наклонённой ёмкости
+    tilt_toward_target: true        # ёмкость наклонена в сторону, куда льётся вода
+    min_tilt_deg: 25                # при малом наклоне вода не льётся
+    target_below_lip: true          # приёмник всегда НИЖЕ края
+    lands_inside_opening: true      # струя попадает внутрь горлышка приёмника, не мимо
+    max_fall_px: 360                # высота падения небольшая (в 2x-координатах)
+    max_horizontal_speed: 260       # струя не «летит» вбок
+    receiver_opening_up: true       # чаша открытым краем вверх
+    stream_narrows_when_falling: true
+    receiver_fills_over_time: true  # уровень в чаше растёт, в ведре — падает
+  surface_always_horizontal: true   # поверхность воды в сосуде всегда горизонтальна
+
+actions:
+  # Сложные действия — только из готовых правильных шаблонов.
+  well_draw_water: [stand_outside_well, lower_bucket_on_rope, turn_crank, lift_bucket, set_bucket_on_rim, pour_into_vessel]
+  drink: [hold_cup_with_hands, raise_to_head, tilt_cup, lower_cup]
+  carry: [object_in_hands_or_on_shoulder]
+  forbidden: [descend_into_well, drink_directly_from_well, stand_on_water]
+
+holding:
+  object_attached_to_hand: true     # предмет в руке не отрывается и не прыгает между кадрами
+  both_hands_for_heavy: [bucket_full, big_jar]
+
+scale:
+  child_height_vs_adult: [0.55, 0.75]
+  door_height_vs_adult: [1.25, 1.6]
+
+anatomy:
+  elbow_bends_forward_only: true      # локоть сгибается только вперёд, никогда назад
+  elbow_points_back_down: true        # при движении руки к предмету локоть смотрит назад-вниз
+  arm_swing_opposite_leg: true        # при ходьбе рука качается в противофазе с ногой своей стороны
+  forearm_bends_more_when_forward: true
+  no_raised_elbow_when_hand_low: true  # кисть ниже плеча → локоть внизу, не торчит вбок (>60° от вертикали — ошибка)
+  relaxed_hand_at_hip: true           # свободная рука висит прямо вдоль тела, кисть у бедра (не «руки в боки»)
+  view: front                         # как в образце владельца: персонажи анфас, руки из углов плеч, по бокам тела
+  walking_lead_arm: direction         # идёт влево — впереди левая (на экране) рука, вправо — правая
+  carry_at_side: true                 # корзину несут сбоку почти прямой рукой
+
+placement:                            # правила расстановки (проверяются кодом перед рендером, ошибка = кадр не выпускается)
+  objects_stand_on_ground: true       # дома, деревья, предметы стоят основанием на земле, ниже горизонта с запасом ≥6% кадра
+  base_is_wall_not_pole: true        # здание ставится нижним краем стены (столбики и лоза уходят в песок), дерево — низом ствола
+  contact_shadow_under_objects: true  # под каждым предметом мягкая тень касания
+  no_baked_shadow_in_sprites: true    # у картинок из Gemini убирается их белая/серая тень-круг под ногами
+  no_background_holes: true           # белые «дыры» фона внутри картинок (между ног, между стволов) удаляются
+  review_frames_before_release: true  # перед выпуском — кадры-превью каждой сцены проверяются (код + зрение)
+
+actions:                              # движения предметов и тела (проверяются кодом перед рендером)
+  objects_move_only_by_actor: true    # предмет не двигается сам: у движения всегда есть герой-исполнитель (by), он в кадре
+  push: {approach_then_contact: true, body_lean_deg: 10-12, crouch: 3%, steps_with_object: true, speed: walking, object_rolls_with_distance: true}
+  flat_sprite_limbs: no_rotation        # руки плоских картинок не выворачивать (артефакты); сложные позы — отдельные картинки-позы из Gemini
+  pose_library_todo: [push, carry, wave, sit, pray_hands_raised]   # агент дорисует позы героев в Gemini
+  carry: {hands_on_object: true, object_moves_with_hands: true}
+  pull: {lean_back_deg: 6-10, arms_extended: true}
+  ramp_in_out_s: 0.6                  # упёрся → толкает → отпустил, без рывков
+  sound_matches_action: true          # скрежет камня только пока его толкают, шаги — только когда идут
+sound:
+  no_synthetic_chirps: true           # синтетический писк запрещён; природа — только настоящие записи CC0
+  birds: rare_short_2_3s_every_12_20s
+
+# 7.12 — уроки демо нового стиля (замечания владельца). Проверяются кодом, не вручную.
+pose_animation:
+  anchor: torso_center          # героя ставим по центру корпуса (poses_meta.json → anchor_x), не по краю рисунка: иначе тело прыгает = «мигание»
+  no_crossfade: true            # кадры меняются целиком; полупрозрачный наплыв запрещён (двоение, «прозрачные» люди)
+  seq_frame_s: 0.22             # фаза движения 0.2–0.25 с: присед/колени/садится — за ~1 с, как живой человек
+  run_cycle_fps: 10
+  feet_on_ground: true          # foot_y кадра всегда на линии земли (кроме прыжка — подъём по дуге)
+matting:
+  method: flood_fill_from_border   # фон = светлое, связанное с краем листа (agent/assets/cut_sheet.py → matte)
+  keep_white_clothes: true         # белая рубаха, платок — непрозрачны; прозрачны только настоящие просветы
+  check: alpha_holes_inside_body == 0
+contact:                        # agent/engine/pose_lib.py → contact_qa; при ошибке серия не собирается
+  hand_point: poses_meta.json hand   # точка ладоней каждого кадра, считается автоматически
+  push: {hands_on_object_side: true, object_height_min: hand_height, tol_px: 8, actor_x_from_contact: true}
+  pull: {rope_from_hands: true, rope_to_object_ring: true}
+  carry_hold: {object_follows_hand_point_every_frame: true}
+  take_from_ground: {object_at_hands_of_take_frame: true}
+  give: {receiver_stands_where_hands_meet: true, handover_when_hands_close: 40px}
+  pick_fruit: {fruit_at_reach_point_of_reach_frame: true}
+  rule: "Сначала поза → точка рук → потом размер и место предмета. Не наоборот."
+
+# 7.12 — глубина и непрозрачность (toon2/scene.py, assets/rematte.py)
+depth_and_opacity:
+  draw_order: by_base_y           # кто ниже на экране (ближе к зрителю) — рисуется позже и закрывает дальних; пересчёт каждый кадр
+  opaque_sprites: true            # здания, люди, деревья, предметы — непрозрачны внутри контура (белые стены/одежда тоже)
+  matting: border_flood_fill      # фон = только белое, связанное с краем листа; контур объекта останавливает заливку
+  solid_categories: [houses, mosques, shops, props, furniture]   # дыры внутри силуэта запрещены (QA > 0.2% — ошибка)
+  see_through_allowed: [trees, flowers]   # только крупные просветы между ветками
+  qa: [sprite_opacity_ok, depth_order_check]
+characters_toon2:
+  method: cutout_rig_ik           # кукла на скелете; голова — рисунок Gemini; тело — в цветах и линиях оригинала
+  todo: "попросить в Gemini лист частей героя крупно (голова, туловище без рук, плечо, предплечье, кисть, бедро, голень, стопа) — для полного сходства"
+
+# 7.12 — намаз по сунне, ханбалитский мазхаб (agent/toon2/moves.py: takbir…salam, SEQUENCES, namaz(rakats))
+namaz_hanbali:
+  takbir: {hands: shoulders_level, fingers: together, palms: qibla}
+  raf_yadayn: [takbir_ihram, before_ruku, rising_from_ruku]
+  qiyam: {right_over_left: true, position: chest, gaze: place_of_sujud}   # руки на груди — решение владельца
+  ruku: {back: flat, head: level_with_back, hands: grasp_knees, elbows: away}
+  itidal: {full_standing: true}
+  to_sujud: knees_then_hands_then_face
+  sujud: {seven_parts: [forehead_nose, palms, knees, toes], toes_to_qibla: true, elbows_raised: true, belly_off_thighs: true, palms: shoulder_level}
+  between_sujud: iftirash           # на левой стопе, правая вертикально
+  rise_to_next_rakah: {on_front_of_feet: true, lean_on_knees: true, jalsat_istiraha: false}
+  first_tashahhud: iftirash
+  last_tashahhud: {two_rakah: iftirash, three_four_rakah: tawarruk}
+  tashahhud_hands: {left: on_left_thigh, right: on_right_thigh_index_raised}
+  salam: [right, left]
+  todo_women: "тадамму' — собранность в руку и суджуде; садль при сидении (по мазхабу) — добавить для героинь"
+  check: tests/test_toon2_moves.py
