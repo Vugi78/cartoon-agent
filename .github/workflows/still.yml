@@ -1,6 +1,9 @@
 # Мультфильм из 3D-кадров Leonardo: озвучка (если нет) → сборка → видео в ветку previews
 name: still
 on:
+  push:
+    branches: [main]
+    paths: ['episodes/help30/script.json', 'art/leo/help30/**', 'scenes/still_episode.py', '.github/workflows/still.yml']
   workflow_dispatch:
     inputs: {ep: {description: 'серия', default: help30}}
 permissions: {contents: write}
@@ -8,7 +11,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    env: {EP: '${{ inputs.ep }}'}
+    env: {EP: "${{ inputs.ep || 'help30' }}"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -21,7 +24,7 @@ jobs:
           test -f episodes/$EP/tts/durations.json || { pip install -q chatterbox-tts omegaconf && python3 agent/voice/ep_voices.py $EP; }
       - run: python3 scenes/still_episode.py $EP
       - uses: actions/upload-artifact@v4
-        with: {name: video, path: output/${{ inputs.ep }}/${{ inputs.ep }}.mp4}
+        with: {name: video, path: output/${{ env.EP }}/${{ env.EP }}.mp4}
       - name: В ветку previews
         run: |
           cp output/$EP/$EP.mp4 /tmp/v.mp4; git fetch -q origin previews && git checkout -q previews || git checkout -q --orphan previews

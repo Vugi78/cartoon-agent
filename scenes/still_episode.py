@@ -29,7 +29,7 @@ def cam(it, q):                                           # q 0..1 внутри 
     return np.asarray(im.transform((W, H), Image.EXTENT, (x, y, x + cw, y + ch), Image.BILINEAR))
 FB = ImageFont.truetype(FONT, 46)
 def sub(fr, who, text):
-    d = ImageDraw.Draw(fr); words = (who + ': ' + text).split(); rows, cur = [], ''
+    d = ImageDraw.Draw(fr); words = (text if who == 'Рассказчик' else who + ': ' + text).split(); rows, cur = [], ''
     for w in words:
         if d.textlength(cur + ' ' + w, font=FB) > W * .78 and cur: rows.append(cur); cur = w
         else: cur = (cur + ' ' + w).strip()
