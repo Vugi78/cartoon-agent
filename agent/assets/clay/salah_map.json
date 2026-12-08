@@ -1,0 +1,260 @@
+{
+ "_": "позы намаза по листам героя (S — намаз, R — руку/сидение); для мечети движок берёт босые листы SB/RB с той же раскладкой, если есть. Раскладку листа агент проверяет глазами при добавлении.",
+ "map": {
+  "ahmad": {
+   "takbir": [
+    "S",
+    1
+   ],
+   "qiyam": [
+    "S",
+    2
+   ],
+   "ruku": [
+    "R",
+    1
+   ],
+   "stand": [
+    "S",
+    4
+   ],
+   "sujud": [
+    "S",
+    5
+   ],
+   "jalsa": [
+    "R",
+    2
+   ],
+   "tash": [
+    "S",
+    7
+   ],
+   "salam_toward": [
+    "S",
+    8
+   ],
+   "salam_away": [
+    "S",
+    9
+   ],
+   "dua": [
+    "S",
+    10
+   ]
+  },
+  "timur": {
+   "takbir": [
+    "S",
+    1
+   ],
+   "qiyam": [
+    "S",
+    2
+   ],
+   "ruku": [
+    "R",
+    1
+   ],
+   "stand": [
+    "S",
+    4
+   ],
+   "sujud": [
+    "S",
+    5
+   ],
+   "jalsa": [
+    "S",
+    6
+   ],
+   "tash": [
+    "S",
+    7
+   ],
+   "salam_toward": [
+    "S",
+    8
+   ],
+   "salam_away": [
+    "S",
+    9
+   ],
+   "dua": [
+    "S",
+    10
+   ]
+  },
+  "yusuf": {
+   "takbir": [
+    "S",
+    1
+   ],
+   "qiyam": [
+    "S",
+    2
+   ],
+   "ruku": [
+    "R",
+    1
+   ],
+   "stand": [
+    "S",
+    4
+   ],
+   "sujud": [
+    "S",
+    6
+   ],
+   "jalsa": [
+    "R",
+    2
+   ],
+   "tash": [
+    "S",
+    7
+   ],
+   "salam_toward": [
+    "S",
+    8
+   ],
+   "salam_away": [
+    "S",
+    9
+   ],
+   "dua": [
+    "S",
+    10
+   ]
+  }
+ },
+ "map_barefoot": {
+  "ahmad": {
+   "takbir": [
+    "SB",
+    1
+   ],
+   "qiyam": [
+    "SB",
+    2
+   ],
+   "stand": [
+    "SB",
+    3
+   ],
+   "ruku": [
+    "K2",
+    2
+   ],
+   "sujud": [
+    "Q2",
+    10
+   ],
+   "jalsa": [
+    "SB",
+    6
+   ],
+   "tash": [
+    "SB",
+    7
+   ],
+   "salam_toward": [
+    "SB",
+    8
+   ],
+   "salam_away": [
+    "SB",
+    9
+   ],
+   "dua": [
+    "SB",
+    10
+   ]
+  },
+  "yusuf": {
+   "takbir": [
+    "SB",
+    1
+   ],
+   "qiyam": [
+    "SB",
+    2
+   ],
+   "stand": [
+    "SB",
+    4
+   ],
+   "ruku": [
+    "K2",
+    8
+   ],
+   "sujud": [
+    "Q",
+    7,
+    "flip"
+   ],
+   "jalsa": [
+    "SB",
+    5
+   ],
+   "tash": [
+    "SB",
+    6
+   ],
+   "salam_toward": [
+    "SB",
+    7
+   ],
+   "salam_away": [
+    "RB",
+    5
+   ],
+   "dua": [
+    "SB",
+    8
+   ]
+  },
+  "timur": {
+   "takbir": [
+    "SB",
+    1
+   ],
+   "qiyam": [
+    "SB",
+    2
+   ],
+   "stand": [
+    "SB",
+    4
+   ],
+   "ruku": [
+    "K2",
+    5
+   ],
+   "sujud": [
+    "Q2",
+    10
+   ],
+   "jalsa": [
+    "SB",
+    6
+   ],
+   "tash": [
+    "SB",
+    7
+   ],
+   "salam_toward": [
+    "SB",
+    8
+   ],
+   "salam_away": [
+    "SB",
+    9
+   ],
+   "dua": [
+    "SB",
+    10
+   ]
+  }
+ }
+}

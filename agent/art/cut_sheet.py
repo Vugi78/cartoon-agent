@@ -5,19 +5,31 @@ import sys, os, numpy as np, cv2
 from PIL import Image
 
 def panels(img):
-    """Находит 10 панелей: светлые полосы-промежутки между ними."""
-    g = cv2.cvtColor(img, cv2.COLOR_RGB2GRAY).astype(float)
-    H, W = g.shape
-    def gaps(prof, n, L):
-        # n-1 разрезов около равных долей, ищем самые светлые/ровные линии рядом
-        cuts = []
-        for k in range(1, n):
-            c = int(L * k / n); r = int(L * .06)
-            seg = prof[c - r:c + r]; cuts.append(c - r + int(np.argmax(seg)))
-        return [0] + cuts + [L]
-    col = gaps(-np.std(g, axis=0) + g.mean(axis=0) * .01, 5, W)
-    row = gaps(-np.std(g, axis=1) + g.mean(axis=1) * .01, 2, H)
-    return [(col[i], row[j], col[i + 1], row[j + 1]) for j in range(2) for i in range(5)]
+    """Находит панели листа по светлым полосам-разделителям (работает и для 5x2, и для 4+4, 3+3 и т.п.);
+    если разделителей не видно — делит на 5x2."""
+    g = img.astype(int); white = (g.min(-1) > 200)            # разделители — почти белые линии
+    H, W = white.shape
+    def runs(mask_1d, L, minlen):
+        cuts, i = [], 0
+        while i < L:
+            if mask_1d[i]:
+                j = i
+                while j < L and mask_1d[j]: j += 1
+                if j - i >= 2: cuts.append((i + j) // 2)
+                i = j
+            else: i += 1
+        return cuts
+    rows = runs(white.mean(1) > .85, H, 2)
+    rows = [r for r in rows if H * .2 < r < H * .8] or [H // 2]
+    rb = [0] + rows[:1] + [H]
+    out = []
+    for r0, r1 in zip(rb[:-1], rb[1:]):
+        cols = runs(white[r0 + 5:r1 - 5].mean(0) > .9, W, 2)
+        cols = [c for c in cols if W * .05 < c < W * .95]
+        if len(cols) < 2: cols = [int(W * k / 5) for k in range(1, 5)]
+        cb = [0] + cols + [W]
+        out += [(c0, r0, c1, r1) for c0, c1 in zip(cb[:-1], cb[1:]) if c1 - c0 > W * .08]
+    return out
 
 def cut(p, tol=26):
     h, w, _ = p.shape

@@ -12,12 +12,13 @@ from cut_sheet import panels, cut
 W, H, FPS = 1920, 1080, 24
 LIB = 'agent/assets/clay/libg'
 HEIGHT = {'yusuf': .44, 'maryam': .41, 'timur': .44, 'amina': .56, 'ahmad': .60, 'mahmud': .58, 'halima': .54}
-STAND = {'W': range(1, 10), 'T': range(1, 11), 'X': range(1, 6), 'D': [1, 2, 3, 4, 5, 10], 'P': [2, 7, 8, 10], 'E': range(1, 11), 'S': [2, 4], 'R': [7, 10]}
+STAND = {'W': range(1, 10), 'T': range(1, 11), 'X': range(1, 6), 'D': [1, 2, 3, 4, 5, 10], 'P': [2, 7, 8, 10], 'E': range(1, 11), 'S': [1, 2], 'R': [7, 10], 'SB': [1, 2], 'RB': [7, 10], 'Q': [1, 2, 3, 4, 5], 'K': []}
 WALK = {'W': list(range(1, 9))}
 # кадры ходьбы по листам W (шаг/проход чередуются) и поза «стоит боком»; лист проверен глазами 08.12
 WALKMAP = {'yusuf': ([4, 8, 5, 9], 3), 'ahmad': ([3, 6, 4, 7], 6), 'mahmud': ([2, 4, 3, 5, 7, 4], 4), 'timur': ([2, 3, 5, 4, 7, 9], 9),
            'halima': ([5, 8, 6, 9, 7, 8], 9), 'maryam': ([1, 2, 3, 4, 5, 6, 7, 8], 9), 'amina': ([1, 2, 3, 5, 6, 7], 9)}
 _cache, _scale = {}, {}
+SCALE_FROM = {'K2': 'SB', 'Q2': 'SB', 'Q': 'SB', 'K': 'SB'}
 # жест во время речи: поза → поза-жест того же листа
 GESTURE = {('T', 1): ('T', 7), ('T', 3): ('T', 7), ('T', 5): ('T', 7), ('S', 6): ('S', 7), ('R', 2): ('R', 5), ('R', 4): ('R', 5)}
 PROPS = json.load(open('agent/assets/clay/props.json')) if os.path.exists('agent/assets/clay/props.json') else {}
@@ -81,7 +82,7 @@ def fix_ground(S):
         if top is None: top, _ = floor_model(Image.open(sh['bg']).convert('RGB'))
         g = sh.get('ground', .84)
         k = os.path.basename(sh['bg'])[3:-4]; car = FLOOR.get(k, {}).get('carpet')
-        pray = [a for a in sh.get('actors', []) if any(act[0] == 'pose' and act[3] == 'S' for act in a['acts'])]
+        pray = [a for a in sh.get('actors', []) if any(act[0] == 'pose' and act[3] in ('S', 'SB', 'R', 'RB') for act in a['acts'])]
         if car and pray:
             # намаз на ковре: все молящиеся целиком на ковре, между соседями место для земного поклона (≥0.22 кадра),
             # имам — справа впереди (кибла справа), остальные — позади него
@@ -131,6 +132,48 @@ def jitter_check(J):
         last[k] = (t, fy, moving, base)
     return bad
 
+SALAH = json.load(open('agent/assets/clay/salah_map.json')) if os.path.exists('agent/assets/clay/salah_map.json') else {}
+RAKAAT = {'fajr': 2, 'dhuhr': 4, 'asr': 4, 'maghrib': 3, 'isha': 4}
+
+def expand_salah(S):
+    """["salah", t0, "fajr", задержка] → правильная последовательность поз по числу ракаатов (agent/rules/salah.yaml).
+    В мечети/на ковре — босые позы; салям сначала направо (с учётом, куда смотрит герой). Возвращает ошибки."""
+    errs = []
+    for sh in S['shots']:
+        k = os.path.basename(sh['bg'])[3:-4]; indoor = 'carpet' in FLOOR.get(k, {}) or 'mosque_inside' in k or 'prayer' in k
+        for a in sh.get('actors', []):
+            out = []
+            for act in a['acts']:
+                if act[0] != 'salah': out.append(act); continue
+                t0, prayer, delay = act[1], act[2], (act[3] if len(act) > 3 else 0)
+                n = RAKAAT.get(prayer); hero = a['hero']
+                mp = (SALAH.get('map_barefoot', {}) if indoor else {}).get(hero) or SALAH.get('map', {}).get(hero)
+                if not n: errs.append(f"кадр {sh.get('id')}: неизвестный намаз «{prayer}»"); continue
+                if not mp: errs.append(f"кадр {sh.get('id')}: нет поз намаза для {hero}"); continue
+                if indoor and hero not in SALAH.get('map_barefoot', {}): errs.append(f"кадр {sh.get('id')}: {hero} в мечети/на ковре в обуви — нужны босые позы (SB/RB)")
+                right_away = not a.get('flip', False)                 # смотрит вправо → правое плечо дальше от зрителя
+                salR, salL = (mp['salam_away'], mp['salam_toward']) if right_away else (mp['salam_toward'], mp['salam_away'])
+                seq = [('takbir', 1.2)]
+                for r in range(1, n + 1):
+                    seq += [('qiyam', 3.0 if r <= 2 else 2.0), ('ruku', 2.0), ('stand', 1.2), ('sujud', 2.0), ('jalsa', 1.2), ('sujud', 2.0)]
+                    if r == 2 and n > 2: seq += [('tash', 2.5), ('stand', 1.0)]
+                seq += [('tash', 3.0), ('salR', 1.2), ('salL', 1.2), ('dua', 2.2)]
+                t = t0 + delay
+                for i, (nm, d) in enumerate(seq):
+                    ent = salR if nm == 'salR' else salL if nm == 'salL' else mp[nm]
+                    sht, ix = ent[0], ent[1]; mir = len(ent) > 2 and ent[2] == 'flip'
+                    last = i == len(seq) - 1
+                    out.append(['pose', round(t, 2), 999 if last else round(t + d, 2), sht, ix] + (['hold'] if last else ['-']) + (['mirror'] if mir else [])); t += d
+                a['_salah_end'] = t
+            a['acts'] = out
+        # последователи после имама; 2+ последователя — позади имама
+        ims = [a for a in sh.get('actors', []) if a.get('imam')]
+        if ims:
+            im = ims[0]; fol = [a for a in sh['actors'] if a is not im and '_salah_end' in a]
+            ahead = (lambda a: a.get('x', .5) < im.get('x', .5)) if not im.get('flip') else (lambda a: a.get('x', .5) > im.get('x', .5))
+            if len(fol) >= 2 and not all(ahead(a) for a in fol): errs.append(f"кадр {sh.get('id')}: последователи должны стоять позади имама")
+    return errs
+
 def qa(S):
     """Проверка до рендера: поза с впечатанной дверью/стеной/ступенькой — только у такого же предмета на фоне
     (shot.anchors: [{"kind":"door","x":0.5}]), иначе ошибка. Крупные планы B/E — только в shot.closeup."""
@@ -159,6 +202,8 @@ def sprite(hero, sheet, i):
         for j, (x0, y0, x1, y1) in enumerate(panels(img)):
             s = cut(img[y0 + 14:y1 - 14, x0 + 14:x1 - 14])
             if s: _cache[(hero, sheet, j + 1)] = s
+        if sheet in SCALE_FROM and (hero, sheet) not in _scale:   # в листе нет стоящих поз — масштаб как у соседнего листа
+            sprite(hero, SCALE_FROM[sheet], 1); _scale[(hero, sheet)] = _scale[(hero, SCALE_FROM[sheet])]
         if (hero, sheet) not in _scale:              # масштаб листа: по стоящим позам
             hs = [_cache[(hero, sheet, j)].height for j in STAND.get(sheet, []) if (hero, sheet, j) in _cache]
             _scale[(hero, sheet)] = (HEIGHT[hero] * H) / (np.median(hs) if hs else max(c.height for kk, c in _cache.items() if kk[:2] == (hero, sheet)))
@@ -296,9 +341,8 @@ def actor_frame(a, t):
                 dist = abs(x1 - x0) * e * W; stride = HEIGHT[hero] * H * .22   # кадр шага — по пройденному пути, ноги не скользят
                 ph = dist / stride; img = ('W', cyc[int(ph) % len(cyc)]); a['_bob'] = .006 * abs(math.sin(ph * math.pi)); a['_moving'] = True
             else: x = x1; img = ('W', WALKMAP.get(hero, (0, 9))[1]); a['_bob'] = 0
-        elif kind == 'pose':                       # ["pose",t0,t1,"D",2] — держит позу
-            img = (act[3], act[4]) if t <= t1 or len(act) < 6 else img
-            if t > t1 and len(act) > 5 and act[5] == 'hold': img = (act[3], act[4])
+        elif kind == 'pose':                       # ["pose",t0,t1,"D",2,("hold"|"-"),("mirror")] — держит позу
+            if t <= t1 or (len(act) > 5 and act[5] == 'hold'): img = (act[3], act[4]); a['_mir'] = 'mirror' in act[5:]
         elif kind == 'seq':                        # ["seq",t0,t1,"D",[6,7]] — поза за позой
             fr = act[4]; img = (act[3], fr[min(len(fr) - 1, int(q * len(fr)))])
         elif kind == 'talk':                       # ["talk",t0,t1,"T"] — рот открыт/закрыт
@@ -312,6 +356,8 @@ def actor_frame(a, t):
     if img is None: img = ('T', 1)
     # длинная речь без движения выглядит мёртво: во время речи раз в ~3 с герой жестикулирует (поза того же листа)
     if a.get('_open') is not None and img in GESTURE and 1.4 < (t + sum(map(ord, hero)) % 3) % 3.4 < 2.6: img = GESTURE[img]
+    if a.get('_mir') and img and img[0] in ('Q', 'K', 'SB', 'RB', 'S', 'R'): flip = not flip   # поза нарисована зеркально
+    a['_mir'] = False
     s = place(hero, img[0], img[1], flip)
     key = (img, flip)
     if a.get('_key') not in (None, key) and not a['_moving']: a['_from'], a['_tchg'] = a.get('_last'), t   # смена позы
@@ -365,9 +411,10 @@ def render(EP):
     global DUR, AUD, JIT
     JIT = []
     D = f'episodes/{EP}'; S = json.load(open(f'{D}/script.json'))
+    SE = expand_salah(S)
     GN = fix_ground(S)
     for n in GN: print('земля:', n)
-    E = qa(S) + [n for n in GN if 'ОШИБКА' in n]
+    E = SE + qa(S) + [n for n in GN if 'ОШИБКА' in n]
     if E: print('ОШИБКИ ПРОВЕРКИ (рендер остановлен):\n' + '\n'.join(E)); sys.exit(1)
     DUR = json.load(open(f'{D}/tts/durations.json')) if os.path.exists(f'{D}/tts/durations.json') else {}; AUD = []
     os.makedirs(f'output/{EP}', exist_ok=True)
@@ -381,6 +428,8 @@ def render(EP):
                     dd = DUR.get(f"{sh['id']}_{i}", max(1.5, len(text) / 14)); subs.append((lt, dd, who, text)); AUD.append((T0 + lt, f"{D}/tts/{sh['id']}_{i}.wav")); lt += dd + .35
                 sh['subs'] = subs; sh['_wavs'] = [f"{D}/tts/{sh['id']}_{i}.wav" for i in range(len(sh['lines']))]
                 sh['dur'] = lt + .5 if not sh.get('actors') else max(sh.get('dur', 0), lt + .3)   # пустой кадр не затягиваем
+        ends = [a['_salah_end'] for a in sh.get('actors', []) if '_salah_end' in a]
+        if ends: sh['dur'] = max(sh.get('dur', 0), max(ends) + .6)       # намаз не обрывается
         T0 += sh['dur']
     TOTAL = T0
     # непрерывность: тот же фон в соседних кадрах → герой начинает там, где закончил (без скачков и «раздвоения»)
