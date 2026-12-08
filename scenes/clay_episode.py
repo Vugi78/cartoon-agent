@@ -20,6 +20,63 @@ WALKMAP = {'yusuf': ([4, 8, 5, 9], 3), 'ahmad': ([3, 6, 4, 7], 6), 'mahmud': ([2
 _cache, _scale = {}, {}
 PROPS = json.load(open('agent/assets/clay/props.json')) if os.path.exists('agent/assets/clay/props.json') else {}
 
+def floor_model(bg):
+    """Где на фоне пол: снизу вверх по каждому столбцу, пока поверхность гладкая. Стены, дома, мебель и деревья
+    дают много вертикальных краёв — там пол кончается. Возвращает (верхняя граница пола 0..1 по столбцам, None)."""
+    import cv2
+    from scipy.ndimage import median_filter, minimum_filter1d
+    g = cv2.GaussianBlur(cv2.cvtColor(np.asarray(bg.resize((480, 270))), cv2.COLOR_RGB2GRAY), (5, 5), 0)
+    gx = np.abs(cv2.Sobel(g, cv2.CV_32F, 1, 0, ksize=3))
+    v = cv2.blur((gx > 18).astype(np.float32), (15, 9)); h, w = g.shape
+    top = np.empty(w)
+    for c in range(w):
+        y = h - 1
+        while y > h * .35 and v[y, c] < .22: y -= 1
+        top[c] = y
+    top = minimum_filter1d(median_filter(top, 21), 25)       # трещины на полу не считаются стеной
+    return top / h, None
+
+def ground_ok(top, x, gy, margin=.006):
+    """Ноги в точке x (0..1) на высоте gy (0..1) стоят на полу, а не на стене/в воздухе."""
+    c = int(min(len(top) - 1, max(0, x * len(top))))
+    near = top[max(0, c - 2):c + 3]
+    return gy >= near.max() + margin and gy <= .985
+
+def actor_xs(a):
+    xs = [a.get('x', .5)]
+    for act in a['acts']:
+        if act[0] in ('walk', 'carry'): xs += [act[3] + (act[4] - act[3]) * q for q in (0, .25, .5, .75, 1)]
+    return xs
+
+def shift_actor(a, dx):
+    if 'x' in a: a['x'] = round(a['x'] + dx, 3)
+    for act in a['acts']:
+        if act[0] in ('walk', 'carry'): act[3] = round(act[3] + dx, 3); act[4] = round(act[4] + dx, 3)
+
+def fix_ground(S):
+    """Заранее: у каждого кадра находит, где пол. Если ноги героя или предмет оказались бы в воздухе / на стене —
+    сначала сдвигает героя вбок (до 0.3 кадра), если не помогло — опускает линию ног (не ниже 0.88). Иначе ОШИБКА."""
+    notes = []
+    for sh in S['shots']:
+        top, _ = floor_model(Image.open(sh['bg']).convert('RGB')); g = sh.get('ground', .84)
+        acts = sh.get('actors', []); allx = [x for a in acts for x in actor_xs(a)]
+        if acts and not all(ground_ok(top, x, g) for x in allx):
+            # все герои кадра двигаются вместе — чтобы не разорвать разговор/передачу предмета
+            for dx in sorted(np.arange(-.25, .251, .02), key=abs):
+                if all(0.03 < x + dx < .97 and ground_ok(top, x + dx, g) for x in allx):
+                    for a in acts: shift_actor(a, dx)
+                    for p in sh.get('props', []): p['x'] = round(p['x'] + dx, 3)
+                    notes.append(f"кадр {sh.get('id')}: герои стояли бы не на полу → сдвинуты вместе на {dx:+.2f}"); break
+            else:
+                need = max(top[int(min(len(top) - 1, max(0, x * len(top))))] for x in allx) + .01
+                if need <= .88: sh['ground'] = g = round(max(g, need), 3); notes.append(f"кадр {sh.get('id')}: линия ног опущена до {g:.2f}")
+                else: notes.append(f"кадр {sh.get('id')}: ОШИБКА — нет пола под героями, нужен другой фон или место")
+        for p in sh.get('props', []):
+            if not ground_ok(top, p['x'], g):
+                for dx in sorted(np.arange(-.2, .201, .02), key=abs):
+                    if ground_ok(top, p['x'] + dx, g): p['x'] = round(p['x'] + dx, 3); notes.append(f"кадр {sh.get('id')}: предмет сдвинут на {dx:+.2f}"); break
+    return notes
+
 def qa(S):
     """Проверка до рендера: поза с впечатанной дверью/стеной/ступенькой — только у такого же предмета на фоне
     (shot.anchors: [{"kind":"door","x":0.5}]), иначе ошибка. Крупные планы B/E — только в shot.closeup."""
@@ -58,6 +115,78 @@ def place(hero, sheet, i, flip=False):
     s = s.resize((max(1, int(s.width * sc)), max(1, int(s.height * sc))), Image.LANCZOS)
     return s.transpose(Image.FLIP_LEFT_RIGHT) if flip else s
 
+# ---------- лицо: моргание, взгляд, рот при речи (рисуется поверх пластилинового лица) ----------
+_face = {}
+def find_face(key, s):
+    """Глаза (тёмные круглые точки внутри лица) и рот (тёмно-красное место под носом). None — лица не видно."""
+    if key in _face: return _face[key]
+    import cv2
+    a = np.asarray(s); rgb = a[..., :3]; al = a[..., 3] > 128; h, w = al.shape
+    hsv = cv2.cvtColor(rgb, cv2.COLOR_RGB2HSV); res = None
+    skin = al & (hsv[..., 0] < 22) & (hsv[..., 1] > 45) & (hsv[..., 1] < 200) & (hsv[..., 2] > 140); skin[int(h * .5):] = False
+    n, cc, st, _ = cv2.connectedComponentsWithStats(skin.astype(np.uint8), 8)
+    if n > 1:
+        f = max(range(1, n), key=lambda i: st[i, 4]); fx, fy, fw, fh, fa = st[f]
+        if fa > 200:
+            face = (cc == f).astype(np.uint8)
+            filled = face.copy(); cnts, _ = cv2.findContours(face, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+            cv2.drawContours(filled, cnts, -1, 1, -1)
+            holes = (filled > 0) & (face == 0) & (hsv[..., 2] < 110)      # тёмное внутри лица
+            m, cc2, st2, cen = cv2.connectedComponentsWithStats(holes.astype(np.uint8), 8)
+            eyes = []
+            for i in range(1, m):
+                x, y, ww, hh, ar = st2[i]
+                if 3 < ar < fa * .03 and max(ww, hh) / max(1, min(ww, hh)) < 1.8 and fy + fh * .15 < cen[i][1] < fy + fh * .7:
+                    eyes.append((cen[i][0], cen[i][1], max(ww, hh) / 2, ar))
+            eyes.sort(key=lambda e: -e[3]); eyes = eyes[:2]
+            if len(eyes) == 2 and abs(eyes[0][1] - eyes[1][1]) < fh * .12 and abs(eyes[0][0] - eyes[1][0]) > fw * .15:   # профиль — без подрисовки
+                skin_c = np.median(rgb[face > 0], 0).astype(int)
+                ex = np.mean([e[0] for e in eyes]); ey = np.mean([e[1] for e in eyes])
+                dist = abs(eyes[0][0] - eyes[1][0]) if len(eyes) == 2 else fw * .3
+                # рот: тёмно-красные пиксели под глазами
+                ys, xs = np.mgrid[0:h, 0:w]
+                zone = (filled > 0) & (ys > ey + dist * .45) & (ys < fy + fh) & (abs(xs - ex) < dist * .9)
+                mouth = zone & (hsv[..., 2] < np.median(hsv[..., 2][face > 0]) * .8) & ((hsv[..., 0] < 12) | (hsv[..., 0] > 165))
+                if mouth.sum() >= 3: mx, my = xs[mouth].mean(), ys[mouth].mean()
+                else: mx, my = ex, min(fy + fh * .85, ey + dist * .8)
+                res = dict(eyes=[e[:3] for e in eyes], skin=tuple(skin_c), mx=mx, my=my, d=max(dist, 6), fw=fw)
+    _face[key] = res; return res
+
+def animate_face(s, f, t, open_amt, seed):
+    """Моргает раз в 3–5 с, иногда переводит взгляд, рот открывается по громкости речи."""
+    if not f: return s
+    s = s.copy(); d = ImageDraw.Draw(s); sk = f['skin'] + (255,)
+    ph = (t + seed * 1.37) % (3.2 + (seed % 3) * .7)
+    blink = ph < .13
+    look = int(round(1.5 * math.sin(t * .6 + seed))) if (int(t / 2.5 + seed) % 3 == 0) else 0
+    for (x, y, r) in f['eyes']:
+        r = max(2, r * 1.05)
+        if blink:
+            d.ellipse([x - r - 1, y - r - 1, x + r + 1, y + r + 1], fill=sk)
+            d.line([(x - r, y), (x + r, y)], fill=(60, 35, 30, 255), width=max(1, int(r * .5)))
+        elif look:
+            d.ellipse([x - r - 1, y - r - 1, x + r + 1, y + r + 1], fill=sk)
+            d.ellipse([x - r + look, y - r, x + r + look, y + r], fill=(35, 25, 25, 255))
+    if open_amt is not None:
+        mw = f['d'] * .55; mh = max(1.5, f['d'] * .45 * open_amt)
+        x, y = f['mx'], f['my']
+        d.ellipse([x - mw * .6, y - f['d'] * .16, x + mw * .6, y + f['d'] * .2], fill=sk)      # стереть старый рот
+        if open_amt < .12: d.arc([x - mw / 2, y - mw * .3, x + mw / 2, y + mw * .3], 20, 160, fill=(120, 40, 40, 255), width=2)
+        else: d.ellipse([x - mw / 2, y - mh / 2, x + mw / 2, y + mh / 2], fill=(110, 35, 40, 255))
+    return s
+
+_env = {}
+def envelope(wav):
+    """Громкость реплики 24 раза в секунду (0..1) — для движения рта."""
+    if wav not in _env:
+        try:
+            import soundfile as sf
+            a, sr = sf.read(wav); a = a if a.ndim == 1 else a.mean(1); hop = sr // FPS
+            e = np.array([np.sqrt((a[i:i + hop] ** 2).mean()) for i in range(0, len(a) - hop, hop)])
+            _env[wav] = np.clip(e / (np.percentile(e, 95) + 1e-6), 0, 1)
+        except Exception: _env[wav] = None
+    return _env[wav]
+
 _pc = {}
 def prop_sprite(sheet, i, h):
     if (sheet, i) not in _pc:
@@ -92,8 +221,13 @@ def actor_frame(a, t):
         if kind == 'walk':                         # ["walk",t0,t1,x_from,x_to]
             x0, x1 = act[3], act[4]; flip = x1 < x0
             if t <= t1:
-                cyc, st = WALKMAP.get(hero, (WALK['W'], 9)); x = x0 + (x1 - x0) * q; img = ('W', cyc[int((t - t0) * 7) % len(cyc)])
-            else: x = x1; img = ('W', WALKMAP.get(hero, (0, 9))[1])
+                cyc, st = WALKMAP.get(hero, (WALK['W'], 9))
+                ac = .12; vm = 1 / (1 - ac)              # ровный шаг: плавный разгон и остановка, середина — постоянная скорость
+                e = vm * q * q / (2 * ac) if q < ac else (1 - vm * (1 - q) ** 2 / (2 * ac) if q > 1 - ac else vm * (q - ac / 2))
+                x = x0 + (x1 - x0) * e
+                dist = abs(x1 - x0) * e * W; stride = HEIGHT[hero] * H * .22   # кадр шага — по пройденному пути, ноги не скользят
+                ph = dist / stride; img = ('W', cyc[int(ph) % len(cyc)]); a['_bob'] = .006 * abs(math.sin(ph * math.pi))
+            else: x = x1; img = ('W', WALKMAP.get(hero, (0, 9))[1]); a['_bob'] = 0
         elif kind == 'pose':                       # ["pose",t0,t1,"D",2] — держит позу
             img = (act[3], act[4]) if t <= t1 or len(act) < 6 else img
             if t > t1 and len(act) > 5 and act[5] == 'hold': img = (act[3], act[4])
@@ -108,10 +242,11 @@ def actor_frame(a, t):
         elif kind == 'face':                       # ["face",t0,t1,"left"/"right"]
             flip = act[3] == 'left'
     if img is None: img = ('T', 1)
-    if a.get('_talk') and img[0] == 'T':           # говорит: рот открыт/закрыт по слогам
-        base = img[1] if img[1] % 2 else img[1] - 1
-        img = ('T', base + (int(t * 7.5) % 2))
     s = place(hero, img[0], img[1], flip)
+    f = find_face((hero, img[0], img[1], flip, s.size), s)
+    s = animate_face(s, f, t, a.get('_open'), sum(map(ord, hero)) % 7)
+    if a.get('_open') is not None and not f:          # лицо не видно (профиль/спиной) — говорит кивками головы
+        a['_bob'] = a.get('_bob', 0) + .004 * a['_open']
     return s, x
 
 def clouds(fr, t, seed=1):
@@ -149,7 +284,9 @@ def subtitle(fr, who, text):
 def render(EP):
     global DUR, AUD
     D = f'episodes/{EP}'; S = json.load(open(f'{D}/script.json'))
-    E = qa(S)
+    GN = fix_ground(S)
+    for n in GN: print('земля:', n)
+    E = qa(S) + [n for n in GN if 'ОШИБКА' in n]
     if E: print('ОШИБКИ ПРОВЕРКИ (рендер остановлен):\n' + '\n'.join(E)); sys.exit(1)
     DUR = json.load(open(f'{D}/tts/durations.json')) if os.path.exists(f'{D}/tts/durations.json') else {}; AUD = []
     os.makedirs(f'output/{EP}', exist_ok=True)
@@ -161,7 +298,7 @@ def render(EP):
                 lt, subs = sh.get('start', .4), []
                 for i, (who, text) in enumerate(sh['lines']):
                     dd = DUR.get(f"{sh['id']}_{i}", max(1.5, len(text) / 14)); subs.append((lt, dd, who, text)); AUD.append((T0 + lt, f"{D}/tts/{sh['id']}_{i}.wav")); lt += dd + .35
-                sh['subs'] = subs; sh['dur'] = max(sh.get('dur', 0), lt + .3)
+                sh['subs'] = subs; sh['_wavs'] = [f"{D}/tts/{sh['id']}_{i}.wav" for i in range(len(sh['lines']))]; sh['dur'] = max(sh.get('dur', 0), lt + .3)
         T0 += sh['dur']
     TOTAL = T0
     T0 = 0; LAST = None
@@ -181,7 +318,11 @@ def render(EP):
                 ps = prop_sprite(pr['sheet'], pr['i'], pr.get('h', .12))
                 fr.alpha_composite(ps, (int(pr['x'] * W - ps.width / 2), int(ground - ps.height)))
             for i, a in enumerate(sorted(sh.get('actors', []), key=lambda a: a.get('z', 0))):
-                a['_talk'] = any(lt <= t <= lt + ld for (lt, ld, who, _) in sh.get('subs', []) if who == a.get('who'))
+                a['_open'] = None
+                for (lt, ld, who, _), wav in zip(sh.get('subs', []), sh.get('_wavs', [])):
+                    if who == a.get('who') and lt <= t <= lt + ld:
+                        env = envelope(wav); i = int((t - lt) * FPS)
+                        a['_open'] = float(env[i]) if env is not None and i < len(env) else .5 * (1 + math.sin(t * 22)) * .8
                 s, x = actor_frame(a, t)
                 s = breathe(s, t, i * 1.7)
                 arr = np.asarray(s).astype(np.float32); arr[..., :3] = np.clip(arr[..., :3] * tint, 0, 255); s = Image.fromarray(arr.astype(np.uint8), 'RGBA')

@@ -18,7 +18,7 @@ jobs:
         with: {python-version: '3.11'}
       - uses: actions/cache@v4
         with: {path: "~/.cache/huggingface\n~/.cache/torch", key: tts-models-v1}
-      - run: sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null && pip install -q pillow numpy soundfile opencv-python-headless
+      - run: sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null && pip install -q pillow numpy soundfile opencv-python-headless scipy
       - name: Озвучка
         run: test -f episodes/$EP/tts/durations.json || { pip install -q chatterbox-tts omegaconf && python3 agent/voice/ep_voices.py $EP; }
       - run: python3 scenes/clay_episode.py $EP
