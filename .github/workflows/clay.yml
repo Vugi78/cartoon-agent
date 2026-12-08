@@ -3,7 +3,7 @@ name: clay
 on:
   push:
     branches: [main]
-    paths: ['episodes/namaz40/script.json', 'scenes/clay_episode.py', '.github/workflows/clay.yml']
+    paths: ['episodes/namaz40/script.json', 'scenes/clay_episode.py', 'agent/art/**', 'agent/assets/clay/*.json', '.github/workflows/clay.yml']
   workflow_dispatch:
     inputs: {ep: {description: 'серия', default: namaz40}}
 permissions: {contents: write}
