@@ -3,15 +3,15 @@ name: clay
 on:
   push:
     branches: [main]
-    paths: ['episodes/sosed30/script.json', 'scenes/clay_episode.py', '.github/workflows/clay.yml']
+    paths: ['episodes/namaz40/script.json', 'scenes/clay_episode.py', '.github/workflows/clay.yml']
   workflow_dispatch:
-    inputs: {ep: {description: 'серия', default: sosed30}}
+    inputs: {ep: {description: 'серия', default: namaz40}}
 permissions: {contents: write}
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    env: {EP: "${{ inputs.ep || 'sosed30' }}"}
+    env: {EP: "${{ inputs.ep || 'namaz40' }}"}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

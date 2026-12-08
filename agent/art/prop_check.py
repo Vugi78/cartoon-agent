@@ -37,6 +37,7 @@ if __name__ == '__main__':
             s = cut(img[y0 + 14:y1 - 14, x0 + 14:x1 - 14])
             if not s: continue
             k = kind(np.asarray(s)[..., 3])
+            if name.endswith('_S') and k == 'step': k = None     # намаз: на коленях/в земном поклоне — широкий низ, это не предмет
             if k: out[f'{name}_{i + 1:02d}'] = k
     json.dump(out, open('agent/assets/clay/props.json', 'w'), ensure_ascii=False, indent=1)
     print(len(out), 'поз с архитектурой'); print(' '.join(f'{k}:{v}' for k, v in out.items()))

@@ -12,13 +12,23 @@ from cut_sheet import panels, cut
 W, H, FPS = 1920, 1080, 24
 LIB = 'agent/assets/clay/libg'
 HEIGHT = {'yusuf': .44, 'maryam': .41, 'timur': .44, 'amina': .56, 'ahmad': .60, 'mahmud': .58, 'halima': .54}
-STAND = {'W': range(1, 10), 'T': range(1, 11), 'X': range(1, 6), 'D': [1, 2, 3, 4, 5, 10], 'P': [2, 7, 8, 10], 'E': range(1, 11)}
+STAND = {'W': range(1, 10), 'T': range(1, 11), 'X': range(1, 6), 'D': [1, 2, 3, 4, 5, 10], 'P': [2, 7, 8, 10], 'E': range(1, 11), 'S': [2, 4]}
 WALK = {'W': list(range(1, 9))}
 # кадры ходьбы по листам W (шаг/проход чередуются) и поза «стоит боком»; лист проверен глазами 08.12
 WALKMAP = {'yusuf': ([4, 8, 5, 9], 3), 'ahmad': ([3, 6, 4, 7], 6), 'mahmud': ([2, 4, 3, 5, 7, 4], 4), 'timur': ([2, 3, 5, 4, 7, 9], 9),
            'halima': ([5, 8, 6, 9, 7, 8], 9), 'maryam': ([1, 2, 3, 4, 5, 6, 7, 8], 9), 'amina': ([1, 2, 3, 5, 6, 7], 9)}
 _cache, _scale = {}, {}
 PROPS = json.load(open('agent/assets/clay/props.json')) if os.path.exists('agent/assets/clay/props.json') else {}
+
+FLOOR = json.load(open('agent/assets/clay/bg/floor.json')) if os.path.exists('agent/assets/clay/bg/floor.json') else {}
+
+def floor_from_notes(path, n=480):
+    """Разметка пола (floor.json) → граница пола по столбцам; блоки — предметы ближе к камере."""
+    k = os.path.basename(path)[3:-4]
+    if k not in FLOOR: return None
+    top = np.full(n, FLOOR[k]['y'])
+    for x0, x1, y in FLOOR[k].get('block', []): top[int(x0 * n):int(x1 * n)] = np.maximum(top[int(x0 * n):int(x1 * n)], y)
+    return top
 
 def floor_model(bg):
     """Где на фоне пол: снизу вверх по каждому столбцу, пока поверхность гладкая. Стены, дома, мебель и деревья
@@ -36,11 +46,18 @@ def floor_model(bg):
     top = minimum_filter1d(median_filter(top, 21), 25)       # трещины на полу не считаются стеной
     return top / h, None
 
-def ground_ok(top, x, gy, margin=.006):
-    """Ноги в точке x (0..1) на высоте gy (0..1) стоят на полу, а не на стене/в воздухе."""
-    c = int(min(len(top) - 1, max(0, x * len(top))))
+def ground_ok(top, x, gy, margin=.006, half=0.0):
+    """Ноги в точке x (0..1) на высоте gy стоят на полу. half — полуширина фигуры (0..1): если фигура перекрывает
+    предмет фона (скамья, колодец, стена), её ноги должны быть НИЖЕ основания этого предмета, иначе кажется,
+    что герой парит перед ним в воздухе (глубина не сходится)."""
+    n = len(top); c = int(min(n - 1, max(0, x * n)))
     near = top[max(0, c - 2):c + 3]
-    return gy >= near.max() + margin and gy <= .985
+    if not (gy >= near.max() + margin and gy <= .985): return False
+    if half:
+        span = top[max(0, int((x - half) * n)):min(n, int((x + half) * n) + 1)]
+        base = np.percentile(span, 85)                     # основание предметов позади фигуры (без единичных выбросов)
+        if base < .97 and gy < base + .04: return False   # стоит/сидит «вровень» с предметом позади — парит
+    return True
 
 def actor_xs(a):
     xs = [a.get('x', .5)]
@@ -58,19 +75,28 @@ def fix_ground(S):
     сначала сдвигает героя вбок (до 0.3 кадра), если не помогло — опускает линию ног (не ниже 0.88). Иначе ОШИБКА."""
     notes = []
     for sh in S['shots']:
-        top, _ = floor_model(Image.open(sh['bg']).convert('RGB')); g = sh.get('ground', .84)
+        top = floor_from_notes(sh['bg'])                 # разметка надёжнее; автоопределение — запасной путь
+        if top is None: top, _ = floor_model(Image.open(sh['bg']).convert('RGB'))
+        g = sh.get('ground', .84)
         acts = sh.get('actors', []); allx = [x for a in acts for x in actor_xs(a)]
-        if acts and not all(ground_ok(top, x, g) for x in allx):
-            # все герои кадра двигаются вместе — чтобы не разорвать разговор/передачу предмета
-            for dx in sorted(np.arange(-.25, .251, .02), key=abs):
-                if all(0.03 < x + dx < .97 and ground_ok(top, x + dx, g) for x in allx):
-                    for a in acts: shift_actor(a, dx)
-                    for p in sh.get('props', []): p['x'] = round(p['x'] + dx, 3)
-                    notes.append(f"кадр {sh.get('id')}: герои стояли бы не на полу → сдвинуты вместе на {dx:+.2f}"); break
+        HW = {id(a): HEIGHT[a['hero']] * (.32 if any(act[0] == 'pose' and act[3] in 'XD' for act in a['acts']) else .22) * H / W for a in acts}
+        pts = [(x, HW[id(a)]) for a in acts for x in actor_xs(a)]
+        if acts and not all(ground_ok(top, x, g, half=hw) for x, hw in pts):
+            # все герои кадра двигаются вместе (чтобы не разорвать разговор): ищем самый маленький сдвиг вбок
+            # и самую высокую линию ног (как можно меньше опускать), при которых все стоят на полу перед предметами
+            best = None
+            for gg in np.arange(g, .905, .01):
+                for dx in sorted(np.arange(-.25, .251, .02), key=abs):
+                    if all(0.03 < x + dx < .97 and ground_ok(top, x + dx, gg, half=hw) for x, hw in pts): best = (gg, dx); break
+                if best: break
+            if best:
+                gg, dx = best
+                for a in acts: shift_actor(a, dx)
+                for p in sh.get('props', []): p['x'] = round(p['x'] + dx, 3)
+                if abs(dx) > 1e-6: notes.append(f"кадр {sh.get('id')}: герои стояли бы не на полу → сдвинуты вместе на {dx:+.2f}")
+                if gg > g + 1e-6: sh['ground'] = g = round(float(gg), 3); notes.append(f"кадр {sh.get('id')}: линия ног опущена до {g:.2f}")
             else:
-                need = max(top[int(min(len(top) - 1, max(0, x * len(top))))] for x in allx) + .01
-                if need <= .88: sh['ground'] = g = round(max(g, need), 3); notes.append(f"кадр {sh.get('id')}: линия ног опущена до {g:.2f}")
-                else: notes.append(f"кадр {sh.get('id')}: ОШИБКА — нет пола под героями, нужен другой фон или место")
+                notes.append(f"кадр {sh.get('id')}: ОШИБКА — нет пола под героями, нужен другой фон или место")
         for p in sh.get('props', []):
             if not ground_ok(top, p['x'], g):
                 for dx in sorted(np.arange(-.2, .201, .02), key=abs):
