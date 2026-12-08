@@ -10,7 +10,7 @@ proportions:                     # доли полного роста h (от н
   legs: long_straight_tubes      # длинные прямые ноги с маленьким зазором
   shoes: dark_ovals
   outline: uniform_navy_0.015h   # ровный тёмно-синий контур, плоские цвета
-face: two_dots_only              # глаза — две точки; нос и рот не рисуются
+face: as_reference_3d             # лица как на эталоне agent/assets/gemini3d/refs_v1.jpg (решение владельца 08.12.2026)
 motion:
   idle: arms_hang_along_body_slight_sway
   walk: legs_scissor_from_hip    # ноги «ножницами» от бедра, ступни на земле
