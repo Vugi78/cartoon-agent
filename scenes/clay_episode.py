@@ -77,6 +77,19 @@ def fix_ground(S):
                     if ground_ok(top, p['x'] + dx, g): p['x'] = round(p['x'] + dx, 3); notes.append(f"кадр {sh.get('id')}: предмет сдвинут на {dx:+.2f}"); break
     return notes
 
+def jitter_check(J):
+    """Проверка после рендера: когда герой стоит (не идёт), ноги не должны сдвигаться больше 1 px за кадр
+    и не должны уходить от земли больше 3 px (дрожь / «взлетает» во время разговора)."""
+    bad, last = [], {}
+    for sid, hero, t, fy, moving in J:
+        k = (sid, hero)
+        if k in last and not moving and not last[k][2]:
+            if abs(fy - last[k][1]) > 1.01: bad.append(f'кадр {sid}: {hero} дрожит в {t:.2f} с ({fy - last[k][1]:+.1f} px)')
+            if abs(fy - last[k][3]) > 3: bad.append(f'кадр {sid}: {hero} отрывается от земли в {t:.2f} с')
+        base = last[k][3] if (k in last and not moving and not last[k][2]) else fy
+        last[k] = (t, fy, moving, base)
+    return bad
+
 def qa(S):
     """Проверка до рендера: поза с впечатанной дверью/стеной/ступенькой — только у такого же предмета на фоне
     (shot.anchors: [{"kind":"door","x":0.5}]), иначе ошибка. Крупные планы B/E — только в shot.closeup."""
@@ -202,18 +215,23 @@ def wind_warp(s, t, amp):
     if amp <= 0: return s
     a = np.asarray(s); h = a.shape[0]; out = np.zeros_like(a)
     for y in range(h):
-        k = max(0.0, (y / h - .45) / .55) ** 1.6
-        dx = int(round(amp * k * math.sin(t * 3.1 + y * .045)))
+        k = max(0.0, (y / h - .6) / .4) ** 2
+        dx = int(round(amp * k * math.sin(t * 1.6 + y * .02)))
         out[y] = np.roll(a[y], dx, axis=0)
     return Image.fromarray(out, 'RGBA')
 
 def breathe(s, t, ph):
-    k = 1 + .012 * math.sin(t * 2.2 + ph)
-    return s.resize((s.width, max(1, int(s.height * k))), Image.BILINEAR)
+    """Дыхание: растягивается только верх фигуры на 0–3 px, ноги и низ неподвижны (без дрожи)."""
+    k = (1 + math.sin(t * 2.0 + ph)) / 2; dy = int(round(k * 3))
+    if dy == 0: return s
+    top = s.crop((0, 0, s.width, s.height // 2)); bot = s.crop((0, s.height // 2, s.width, s.height))
+    out = Image.new('RGBA', (s.width, s.height + dy)); out.paste(top.resize((s.width, top.height + dy), Image.LANCZOS), (0, 0)); out.paste(bot, (0, top.height + dy))
+    return out
 
 def actor_frame(a, t):
     """Поза актёра в момент t: (картинка, x 0..1)."""
     hero, x, flip, img = a['hero'], a.get('x', .5), a.get('flip', False), None
+    a['_moving'] = False; a['_bob'] = 0                                   # каждый кадр заново — смещения не накапливаются (иначе «взлетает»)
     for act in a['acts']:
         kind, t0, t1 = act[0], act[1], act[2]
         if t < t0: break
@@ -226,7 +244,7 @@ def actor_frame(a, t):
                 e = vm * q * q / (2 * ac) if q < ac else (1 - vm * (1 - q) ** 2 / (2 * ac) if q > 1 - ac else vm * (q - ac / 2))
                 x = x0 + (x1 - x0) * e
                 dist = abs(x1 - x0) * e * W; stride = HEIGHT[hero] * H * .22   # кадр шага — по пройденному пути, ноги не скользят
-                ph = dist / stride; img = ('W', cyc[int(ph) % len(cyc)]); a['_bob'] = .006 * abs(math.sin(ph * math.pi))
+                ph = dist / stride; img = ('W', cyc[int(ph) % len(cyc)]); a['_bob'] = .006 * abs(math.sin(ph * math.pi)); a['_moving'] = True
             else: x = x1; img = ('W', WALKMAP.get(hero, (0, 9))[1]); a['_bob'] = 0
         elif kind == 'pose':                       # ["pose",t0,t1,"D",2] — держит позу
             img = (act[3], act[4]) if t <= t1 or len(act) < 6 else img
@@ -238,15 +256,14 @@ def actor_frame(a, t):
             img = ('T', base + (1 if (int(t * 7) % 2 and t <= t1) else 0))
         elif kind == 'carry':                      # ["carry",t0,t1,x_from,x_to,"P",2] — несёт: поза листа + шаг-покачивание
             x0, x1 = act[3], act[4]; flip = x1 < x0; x = x0 + (x1 - x0) * q if t <= t1 else x1
-            img = (act[5], act[6]); a['_bob'] = abs(math.sin((t - t0) * 6)) * .006 if t <= t1 else 0
+            img = (act[5], act[6]); a['_bob'] = abs(math.sin((t - t0) * 6)) * .006 if t <= t1 else 0; a['_moving'] = t <= t1
         elif kind == 'face':                       # ["face",t0,t1,"left"/"right"]
             flip = act[3] == 'left'
     if img is None: img = ('T', 1)
     s = place(hero, img[0], img[1], flip)
     f = find_face((hero, img[0], img[1], flip, s.size), s)
     s = animate_face(s, f, t, a.get('_open'), sum(map(ord, hero)) % 7)
-    if a.get('_open') is not None and not f:          # лицо не видно (профиль/спиной) — говорит кивками головы
-        a['_bob'] = a.get('_bob', 0) + .004 * a['_open']
+    # лицо не видно (профиль/спиной) — тело НЕ двигаем: ноги стоят на месте, говорит только голос
     return s, x
 
 def clouds(fr, t, seed=1):
@@ -282,7 +299,8 @@ def subtitle(fr, who, text):
     for r in rows: d.text(((W - d.textlength(r, font=FONT)) / 2, y), r, font=FONT, fill='white'); y += 62
 
 def render(EP):
-    global DUR, AUD
+    global DUR, AUD, JIT
+    JIT = []
     D = f'episodes/{EP}'; S = json.load(open(f'{D}/script.json'))
     GN = fix_ground(S)
     for n in GN: print('земля:', n)
@@ -326,7 +344,8 @@ def render(EP):
                 s, x = actor_frame(a, t)
                 s = breathe(s, t, i * 1.7)
                 arr = np.asarray(s).astype(np.float32); arr[..., :3] = np.clip(arr[..., :3] * tint, 0, 255); s = Image.fromarray(arr.astype(np.uint8), 'RGBA')
-                s = wind_warp(s, t + i, sh.get('wind', 1) * 3.0)
+                s = wind_warp(s, t + i, sh.get('wind', 1) * 2.0)
+                JIT.append((sh.get('id'), a['hero'], round(t, 3), round(ground - (a.get('dy', 0) - a.get('_bob', 0)) * H, 2), a.get('_moving', False)))
                 fr.alpha_composite(s, (int(x * W - s.width / 2), int(ground - s.height + (a.get('dy', 0) - a.get('_bob', 0)) * H)))
             dust(fr, t + T0, k + 7)
             for (lt, ld, who, text) in sh.get('subs', []):
@@ -338,6 +357,8 @@ def render(EP):
             if f == n - 1: LAST = fr
         T0 += dur
     ff.stdin.close(); ff.wait()
+    bad = jitter_check(JIT)
+    if bad: print('ОШИБКИ ДВИЖЕНИЯ (видео не выпускается):\n' + '\n'.join(bad[:20])); sys.exit(1)
     out = f'output/{EP}/{EP}.mp4'; parts = [(lt, w) for lt, w in AUD if os.path.exists(w)]
     if parts:
         cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-i', f'output/{EP}/clip.mp4'] + sum([['-i', w] for _, w in parts], [])
