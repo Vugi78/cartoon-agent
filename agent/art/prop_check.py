@@ -31,13 +31,14 @@ def kind(a):
 if __name__ == '__main__':
     out = {}
     for f in sorted(glob.glob('agent/assets/clay/libg/*.jpg')):
-        if f[-5] in 'BE': continue                     # крупные планы — обрезаны по плечи, это не архитектура
+        if os.path.basename(f)[:-4].split('_')[-1] in ('B', 'E'): continue                     # крупные планы — обрезаны по плечи, это не архитектура
         name = os.path.basename(f)[:-4]; img = np.asarray(Image.open(f).convert('RGB'))
         for i, (x0, y0, x1, y1) in enumerate(panels(img)):
             s = cut(img[y0 + 14:y1 - 14, x0 + 14:x1 - 14])
             if not s: continue
             k = kind(np.asarray(s)[..., 3])
             if name.split('_')[-1] in ('S', 'SB', 'R', 'RB', 'Q', 'Q2', 'K', 'K2', 'P2') and k == 'step': k = None     # намаз: на коленях/в земном поклоне — широкий низ, это не предмет
+            if name.split('_')[-1] in ('PP', 'WU', 'PL', 'SIT', 'M', 'G') and k != 'door': k = None   # предметы заказаны в позе (тележка, кран, мяч, табурет) — это не ошибка
             if k: out[f'{name}_{i + 1:02d}'] = k
     json.dump(out, open('agent/assets/clay/props.json', 'w'), ensure_ascii=False, indent=1)
     print(len(out), 'поз с архитектурой'); print(' '.join(f'{k}:{v}' for k, v in out.items()))

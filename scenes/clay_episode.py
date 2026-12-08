@@ -12,7 +12,8 @@ from cut_sheet import panels, cut
 W, H, FPS = 1920, 1080, 24
 LIB = 'agent/assets/clay/libg'
 HEIGHT = {'yusuf': .44, 'maryam': .41, 'timur': .44, 'amina': .56, 'ahmad': .60, 'mahmud': .58, 'halima': .54}
-STAND = {'W': range(1, 10), 'T': range(1, 11), 'X': range(1, 6), 'D': [1, 2, 3, 4, 5, 10], 'P': [2, 7, 8, 10], 'E': range(1, 11), 'S': [1, 2], 'R': [7, 10], 'SB': [1, 2], 'RB': [7, 10], 'Q': [1, 2, 3, 4, 5], 'K': [], 'P2': [1, 2, 4]}
+STAND = {'W': range(1, 10), 'T': range(1, 11), 'X': range(1, 6), 'D': [1, 2, 3, 4, 5, 10], 'P': [2, 7, 8, 10], 'E': range(1, 11), 'S': [1, 2], 'R': [7, 10], 'SB': [1, 2], 'RB': [7, 10], 'Q': [1, 2, 3, 4, 5], 'K': [], 'P2': [1, 2, 4],
+         'M': [1], 'SIT': [1], 'PP': [1], 'WU': [1], 'G': [1], 'PL': [1]}   # новые листы 08.12: панель 1 — стоит прямо (масштаб)
 WALK = {'W': list(range(1, 9))}
 # кадры ходьбы по листам W (шаг/проход чередуются) и поза «стоит боком»; лист проверен глазами 08.12
 WALKMAP = {'yusuf': ([4, 8, 5, 9], 3), 'ahmad': ([3, 6, 4, 7], 6), 'mahmud': ([2, 4, 3, 5, 7, 4], 4), 'timur': ([2, 3, 5, 4, 7, 9], 9),
@@ -204,9 +205,9 @@ ITEMS = {'street': [('props_street', 1, .12), ('props_street', 3, .40), ('props_
                     ('props_nature', 4, .16), ('props_town', 9, .08), ('props_town', 10, .08), ('props_town', 4, .10), ('nature_trees', 9, .14)],
          'nature': [('props_nature', 1, .55), ('props_nature', 2, .45), ('props_nature', 3, .55), ('props_nature', 4, .16), ('props_nature', 5, .10),
                     ('props_nature', 9, .25), ('props_nature', 10, .40), ('props_street', 7, .12), ('props_street', 8, .18), ('nature_trees', 4, .18)],
-         'home': [('props_town', 4, .10), ('props_town', 3, .12), ('props_town', 9, .08), ('nature_trees', 9, .14)]}
+         'home': [('props_home', 1, .10), ('props_home', 2, .06), ('props_home', 5, .12), ('props_home', 8, .08), ('props_town', 4, .10), ('props_town', 3, .12), ('props_town', 9, .08), ('nature_trees', 9, .14)]}
 OUTER = {'street': 'street', 'square': 'street', 'market': 'street', 'house_front': 'street', 'shop': 'street', 'courtyard': 'street', 'mosque': 'street',
-         'nature': 'nature', 'garden': 'nature', 'farm': 'nature', 'school': 'street', 'rooftop': 'street', 'home': 'home'}
+         'nature': 'nature', 'garden': 'nature', 'farm': 'nature', 'school': 'street', 'rooftop': 'street', 'home': 'home', 'kitchen': 'home', 'library': 'home', 'sick_room': 'home'}
 
 def auto_decor(S, EP):
     """Каждый кадр немного разный: 1–2 предмета (дерево, скамья, фонарь, горшки, кошка…) по краям кадра,
@@ -358,10 +359,10 @@ _pc = {}
 def prop_sprite(sheet, i, h):
     if (sheet, i) not in _pc:
         img = np.asarray(Image.open(f'agent/assets/clay/bg/bg_{sheet}.jpg').convert('RGB'))
-        if sheet in ('props_street', 'props_nature'):         # зелёные листы предметов: каждый предмет отдельно
+        if sheet in ('props_street', 'props_nature', 'props_home'):         # зелёные листы предметов: каждый предмет отдельно
             from cut_sheet import best_items
             for j, s in enumerate(best_items(img)): _pc[(sheet, j + 1)] = s
-        for j, (x0, y0, x1, y1) in enumerate(panels(img) if sheet not in ('props_street', 'props_nature') else []):
+        for j, (x0, y0, x1, y1) in enumerate(panels(img) if sheet not in ('props_street', 'props_nature', 'props_home') else []):
             s = cut(img[y0 + 14:y1 - 14, x0 + 14:x1 - 14])
             if s: _pc[(sheet, j + 1)] = s
     s = _pc[(sheet, i)]; k = h * H / s.height
@@ -413,12 +414,35 @@ def actor_frame(a, t):
         elif kind == 'carry':                      # ["carry",t0,t1,x_from,x_to,"P",2] — несёт: поза листа + шаг-покачивание
             x0, x1 = act[3], act[4]; flip = x1 < x0; x = x0 + (x1 - x0) * q if t <= t1 else x1
             img = (act[5], act[6]); a['_bob'] = abs(math.sin((t - t0) * 6)) * .006 if t <= t1 else 0; a['_moving'] = t <= t1
+        elif kind in ('run', 'push', 'pull'):      # ["run"|"push"|"pull",t0,t1,x_from,x_to] — цикл шагов по пройденному пути (лист M / PP)
+            x0, x1 = act[3], act[4]
+            cyc, stride, bob = {'run': ([2, 3, 4, 5, 6, 7], .34, .010), 'push': ([2, 3, 4, 5], .14, .004), 'pull': ([6, 7, 8], .10, .003)}[kind]
+            sheet = 'M' if kind == 'run' else 'PP'
+            flip = (x1 > x0) if kind == 'pull' else (x1 < x0)   # тянет — идёт спиной вперёд, лицом к грузу
+            if t <= t1:
+                x = x0 + (x1 - x0) * q; ph = abs(x1 - x0) * q * W / (HEIGHT[hero] * H * stride)
+                img = (sheet, cyc[int(ph) % len(cyc)]); a['_bob'] = bob * abs(math.sin(ph * math.pi)); a['_moving'] = True
+            else: x = x1; img = (sheet, 1)
+        elif kind in ('sit_down', 'stand_up'):     # ["sit_down",t0,t1,"floor"|"knees"|"stool"] / ["stand_up",t0,t1] — переход по фазам, потом держит позу
+            end = {'floor': 4, 'knees': 5, 'stool': 6}.get(act[3] if len(act) > 3 else 'floor', 4)
+            fr = [1, 2, 3, end] if kind == 'sit_down' else [a.get('_seat', 4), 7, 2, 1]
+            if kind == 'sit_down': a['_seat'] = end
+            img = ('SIT', fr[min(len(fr) - 1, int(q * len(fr)))])
+        elif kind == 'wudu':                       # ["wudu",t0,t1] — омовение по порядку: руки, рот, нос, лицо, правая, левая рука, голова, уши, ноги
+            fr = [2, 3, 4, 5, 6, 7, 8, 9, 10]
+            img = ('WU', fr[min(len(fr) - 1, int(q * len(fr)))]) if t <= t1 else ('WU', 1)
+        elif kind == 'greet':                      # ["greet",t0,t1,("hand"|"heart"|"wave")] — приветствие
+            img = ('G', {'heart': 2, 'hand': 3, 'wave': 4}.get(act[3] if len(act) > 3 else 'heart', 2)) if t <= t1 else ('G', 1)
+        elif kind in ('walk_in', 'walk_out'):      # ["walk_in"|"walk_out",t0,t1] — идёт к камере / уходит вглубь (лист M 8–9 / 10)
+            if t <= t1:
+                img = ('M', (8, 9)[int((t - t0) * 3) % 2]) if kind == 'walk_in' else ('M', 10)
+                a['_bob'] = .005 * abs(math.sin((t - t0) * 6)); a['_moving'] = True
         elif kind == 'face':                       # ["face",t0,t1,"left"/"right"]
             flip = act[3] == 'left'
     if img is None: img = ('T', 1)
     # длинная речь без движения выглядит мёртво: во время речи раз в ~3 с герой жестикулирует (поза того же листа)
     if a.get('_open') is not None and img in GESTURE and 1.4 < (t + sum(map(ord, hero)) % 3) % 3.4 < 2.6: img = GESTURE[img]
-    if a.get('_mir') and img and img[0] in ('Q', 'K', 'SB', 'RB', 'S', 'R'): flip = not flip   # поза нарисована зеркально
+    if a.get('_mir') and img and img[0] in ('Q', 'K', 'SB', 'RB', 'S', 'R', 'WU', 'SIT', 'G'): flip = not flip   # поза нарисована зеркально
     a['_mir'] = False
     s = place(hero, img[0], img[1], flip)
     key = (img, flip)

@@ -360,5 +360,62 @@
  },
  "mosque_big_night": {
   "y": 0.7
+ },
+ "kitchen_day": {
+  "y": 0.72,
+  "block": [
+   [
+    0,
+    0.32,
+    0.74
+   ]
+  ]
+ },
+ "classroom_inside": {
+  "y": 0.76
+ },
+ "shop_inside": {
+  "y": 0.78,
+  "block": [
+   [
+    0,
+    0.22,
+    0.82
+   ],
+   [
+    0.8,
+    1,
+    0.82
+   ]
+  ]
+ },
+ "bedroom_day": {
+  "y": 0.74
+ },
+ "sick_room": {
+  "y": 0.74
+ },
+ "library_room": {
+  "y": 0.76
+ },
+ "mosque_inside2": {
+  "y": 0.76,
+  "carpet": [
+   0.25,
+   0.75
+  ]
+ },
+ "animal_pen": {
+  "y": 0.7
+ },
+ "garden_well": {
+  "y": 0.7,
+  "block": [
+   [
+    0.62,
+    1,
+    0.8
+   ]
+  ]
  }
 }

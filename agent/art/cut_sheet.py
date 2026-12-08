@@ -106,10 +106,17 @@ def items(img, n_rows=2):
     for j in range(1, k):
         x, y, w, h, a = st[j]
         if a < H * W * .004 or w > W * (.45 if n_rows > 1 else .99): continue
-        out.append((int(cen[j][1] > H / n_rows), x, (x, y, x + w, y + h), lab == j))
-    out.sort(key=lambda t: (t[0], t[1])); res = []
+        out.append((cen[j][1], x, (x, y, x + w, y + h), lab == j))
+    out.sort(key=lambda t: t[0]); row, last = 0, None; rows = []        # ряды — по разрывам по высоте (2 или 3 ряда — неважно)
+    for o in out:
+        if last is not None and o[0] - last > H * .18: row += 1
+        last = o[0]; rows.append((row,) + o[1:])
+    out = sorted(rows, key=lambda t: (t[0], t[1])); res = []
     for _, _, (x0, y0, x1, y1), msk in out:
-        rgba = np.dstack([img, (msk * 255).astype(np.uint8)])[y0:y1, x0:x1]
+        rgb = img.copy(); rb = np.maximum(rgb[..., 0], rgb[..., 2]); sp = rgb[..., 1] > rb      # убрать зелёную кайму
+        rgb[..., 1] = np.where(sp, rb, rgb[..., 1])
+        a8 = cv2.erode((msk * 255).astype(np.uint8), np.ones((3, 3), np.uint8))
+        rgba = np.dstack([rgb, a8])[y0:y1, x0:x1]
         from PIL import Image
         res.append(Image.fromarray(rgba, 'RGBA'))
     return res

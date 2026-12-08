@@ -330,6 +330,60 @@
    "time": "day",
    "ground": "grass",
    "inside": false
+  },
+  "kitchen_day": {
+   "place": "kitchen",
+   "time": "day",
+   "ground": "floor",
+   "inside": true
+  },
+  "classroom_inside": {
+   "place": "school",
+   "time": "day",
+   "ground": "floor",
+   "inside": true
+  },
+  "shop_inside": {
+   "place": "shop",
+   "time": "day",
+   "ground": "floor",
+   "inside": true
+  },
+  "bedroom_day": {
+   "place": "home",
+   "time": "day",
+   "ground": "floor",
+   "inside": true
+  },
+  "sick_room": {
+   "place": "sick_room",
+   "time": "day",
+   "ground": "floor",
+   "inside": true
+  },
+  "library_room": {
+   "place": "library",
+   "time": "day",
+   "ground": "floor",
+   "inside": true
+  },
+  "mosque_inside2": {
+   "place": "mosque_inside",
+   "time": "day",
+   "ground": "carpet",
+   "inside": true
+  },
+  "animal_pen": {
+   "place": "farm",
+   "time": "day",
+   "ground": "sand",
+   "inside": false
+  },
+  "garden_well": {
+   "place": "garden",
+   "time": "day",
+   "ground": "grass",
+   "inside": false
   }
  }
 }
