@@ -17,12 +17,15 @@ def ruku_score(a):
     ok = flat < .06 and tilt < .12 and .85 < ratio < 1.6
     return ok, round(1 - flat * 5 - tilt * 3 + min(ratio, 1.3) * .3, 3)
 
-def head_right(rgba):
+HIJAB = ('halima', 'amina', 'maryam')
+
+def head_right(rgba, hero=''):
     """С какой стороны голова: у головы белая шапочка или тёмные волосы, у ног — голая кожа."""
     import cv2
     a = np.asarray(rgba); m = a[..., 3] > 128; h, w = m.shape
     hsv = cv2.cvtColor(a[..., :3], cv2.COLOR_RGB2HSV)
     cap = m & (((hsv[..., 2] > 190) & (hsv[..., 1] < 50)) | (hsv[..., 2] < 70))
+    if hero in HIJAB: cap = m & (hsv[..., 2] > 165) & (hsv[..., 1] < 95)      # светлый хиджаб
     l, r = cap[:, :int(w * .3)].sum(), cap[:, int(w * .7):].sum()
     return r > l
 
@@ -30,6 +33,7 @@ def heads(rgba, hero=''):
     """Сколько голов (шапочка/волосы) на позе — у испорченных картинок бывает две."""
     import cv2
     a = np.asarray(rgba); m = a[..., 3] > 128; hsv = cv2.cvtColor(a[..., :3], cv2.COLOR_RGB2HSV)
+    if hero in HIJAB: return 1                               # хиджаб и платье одного тона — проверка голов ненадёжна, пропускаем
     if hero in ('ahmad', 'mahmud'):                          # белая одежда — считаем бороды (тёмные пятна у головы)
         cap = (m & (hsv[..., 2] < 80)).astype(np.uint8) if hero == 'ahmad' else (m & (hsv[..., 2] > 200) & (hsv[..., 1] < 25) & (hsv[..., 0] < 40)).astype(np.uint8) * 0
     else:
@@ -37,12 +41,12 @@ def heads(rgba, hero=''):
     n, cc, st, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(cap, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)), 8)
     return sum(1 for i in range(1, n) if st[i, 4] > m.sum() * .03)
 
-def sujud_score(a, rgba=None):
+def sujud_score(a, rgba=None, hero=''):
     """Возвращает (годится, балл, смотрит_вправо). Самая высокая точка в суджуде — таз (ближе к ногам),
     значит голова с другой стороны; у головы самая низкая точка должна быть на полу."""
     m = a > 128; h, w = m.shape
     top = np.array([np.argmax(m[:, c]) if m[:, c].any() else h for c in range(w)])
-    right = head_right(rgba) if rgba is not None else np.argmin(top) < w / 2
+    right = head_right(rgba, hero) if rgba is not None else np.argmin(top) < w / 2
     head = m[:, int(w * .78):] if right else m[:, :int(w * .22)]
     low = (np.where(head.any(1))[0].max() / h) if head.any() else 0
     ratio = h / w
@@ -62,7 +66,7 @@ def best(hero, sheets, lib='agent/assets/clay/libg'):
             if heads(s, hero) > 1: continue                          # испорченная картинка (две головы) — не берём
             ok, sc = ruku_score(al)
             if ok and (res['ruku'] is None or sc > res['ruku'][2]): res['ruku'] = (sh, i + 1, sc, True)
-            ok, sc, right = sujud_score(al, s)
+            ok, sc, right = sujud_score(al, s, hero)
             if ok and (res['sujud'] is None or sc + (.05 if right else 0) > res['sujud'][2]): res['sujud'] = (sh, i + 1, sc, right)
     return res
 

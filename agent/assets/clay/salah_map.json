@@ -126,6 +126,174 @@
     "S",
     10
    ]
+  },
+  "mahmud": {
+   "takbir": [
+    "P2",
+    1
+   ],
+   "qiyam": [
+    "P2",
+    2
+   ],
+   "ruku": [
+    "P2",
+    3
+   ],
+   "stand": [
+    "P2",
+    4
+   ],
+   "sujud": [
+    "P2",
+    5
+   ],
+   "jalsa": [
+    "P2",
+    6
+   ],
+   "tash": [
+    "P2",
+    7
+   ],
+   "salam_away": [
+    "P2",
+    8
+   ],
+   "salam_toward": [
+    "P2",
+    9
+   ],
+   "dua": [
+    "P2",
+    10
+   ]
+  },
+  "amina": {
+   "takbir": [
+    "P2",
+    1
+   ],
+   "qiyam": [
+    "P2",
+    2
+   ],
+   "ruku": [
+    "P2",
+    3
+   ],
+   "stand": [
+    "P2",
+    4
+   ],
+   "sujud": [
+    "P2",
+    5
+   ],
+   "jalsa": [
+    "P2",
+    6
+   ],
+   "tash": [
+    "P2",
+    7
+   ],
+   "salam_away": [
+    "P2",
+    8
+   ],
+   "salam_toward": [
+    "P2",
+    9
+   ],
+   "dua": [
+    "P2",
+    10
+   ]
+  },
+  "maryam": {
+   "takbir": [
+    "P2",
+    1
+   ],
+   "qiyam": [
+    "P2",
+    2
+   ],
+   "ruku": [
+    "P2",
+    3
+   ],
+   "stand": [
+    "P2",
+    4
+   ],
+   "sujud": [
+    "P2",
+    5
+   ],
+   "jalsa": [
+    "P2",
+    6
+   ],
+   "tash": [
+    "P2",
+    7
+   ],
+   "salam_away": [
+    "P2",
+    8
+   ],
+   "salam_toward": [
+    "P2",
+    9
+   ],
+   "dua": [
+    "P2",
+    10
+   ]
+  },
+  "halima": {
+   "takbir": [
+    "P2",
+    1
+   ],
+   "qiyam": [
+    "P2",
+    2
+   ],
+   "ruku": [
+    "P2",
+    3
+   ],
+   "stand": [
+    "P2",
+    4
+   ],
+   "sujud": [
+    "P2",
+    5
+   ],
+   "jalsa": [
+    "P2",
+    6
+   ],
+   "tash": [
+    "P2",
+    7
+   ],
+   "salam_away": [
+    "P2",
+    8
+   ],
+   "salam_toward": [
+    "P2",
+    9
+   ],
+   "dua": [
+    "P2",
+    10
+   ]
   }
  },
  "map_barefoot": {
@@ -202,8 +370,8 @@
     6
    ],
    "salam_toward": [
-    "SB",
-    7
+    "P2",
+    9
    ],
    "salam_away": [
     "RB",
@@ -253,6 +421,174 @@
    ],
    "dua": [
     "SB",
+    10
+   ]
+  },
+  "mahmud": {
+   "takbir": [
+    "P2",
+    1
+   ],
+   "qiyam": [
+    "P2",
+    2
+   ],
+   "ruku": [
+    "P2",
+    3
+   ],
+   "stand": [
+    "P2",
+    4
+   ],
+   "sujud": [
+    "P2",
+    5
+   ],
+   "jalsa": [
+    "P2",
+    6
+   ],
+   "tash": [
+    "P2",
+    7
+   ],
+   "salam_away": [
+    "P2",
+    8
+   ],
+   "salam_toward": [
+    "P2",
+    9
+   ],
+   "dua": [
+    "P2",
+    10
+   ]
+  },
+  "amina": {
+   "takbir": [
+    "P2",
+    1
+   ],
+   "qiyam": [
+    "P2",
+    2
+   ],
+   "ruku": [
+    "P2",
+    3
+   ],
+   "stand": [
+    "P2",
+    4
+   ],
+   "sujud": [
+    "P2",
+    5
+   ],
+   "jalsa": [
+    "P2",
+    6
+   ],
+   "tash": [
+    "P2",
+    7
+   ],
+   "salam_away": [
+    "P2",
+    8
+   ],
+   "salam_toward": [
+    "P2",
+    9
+   ],
+   "dua": [
+    "P2",
+    10
+   ]
+  },
+  "maryam": {
+   "takbir": [
+    "P2",
+    1
+   ],
+   "qiyam": [
+    "P2",
+    2
+   ],
+   "ruku": [
+    "P2",
+    3
+   ],
+   "stand": [
+    "P2",
+    4
+   ],
+   "sujud": [
+    "P2",
+    5
+   ],
+   "jalsa": [
+    "P2",
+    6
+   ],
+   "tash": [
+    "P2",
+    7
+   ],
+   "salam_away": [
+    "P2",
+    8
+   ],
+   "salam_toward": [
+    "P2",
+    9
+   ],
+   "dua": [
+    "P2",
+    10
+   ]
+  },
+  "halima": {
+   "takbir": [
+    "P2",
+    1
+   ],
+   "qiyam": [
+    "P2",
+    2
+   ],
+   "ruku": [
+    "P2",
+    3
+   ],
+   "stand": [
+    "P2",
+    4
+   ],
+   "sujud": [
+    "P2",
+    5
+   ],
+   "jalsa": [
+    "P2",
+    6
+   ],
+   "tash": [
+    "P2",
+    7
+   ],
+   "salam_away": [
+    "P2",
+    8
+   ],
+   "salam_toward": [
+    "P2",
+    9
+   ],
+   "dua": [
+    "P2",
     10
    ]
   }
