@@ -38,3 +38,8 @@ constant:                       # что НЕ меняется между сер
   - постоянные герои и их одежда
   - шариатские рамки и правила реализма
   - структура серии: хадис → история → итог
+
+# 08.12 владелец: «не однотипный фон — менять по сценарию; богатый мультфильм»
+backgrounds_by_script: "в сценарии кадр задаёт place (street/square/market/mosque/mosque_inside/mosque_wudu/home/courtyard/house_front/garden/nature/farm/school/shop/rooftop) и time (day/evening/night/morning/rain), можно surface (sand/grass/cobble/stone/carpet/floor/tile) и scene (одна сцена = один фон). Движок сам выбирает фон по тегам (bg/tags.json): в серии не повторяет фон для разных сцен, между сериями берёт реже использованные (bg/usage.json)."
+auto_details: "в каждом кадре 1–2 предмета по краям (деревья, скамьи, фонари, горшки, животные) — подходящие к месту, на полу, не перекрывают героев, набор меняется от кадра к кадру (auto_decor). Отключить: decor: 0."
+new_bg_needs: "новый фон → теги в bg/tags.json и разметка пола в bg/floor.json (агент смотрит картинку) до первого использования"

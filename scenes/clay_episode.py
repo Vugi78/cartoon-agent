@@ -174,6 +174,65 @@ def expand_salah(S):
             if len(fol) >= 2 and not all(ahead(a) for a in fol): errs.append(f"кадр {sh.get('id')}: последователи должны стоять позади имама")
     return errs
 
+TAGS = json.load(open('agent/assets/clay/bg/tags.json'))['bg'] if os.path.exists('agent/assets/clay/bg/tags.json') else {}
+USAGE_F = 'agent/assets/clay/bg/usage.json'
+
+def choose_bg(S, EP):
+    """Фон по сценарию, а не один и тот же: кадр задаёт place/time (и по желанию ground) вместо bg.
+    Одна сцена (shot.scene) — один фон (непрерывность); разные сцены одного места — разные фоны;
+    между сериями берётся тот, что использовался реже (usage.json)."""
+    use = json.load(open(USAGE_F)) if os.path.exists(USAGE_F) else {}
+    scene_bg, in_ep, notes = {}, {}, []
+    for k, sh in enumerate(S['shots']):
+        if sh.get('bg'): continue
+        key = sh.get('scene', f"_{k}")
+        if key in scene_bg: sh['bg'] = scene_bg[key]; continue
+        cand = [n for n, g in TAGS.items() if g['place'] == sh.get('place') and (not sh.get('time') or g['time'] == sh['time'])
+                and (not sh.get('surface') or g['ground'] == sh['surface']) and os.path.exists(f'agent/assets/clay/bg/bg_{n}.jpg')]
+        if not cand:
+            cand = [n for n, g in TAGS.items() if g['place'] == sh.get('place') and (not sh.get('time') or g['time'] == sh['time']) and os.path.exists(f'agent/assets/clay/bg/bg_{n}.jpg')]
+        if not cand:                                  # нужного времени суток нет — любое время, но сообщить
+            cand = [n for n, g in TAGS.items() if g['place'] == sh.get('place') and os.path.exists(f'agent/assets/clay/bg/bg_{n}.jpg')]
+        if not cand: notes.append(f"кадр {sh.get('id')}: ОШИБКА — нет фона для места «{sh.get('place')}» (нужно заказать)"); continue
+        cand.sort(key=lambda n: (in_ep.get(n, 0), (not sh.get('time') and TAGS[n]['time'] != 'day'), use.get(n, 0), (hash(EP + n) % 97)))    # не повторяться в серии, затем реже всего
+        n = cand[0]; in_ep[n] = in_ep.get(n, 0) + 1; scene_bg[key] = sh['bg'] = f'agent/assets/clay/bg/bg_{n}.jpg'
+        notes.append(f"кадр {sh.get('id')}: фон «{n}» ({sh.get('place')}, {sh.get('time', 'любое время')})")
+    return notes, use
+
+# предметы-украшения: лист, номер, высота (доля кадра), можно ли снаружи/внутри
+ITEMS = {'street': [('props_street', 1, .12), ('props_street', 3, .40), ('props_street', 5, .14), ('props_street', 6, .25), ('props_street', 4, .20),
+                    ('props_nature', 4, .16), ('props_town', 9, .08), ('props_town', 10, .08), ('props_town', 4, .10), ('nature_trees', 9, .14)],
+         'nature': [('props_nature', 1, .55), ('props_nature', 2, .45), ('props_nature', 3, .55), ('props_nature', 4, .16), ('props_nature', 5, .10),
+                    ('props_nature', 9, .25), ('props_nature', 10, .40), ('props_street', 7, .12), ('props_street', 8, .18), ('nature_trees', 4, .18)],
+         'home': [('props_town', 4, .10), ('props_town', 3, .12), ('props_town', 9, .08), ('nature_trees', 9, .14)]}
+OUTER = {'street': 'street', 'square': 'street', 'market': 'street', 'house_front': 'street', 'shop': 'street', 'courtyard': 'street', 'mosque': 'street',
+         'nature': 'nature', 'garden': 'nature', 'farm': 'nature', 'school': 'street', 'rooftop': 'street', 'home': 'home'}
+
+def auto_decor(S, EP):
+    """Каждый кадр немного разный: 1–2 предмета (дерево, скамья, фонарь, горшки, кошка…) по краям кадра,
+    подходящие к месту, на полу, не перекрывая героев; набор меняется от кадра к кадру и от серии к серии."""
+    notes = []
+    for k, sh in enumerate(S['shots']):
+        if sh.get('decor') == 0 or sh.get('props'): continue
+        nm = os.path.basename(sh['bg'])[3:-4]; g = TAGS.get(nm, {}); kind = OUTER.get(g.get('place'))
+        if not kind or g.get('place') in ('mosque_inside',): continue
+        top = floor_from_notes(sh['bg'])
+        if top is None: continue
+        busy = [x for a in sh.get('actors', []) for x in actor_xs(a)]
+        pool = ITEMS[kind]; rng = np.random.default_rng(abs(hash(EP + str(sh.get('scene', k)))) % (2 ** 32))
+        chosen = []
+        for side in ((.04, .14), (.86, .96)):
+            if len(chosen) >= sh.get('decor', 2): break
+            x = float(rng.uniform(*side))
+            if any(abs(x - b) < .16 for b in busy): continue
+            sheet, i, h = pool[int(rng.integers(len(pool)))]
+            gy = sh.get('ground', .84) + .03                  # чуть ближе к камере, чем герои — стоит на полу перед фоном
+            if not os.path.exists(f'agent/assets/clay/bg/bg_{sheet}.jpg') or not ground_ok(top, x, min(gy, .97)): continue
+            chosen.append({'sheet': sheet, 'i': i, 'x': round(x, 3), 'h': h, 'front': True})
+        if chosen:
+            sh['props'] = chosen; notes.append(f"кадр {sh.get('id')}: украшения {[c['sheet'] + str(c['i']) for c in chosen]}")
+    return notes
+
 def qa(S):
     """Проверка до рендера: поза с впечатанной дверью/стеной/ступенькой — только у такого же предмета на фоне
     (shot.anchors: [{"kind":"door","x":0.5}]), иначе ошибка. Крупные планы B/E — только в shot.closeup."""
@@ -299,7 +358,10 @@ _pc = {}
 def prop_sprite(sheet, i, h):
     if (sheet, i) not in _pc:
         img = np.asarray(Image.open(f'agent/assets/clay/bg/bg_{sheet}.jpg').convert('RGB'))
-        for j, (x0, y0, x1, y1) in enumerate(panels(img)):
+        if sheet in ('props_street', 'props_nature'):         # зелёные листы предметов: каждый предмет отдельно
+            from cut_sheet import best_items
+            for j, s in enumerate(best_items(img)): _pc[(sheet, j + 1)] = s
+        for j, (x0, y0, x1, y1) in enumerate(panels(img) if sheet not in ('props_street', 'props_nature') else []):
             s = cut(img[y0 + 14:y1 - 14, x0 + 14:x1 - 14])
             if s: _pc[(sheet, j + 1)] = s
     s = _pc[(sheet, i)]; k = h * H / s.height
@@ -411,9 +473,12 @@ def render(EP):
     global DUR, AUD, JIT
     JIT = []
     D = f'episodes/{EP}'; S = json.load(open(f'{D}/script.json'))
-    SE = expand_salah(S)
+    BN, USE = choose_bg(S, EP)
+    for n in BN: print('фон:', n)
+    SE = expand_salah(S) + [n for n in BN if 'ОШИБКА' in n]
     GN = fix_ground(S)
     for n in GN: print('земля:', n)
+    for n in auto_decor(S, EP): print('детали:', n)
     E = SE + qa(S) + [n for n in GN if 'ОШИБКА' in n]
     if E: print('ОШИБКИ ПРОВЕРКИ (рендер остановлен):\n' + '\n'.join(E)); sys.exit(1)
     DUR = json.load(open(f'{D}/tts/durations.json')) if os.path.exists(f'{D}/tts/durations.json') else {}; AUD = []
@@ -469,7 +534,8 @@ def render(EP):
             birds(fr, t + T0, sh.get('birds', 2))
             for pr in sh.get('props', []):          # предметы из листов (корзина, кувшин…) — стоят на земле
                 ps = prop_sprite(pr['sheet'], pr['i'], pr.get('h', .12))
-                fr.alpha_composite(ps, (int(pr['x'] * W - ps.width / 2), int(ground - ps.height)))
+                gy = ground + (.03 * H if pr.get('front') else 0)
+                fr.alpha_composite(ps, (int(pr['x'] * W - ps.width / 2), int(gy - ps.height)))
             rects = []
             for i, a in enumerate(sorted(sh.get('actors', []), key=lambda a: a.get('z', 0))):
                 a['_open'] = None
@@ -504,6 +570,9 @@ def render(EP):
         fl += ''.join(f'[a{i}]' for i in range(len(parts))) + f'amix=inputs={len(parts)}:normalize=0,apad[a]'
         subprocess.run(cmd + ['-filter_complex', fl, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', out], check=True)
     else: os.replace(f'output/{EP}/clip.mp4', out)
+    for sh in S['shots']:                              # учёт: какие фоны уже были — в следующих сериях берутся другие
+        n = os.path.basename(sh['bg'])[3:-4]; USE[n] = USE.get(n, 0) + 1
+    json.dump(USE, open(USAGE_F, 'w'), ensure_ascii=False, indent=1)
     print(out, round(T0, 1), 's')
 
 if __name__ == '__main__':

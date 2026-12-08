@@ -85,5 +85,5 @@
 - W (10): ходьба вправо по кадрам (1–8), стоит боком (9), бег (10)
 - X (10): несёт корзину, даёт тарелку, принимает, ест лепёшку, пьёт, сидит на подушке, сидит на табурете, спит, стучит в дверь, дуа
 
-## Фоны (31): bedroom_night, courtyard_day, courtyard_evening, courtyard_sunset, crossroad, desert_road, family_house, field_morning, garden, halima_door, halima_door_evening, kitchen, living_room, madrasa, market, market_evening, mosque_evening, mosque_inside, mosque_outside, palm_grove, palm_grove_evening, poor_room, prayer_room, rooftop_night, sheep_pen, street_day, street_evening, street_night, street_rain, timur_gate, well_square
-## Предметы: nature_sky, nature_trees, props_town
+## Фоны (55): bakery_front, bazaar_covered, bedroom_night, courtyard_day, courtyard_evening, courtyard_grass2, courtyard_sunset, crossroad, desert_camp, desert_road, dining_floor, family_house, field_morning, garden, halima_door, halima_door_evening, hill_road, house_room_day, kitchen, living_room, madrasa, market, market_evening, market_night, mosque_big, mosque_big_night, mosque_courtyard, mosque_evening, mosque_inside, mosque_outside, oasis, orchard, palm_grove, palm_grove_evening, poor_room, prayer_room, riverbank, rooftop_night, school_yard, sheep_pen, square_cobble, square_evening, street_cobble, street_cobble_evening, street_day, street_evening, street_grass, street_lanterns_night, street_night, street_rain, street_sand, timur_gate, town_gate, well_square, wudu_area
+## Предметы: nature_sky, nature_trees, props_nature, props_street, props_town

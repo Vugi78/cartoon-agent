@@ -209,5 +209,156 @@
    0.03,
    0.96
   ]
+ },
+ "street_cobble": {
+  "y": 0.72
+ },
+ "street_sand": {
+  "y": 0.64
+ },
+ "street_grass": {
+  "y": 0.66,
+  "block": [
+   [
+    0,
+    0.15,
+    0.86
+   ],
+   [
+    0.85,
+    1,
+    0.86
+   ]
+  ]
+ },
+ "square_cobble": {
+  "y": 0.64
+ },
+ "town_gate": {
+  "y": 0.68,
+  "block": [
+   [
+    0.78,
+    0.9,
+    0.92
+   ]
+  ]
+ },
+ "mosque_big": {
+  "y": 0.68,
+  "block": [
+   [
+    0,
+    0.08,
+    0.86
+   ],
+   [
+    0.92,
+    1,
+    0.86
+   ]
+  ]
+ },
+ "mosque_courtyard": {
+  "y": 0.7,
+  "block": [
+   [
+    0,
+    0.13,
+    0.8
+   ]
+  ]
+ },
+ "wudu_area": {
+  "y": 0.72
+ },
+ "bazaar_covered": {
+  "y": 0.7,
+  "block": [
+   [
+    0,
+    0.13,
+    0.95
+   ],
+   [
+    0.78,
+    1,
+    0.95
+   ]
+  ]
+ },
+ "bakery_front": {
+  "y": 0.7,
+  "block": [
+   [
+    0,
+    0.17,
+    0.84
+   ]
+  ]
+ },
+ "orchard": {
+  "y": 0.68
+ },
+ "riverbank": {
+  "y": 0.72,
+  "block": [
+   [
+    0,
+    0.45,
+    0.74
+   ]
+  ]
+ },
+ "oasis": {
+  "y": 0.72,
+  "block": [
+   [
+    0.3,
+    0.75,
+    0.74
+   ]
+  ]
+ },
+ "desert_camp": {
+  "y": 0.64
+ },
+ "hill_road": {
+  "y": 0.68
+ },
+ "house_room_day": {
+  "y": 0.72,
+  "block": [
+   [
+    0.85,
+    1,
+    0.8
+   ]
+  ]
+ },
+ "dining_floor": {
+  "y": 0.7,
+  "block": [
+   [
+    0.22,
+    0.72,
+    0.95
+   ]
+  ]
+ },
+ "school_yard": {
+  "y": 0.66
+ },
+ "street_cobble_evening": {
+  "y": 0.7
+ },
+ "square_evening": {
+  "y": 0.68
+ },
+ "street_lanterns_night": {
+  "y": 0.76
+ },
+ "mosque_big_night": {
+  "y": 0.7
  }
 }

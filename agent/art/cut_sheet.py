@@ -91,3 +91,41 @@ if __name__ == '__main__':
         m = 10; s = cut(img[y0 + m:y1 - m, x0 + m:x1 - m])
         if s: s.save(f'{out}/{pre}_{i + 1:02d}.png')
     print(src, '->', out)
+
+
+def items(img, n_rows=2):
+    """Предметы на зелёном листе, даже если Leonardo не провёл белые линии между ними:
+    каждый отдельный предмет = связное пятно не-зелёного; порядок — по рядам, слева направо (как номера в заказе)."""
+    import numpy as np, cv2
+    g = img.astype(int); r, gr, b = g[..., 0], g[..., 1], g[..., 2]
+    green = (gr > 150) & (gr > r + 50) & (gr > b + 50); white = (g.min(-1) > 200) & (g.max(-1) - g.min(-1) < 30)
+    m = (~green & ~white).astype(np.uint8)
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    k, lab, st, cen = cv2.connectedComponentsWithStats(m)
+    H, W = m.shape; out = []
+    for j in range(1, k):
+        x, y, w, h, a = st[j]
+        if a < H * W * .004 or w > W * (.45 if n_rows > 1 else .99): continue
+        out.append((int(cen[j][1] > H / n_rows), x, (x, y, x + w, y + h), lab == j))
+    out.sort(key=lambda t: (t[0], t[1])); res = []
+    for _, _, (x0, y0, x1, y1), msk in out:
+        rgba = np.dstack([img, (msk * 255).astype(np.uint8)])[y0:y1, x0:x1]
+        from PIL import Image
+        res.append(Image.fromarray(rgba, 'RGBA'))
+    return res
+
+
+def all_items(img):
+    """Сначала ячейки по белым линиям, внутри ячейки — отдельные предметы (если два предмета попали в одну ячейку)."""
+    out = []
+    for (x0, y0, x1, y1) in panels(img):
+        out += items(img[y0 + 8:y1 - 8, x0 + 8:x1 - 8], n_rows=1)
+    return out
+
+
+def best_items(img, expect=10):
+    """Пробует оба способа и берёт тот, что дал ровно заказанное число предметов (иначе — ближайшее, не больше)."""
+    a, b = items(img), all_items(img)
+    for r in (a, b):
+        if len(r) == expect: return r
+    return min((r for r in (a, b) if len(r) <= expect), key=lambda r: expect - len(r), default=a)

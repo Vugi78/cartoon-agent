@@ -1,0 +1,335 @@
+{
+ "_": "теги фонов: место/время/земля/внутри — по ним агент сам выбирает и чередует фоны (clay_episode.choose_bg)",
+ "bg": {
+  "street_day": {
+   "place": "street",
+   "time": "day",
+   "ground": "sand",
+   "inside": false
+  },
+  "street_evening": {
+   "place": "street",
+   "time": "evening",
+   "ground": "sand",
+   "inside": false
+  },
+  "street_night": {
+   "place": "street",
+   "time": "night",
+   "ground": "sand",
+   "inside": false
+  },
+  "street_rain": {
+   "place": "street",
+   "time": "rain",
+   "ground": "sand",
+   "inside": false
+  },
+  "courtyard_day": {
+   "place": "courtyard",
+   "time": "day",
+   "ground": "stone",
+   "inside": false
+  },
+  "courtyard_evening": {
+   "place": "courtyard",
+   "time": "evening",
+   "ground": "stone",
+   "inside": false
+  },
+  "courtyard_sunset": {
+   "place": "courtyard",
+   "time": "evening",
+   "ground": "stone",
+   "inside": false
+  },
+  "halima_door": {
+   "place": "house_front",
+   "time": "day",
+   "ground": "sand",
+   "inside": false
+  },
+  "halima_door_evening": {
+   "place": "house_front",
+   "time": "evening",
+   "ground": "sand",
+   "inside": false
+  },
+  "family_house": {
+   "place": "house_front",
+   "time": "day",
+   "ground": "sand",
+   "inside": false
+  },
+  "timur_gate": {
+   "place": "house_front",
+   "time": "day",
+   "ground": "sand",
+   "inside": false
+  },
+  "kitchen": {
+   "place": "home",
+   "time": "day",
+   "ground": "floor",
+   "inside": true
+  },
+  "living_room": {
+   "place": "home",
+   "time": "day",
+   "ground": "carpet",
+   "inside": true
+  },
+  "bedroom_night": {
+   "place": "home",
+   "time": "night",
+   "ground": "floor",
+   "inside": true
+  },
+  "poor_room": {
+   "place": "home",
+   "time": "day",
+   "ground": "floor",
+   "inside": true
+  },
+  "prayer_room": {
+   "place": "home",
+   "time": "evening",
+   "ground": "carpet",
+   "inside": true
+  },
+  "market": {
+   "place": "market",
+   "time": "day",
+   "ground": "stone",
+   "inside": false
+  },
+  "market_evening": {
+   "place": "market",
+   "time": "evening",
+   "ground": "stone",
+   "inside": false
+  },
+  "mosque_outside": {
+   "place": "mosque",
+   "time": "day",
+   "ground": "stone",
+   "inside": false
+  },
+  "mosque_evening": {
+   "place": "mosque",
+   "time": "evening",
+   "ground": "stone",
+   "inside": false
+  },
+  "mosque_inside": {
+   "place": "mosque_inside",
+   "time": "day",
+   "ground": "carpet",
+   "inside": true
+  },
+  "palm_grove": {
+   "place": "nature",
+   "time": "day",
+   "ground": "sand",
+   "inside": false
+  },
+  "palm_grove_evening": {
+   "place": "nature",
+   "time": "evening",
+   "ground": "sand",
+   "inside": false
+  },
+  "desert_road": {
+   "place": "nature",
+   "time": "day",
+   "ground": "sand",
+   "inside": false
+  },
+  "field_morning": {
+   "place": "nature",
+   "time": "morning",
+   "ground": "grass",
+   "inside": false
+  },
+  "garden": {
+   "place": "garden",
+   "time": "day",
+   "ground": "grass",
+   "inside": false
+  },
+  "sheep_pen": {
+   "place": "farm",
+   "time": "day",
+   "ground": "sand",
+   "inside": false
+  },
+  "crossroad": {
+   "place": "street",
+   "time": "day",
+   "ground": "stone",
+   "inside": false
+  },
+  "well_square": {
+   "place": "square",
+   "time": "day",
+   "ground": "stone",
+   "inside": false
+  },
+  "madrasa": {
+   "place": "school",
+   "time": "day",
+   "ground": "floor",
+   "inside": true
+  },
+  "rooftop_night": {
+   "place": "rooftop",
+   "time": "night",
+   "ground": "stone",
+   "inside": false
+  },
+  "street_cobble": {
+   "place": "street",
+   "time": "day",
+   "ground": "cobble",
+   "inside": false
+  },
+  "street_sand": {
+   "place": "street",
+   "time": "day",
+   "ground": "sand",
+   "inside": false
+  },
+  "street_grass": {
+   "place": "street",
+   "time": "day",
+   "ground": "grass",
+   "inside": false
+  },
+  "square_cobble": {
+   "place": "square",
+   "time": "day",
+   "ground": "cobble",
+   "inside": false
+  },
+  "town_gate": {
+   "place": "street",
+   "time": "day",
+   "ground": "sand",
+   "inside": false
+  },
+  "mosque_big": {
+   "place": "mosque",
+   "time": "day",
+   "ground": "stone",
+   "inside": false
+  },
+  "mosque_courtyard": {
+   "place": "mosque",
+   "time": "day",
+   "ground": "stone",
+   "inside": false
+  },
+  "wudu_area": {
+   "place": "mosque_wudu",
+   "time": "day",
+   "ground": "tile",
+   "inside": false
+  },
+  "bazaar_covered": {
+   "place": "market",
+   "time": "day",
+   "ground": "stone",
+   "inside": false
+  },
+  "bakery_front": {
+   "place": "shop",
+   "time": "day",
+   "ground": "cobble",
+   "inside": false
+  },
+  "orchard": {
+   "place": "garden",
+   "time": "day",
+   "ground": "grass",
+   "inside": false
+  },
+  "riverbank": {
+   "place": "nature",
+   "time": "day",
+   "ground": "grass",
+   "inside": false
+  },
+  "oasis": {
+   "place": "nature",
+   "time": "day",
+   "ground": "sand",
+   "inside": false
+  },
+  "desert_camp": {
+   "place": "nature",
+   "time": "day",
+   "ground": "sand",
+   "inside": false
+  },
+  "hill_road": {
+   "place": "nature",
+   "time": "day",
+   "ground": "grass",
+   "inside": false
+  },
+  "house_room_day": {
+   "place": "home",
+   "time": "day",
+   "ground": "floor",
+   "inside": true
+  },
+  "dining_floor": {
+   "place": "home",
+   "time": "day",
+   "ground": "carpet",
+   "inside": true
+  },
+  "school_yard": {
+   "place": "school",
+   "time": "day",
+   "ground": "sand",
+   "inside": false
+  },
+  "street_cobble_evening": {
+   "place": "street",
+   "time": "evening",
+   "ground": "cobble",
+   "inside": false
+  },
+  "square_evening": {
+   "place": "square",
+   "time": "evening",
+   "ground": "cobble",
+   "inside": false
+  },
+  "street_lanterns_night": {
+   "place": "street",
+   "time": "night",
+   "ground": "cobble",
+   "inside": false
+  },
+  "mosque_big_night": {
+   "place": "mosque",
+   "time": "night",
+   "ground": "stone",
+   "inside": false
+  },
+  "market_night": {
+   "place": "market",
+   "time": "night",
+   "ground": "stone",
+   "inside": false
+  },
+  "courtyard_grass2": {
+   "place": "courtyard",
+   "time": "day",
+   "ground": "grass",
+   "inside": false
+  }
+ }
+}
