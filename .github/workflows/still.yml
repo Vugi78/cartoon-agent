@@ -27,8 +27,8 @@ jobs:
         with:
           name: video
           path: output/${{ env.EP }}/${{ env.EP }}.mp4
-      - name: В ветку previews
+      - name: В ветку video-<серия>
         run: |
-          cp output/$EP/$EP.mp4 /tmp/v.mp4; git fetch -q origin previews && git checkout -q previews || git checkout -q --orphan previews
-          mkdir -p $EP; cp /tmp/v.mp4 $EP/$EP.mp4
-          git add $EP && git -c user.name=bot -c user.email=bot@localhost commit -qm "video $EP" && git push -q origin previews
+          cp output/$EP/$EP.mp4 /tmp/v.mp4; git checkout -q --orphan vtmp; git rm -rqf . ; rm -rf output
+          cp /tmp/v.mp4 $EP.mp4; git add -f $EP.mp4
+          git -c user.name=bot -c user.email=bot@localhost commit -qm "video $EP" && git push -qf origin vtmp:video-$EP
