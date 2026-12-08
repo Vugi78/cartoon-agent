@@ -11,7 +11,7 @@ from cut_sheet import panels, cut
 
 W, H, FPS = 1920, 1080, 24
 LIB = 'agent/assets/clay/libg'
-HEIGHT = {'yusuf': .40, 'maryam': .37, 'timur': .40, 'amina': .52, 'ahmad': .56, 'mahmud': .54, 'halima': .50}
+HEIGHT = {'yusuf': .50, 'maryam': .47, 'timur': .50, 'amina': .64, 'ahmad': .68, 'mahmud': .66, 'halima': .62}
 STAND = {'W': range(1, 10), 'T': range(1, 11), 'X': range(1, 6), 'D': [1, 2, 3, 4, 5, 10], 'P': [2, 7, 8, 10], 'E': range(1, 11)}
 WALK = {'W': list(range(1, 9))}
 # кадры ходьбы по листам W (шаг/проход чередуются) и поза «стоит боком»; лист проверен глазами 08.12
@@ -24,7 +24,7 @@ def sprite(hero, sheet, i):
     if k not in _cache:
         img = np.asarray(Image.open(f'{LIB}/{hero}_{sheet}.jpg').convert('RGB'))
         for j, (x0, y0, x1, y1) in enumerate(panels(img)):
-            s = cut(img[y0 + 10:y1 - 10, x0 + 10:x1 - 10])
+            s = cut(img[y0 + 14:y1 - 14, x0 + 14:x1 - 14])
             if s: _cache[(hero, sheet, j + 1)] = s
         if (hero, sheet) not in _scale:              # масштаб листа: по стоящим позам
             hs = [_cache[(hero, sheet, j)].height for j in STAND.get(sheet, []) if (hero, sheet, j) in _cache]
@@ -70,9 +70,15 @@ def actor_frame(a, t):
         elif kind == 'talk':                       # ["talk",t0,t1,"T"] — рот открыт/закрыт
             base = act[4] if len(act) > 4 else 1
             img = ('T', base + (1 if (int(t * 7) % 2 and t <= t1) else 0))
+        elif kind == 'carry':                      # ["carry",t0,t1,x_from,x_to,"P",2] — несёт: поза листа + шаг-покачивание
+            x0, x1 = act[3], act[4]; flip = x1 < x0; x = x0 + (x1 - x0) * q if t <= t1 else x1
+            img = (act[5], act[6]); a['_bob'] = abs(math.sin((t - t0) * 6)) * .006 if t <= t1 else 0
         elif kind == 'face':                       # ["face",t0,t1,"left"/"right"]
             flip = act[3] == 'left'
     if img is None: img = ('T', 1)
+    if a.get('_talk') and img[0] == 'T':           # говорит: рот открыт/закрыт по слогам
+        base = img[1] if img[1] % 2 else img[1] - 1
+        img = ('T', base + (int(t * 7.5) % 2))
     s = place(hero, img[0], img[1], flip)
     return s, x
 
@@ -109,16 +115,28 @@ def subtitle(fr, who, text):
     for r in rows: d.text(((W - d.textlength(r, font=FONT)) / 2, y), r, font=FONT, fill='white'); y += 62
 
 def render(EP):
+    global DUR, AUD
     D = f'episodes/{EP}'; S = json.load(open(f'{D}/script.json'))
+    DUR = json.load(open(f'{D}/tts/durations.json')) if os.path.exists(f'{D}/tts/durations.json') else {}; AUD = []
     os.makedirs(f'output/{EP}', exist_ok=True)
     ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
                            '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-pix_fmt', 'yuv420p', f'output/{EP}/clip.mp4'], stdin=subprocess.PIPE)
     T0 = 0
+    for sh in S['shots']:
+        if sh.get('lines'):                         # реплики: длительность по озвучке, субтитры по времени
+                lt, subs = sh.get('start', .4), []
+                for i, (who, text) in enumerate(sh['lines']):
+                    dd = DUR.get(f"{sh['id']}_{i}", max(1.5, len(text) / 14)); subs.append((lt, dd, who, text)); AUD.append((T0 + lt, f"{D}/tts/{sh['id']}_{i}.wav")); lt += dd + .35
+                sh['subs'] = subs; sh['dur'] = max(sh.get('dur', 0), lt + .3)
+        T0 += sh['dur']
+    TOTAL = T0
+    T0 = 0; LAST = None
     for k, sh in enumerate(S['shots']):
         bg = Image.open(sh['bg']).convert('RGB'); s_ = max(W * 1.06 / bg.width, H * 1.06 / bg.height)
         bg = bg.resize((int(bg.width * s_), int(bg.height * s_)), Image.LANCZOS)
         tint = np.asarray(bg.resize((32, 18))).reshape(-1, 3).mean(0); tint = (tint / tint.mean()) ** .35 * (tint.mean() / 150) ** .25
-        ground = sh.get('ground', .93) * H; dur = sh['dur']; n = int(dur * FPS)
+        ground = sh.get('ground', .93) * H
+        dur = sh['dur']; n = int(dur * FPS)
         for f in range(n):
             t = f / FPS; e = t / dur
             ox = (bg.width - W) * (.3 + .4 * e) if sh.get('pan', 1) else (bg.width - W) / 2
@@ -126,19 +144,30 @@ def render(EP):
             if sh.get('clouds', 1): clouds(fr, t + T0, k)
             birds(fr, t + T0, sh.get('birds', 2))
             for i, a in enumerate(sorted(sh.get('actors', []), key=lambda a: a.get('z', 0))):
+                a['_talk'] = any(lt <= t <= lt + ld for (lt, ld, who, _) in sh.get('subs', []) if who == a.get('who'))
                 s, x = actor_frame(a, t)
                 s = breathe(s, t, i * 1.7)
                 arr = np.asarray(s).astype(np.float32); arr[..., :3] = np.clip(arr[..., :3] * tint, 0, 255); s = Image.fromarray(arr.astype(np.uint8), 'RGBA')
                 s = wind_warp(s, t + i, sh.get('wind', 1) * 3.0)
-                fr.alpha_composite(s, (int(x * W - s.width / 2), int(ground - s.height + a.get('dy', 0) * H)))
+                fr.alpha_composite(s, (int(x * W - s.width / 2), int(ground - s.height + (a.get('dy', 0) - a.get('_bob', 0)) * H)))
             dust(fr, t + T0, k + 7)
             for (lt, ld, who, text) in sh.get('subs', []):
                 if lt <= t <= lt + ld: subtitle(fr, who, text)
             if t < .4 and k == 0: fr = Image.blend(Image.new('RGBA', fr.size, 'black'), fr, t / .4)
+            if k > 0 and t < .4 and LAST is not None: fr = Image.blend(LAST, fr, t / .4)   # мягкая смена кадра
+            if T0 + t > TOTAL - .6: fr = Image.blend(fr, Image.new('RGBA', fr.size, 'black'), min(1, (T0 + t - TOTAL + .6) / .6))
             ff.stdin.write(fr.convert('RGB').tobytes())
+            if f == n - 1: LAST = fr
         T0 += dur
     ff.stdin.close(); ff.wait()
-    os.replace(f'output/{EP}/clip.mp4', f'output/{EP}/{EP}.mp4'); print(f'output/{EP}/{EP}.mp4', T0, 's')
+    out = f'output/{EP}/{EP}.mp4'; parts = [(lt, w) for lt, w in AUD if os.path.exists(w)]
+    if parts:
+        cmd = ['ffmpeg', '-y', '-loglevel', 'error', '-i', f'output/{EP}/clip.mp4'] + sum([['-i', w] for _, w in parts], [])
+        fl = ''.join(f'[{i+1}:a]adelay={int(lt*1000)}|{int(lt*1000)}[a{i}];' for i, (lt, _) in enumerate(parts))
+        fl += ''.join(f'[a{i}]' for i in range(len(parts))) + f'amix=inputs={len(parts)}:normalize=0,apad[a]'
+        subprocess.run(cmd + ['-filter_complex', fl, '-map', '0:v', '-map', '[a]', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', out], check=True)
+    else: os.replace(f'output/{EP}/clip.mp4', out)
+    print(out, round(T0, 1), 's')
 
 if __name__ == '__main__':
     render(sys.argv[1])

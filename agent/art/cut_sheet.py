@@ -54,11 +54,13 @@ def finish(p, fg, h, w):
     # номер панели: маленькие компоненты в верхнем левом углу
     n2, cc2, st, _ = cv2.connectedComponentsWithStats(fg, 8)
     keep = np.zeros_like(fg)
-    big = max(range(1, n2), key=lambda i: st[i, 4]) if n2 > 1 else 0
+    if n2 <= 1: return None
+    big = max(range(1, n2), key=lambda i: st[i, 4]); bx, by, bw, bh, ba = st[big]
     for i in range(1, n2):
         x, y, ww, hh, a = st[i]
-        if a < 0.004 * h * w and x < w * .2 and y < h * .2: continue      # цифра
-        if a < 0.0008 * h * w: continue                                    # мусор
+        inter = not (x > bx + bw or x + ww < bx or y > by + bh or y + hh < by)
+        thin = ww < 6 or hh < 6 or ww / max(hh, 1) > 12 or hh / max(ww, 1) > 12   # линии сетки
+        if i != big and (thin or a < .02 * ba or (not inter and a < .25 * ba)): continue   # цифры, линии, мусор
         keep[cc2 == i] = 1
     keep = cv2.morphologyEx(keep, cv2.MORPH_CLOSE, np.ones((3, 3), np.uint8))
     a = cv2.GaussianBlur(keep.astype(np.float32), (3, 3), 0)               # мягкий край

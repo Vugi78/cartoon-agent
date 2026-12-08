@@ -1,0 +1,33 @@
+# Пластилиновый мультфильм: озвучка (если нет) → сборка движком clay_episode → видео в ветку video-<серия>
+name: clay
+on:
+  push:
+    branches: [main]
+    paths: ['episodes/sosed30/script.json', 'scenes/clay_episode.py', '.github/workflows/clay.yml']
+  workflow_dispatch:
+    inputs: {ep: {description: 'серия', default: sosed30}}
+permissions: {contents: write}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env: {EP: "${{ inputs.ep || 'sosed30' }}"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/cache@v4
+        with: {path: "~/.cache/huggingface\n~/.cache/torch", key: tts-models-v1}
+      - run: sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null && pip install -q pillow numpy soundfile opencv-python-headless
+      - name: Озвучка
+        run: test -f episodes/$EP/tts/durations.json || { pip install -q chatterbox-tts omegaconf && python3 agent/voice/ep_voices.py $EP; }
+      - run: python3 scenes/clay_episode.py $EP
+      - uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: output/${{ env.EP }}/${{ env.EP }}.mp4
+      - name: В ветку video-<серия>
+        run: |
+          cp output/$EP/$EP.mp4 /tmp/v.mp4; git checkout -q --orphan vtmp; git rm -rqf . ; rm -rf output
+          cp /tmp/v.mp4 $EP.mp4; git add -f $EP.mp4
+          git -c user.name=bot -c user.email=bot@localhost commit -qm "video $EP" && git push -qf origin vtmp:video-$EP
