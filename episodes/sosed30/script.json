@@ -1,28 +1,322 @@
-{"title":"Помоги соседу","approved":false,
-"hadith":"Сахих аль-Бухари 6019",
-"shots":[
-{"id":"01","bg":"agent/assets/clay/bg/bg_street_day.jpg","dur":5,"ground":0.86,"birds":3,
- "lines":[["Рассказчик","Бабушка Халима возвращалась с рынка с тяжёлой корзиной."]],
- "actors":[{"hero":"halima","who":"Халима","acts":[["carry",0,3.6,0.12,0.42,"P",2],["seq",3.6,4.4,"P",[3]],["pose",4.4,9,"D",5,"hold"]]}]},
-{"id":"02","bg":"agent/assets/clay/bg/bg_family_house.jpg","dur":3.5,"ground":0.86,
- "lines":[["Рассказчик","Юсуф увидел это из своего двора."]],
- "actors":[{"hero":"yusuf","who":"Юсуф","x":0.45,"acts":[["pose",0,2.2,"T",3],["walk",2.2,3.5,0.45,0.75]]}]},
-{"id":"03","bg":"agent/assets/clay/bg/bg_street_day.jpg","ground":0.86,
- "lines":[["Юсуф","Бабушка Халима, давайте я помогу!"],["Халима","Ой, спасибо, сынок!"]],
- "actors":[{"hero":"yusuf","who":"Юсуф","acts":[["walk",0,1.3,0.12,0.36],["pose",1.3,20,"T",3,"hold"]]},
-           {"hero":"halima","who":"Халима","x":0.6,"acts":[["pose",0,20,"T",5,"hold"]]}]},
-{"id":"04","bg":"agent/assets/clay/bg/bg_crossroad.jpg","ground":0.86,"birds":2,
- "lines":[["Халима","Да благословит тебя Аллах."]],
- "actors":[{"hero":"halima","who":"Халима","acts":[["walk",0,4.5,0.05,0.5]]},
-           {"hero":"yusuf","who":"Юсуф","acts":[["carry",0,4.5,0.17,0.64,"P",2]]}]},
-{"id":"05","bg":"agent/assets/clay/bg/bg_halima_door.jpg","ground":0.86,
- "lines":[["Рассказчик","У своей двери бабушка угостила его инжиром."],["Юсуф","Спасибо, бабушка!"]],
- "actors":[{"hero":"halima","who":"Халима","x":0.42,"acts":[["pose",0,1.2,"T",3],["pose",1.2,20,"X",2,"hold"]]},
-           {"hero":"yusuf","who":"Юсуф","x":0.62,"flip":true,"acts":[["face",0,20,"left"],["pose",0,1.2,"T",3],["pose",1.2,3.8,"X",3],["pose",3.8,20,"T",5,"hold"]]}]},
-{"id":"06","bg":"agent/assets/clay/bg/bg_courtyard_day.jpg","ground":0.87,
- "lines":[["Дедушка","Пророк, мир ему, сказал: кто верует в Аллаха и в Последний день, пусть оказывает почтение своему соседу."]],
- "actors":[{"hero":"mahmud","who":"Дедушка","x":0.38,"acts":[["pose",0,30,"T",3,"hold"]]},
-           {"hero":"yusuf","who":"Юсуф","x":0.6,"acts":[["face",0,30,"left"],["pose",0,30,"T",5,"hold"]]}]},
-{"id":"07","bg":"agent/assets/clay/bg/bg_street_evening.jpg","ground":0.86,"birds":4,"dur":3.5,
- "lines":[["Рассказчик","Помогай соседу — и Аллах поможет тебе."]],"actors":[]}
-]}
+{
+ "title": "Помоги соседу",
+ "approved": false,
+ "hadith": "Сахих аль-Бухари 6019",
+ "shots": [
+  {
+   "id": "01",
+   "bg": "agent/assets/clay/bg/bg_street_day.jpg",
+   "dur": 5,
+   "ground": 0.84,
+   "birds": 3,
+   "lines": [
+    [
+     "Рассказчик",
+     "Бабушка Халима возвращалась с рынка с тяжёлой корзиной."
+    ]
+   ],
+   "actors": [
+    {
+     "hero": "halima",
+     "who": "Халима",
+     "acts": [
+      [
+       "carry",
+       0,
+       3.6,
+       0.12,
+       0.42,
+       "P",
+       2
+      ],
+      [
+       "pose",
+       3.6,
+       9,
+       "X",
+       1,
+       "hold"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "02",
+   "bg": "agent/assets/clay/bg/bg_family_house.jpg",
+   "dur": 3.5,
+   "ground": 0.84,
+   "lines": [
+    [
+     "Рассказчик",
+     "Юсуф увидел это из своего двора."
+    ]
+   ],
+   "actors": [
+    {
+     "hero": "yusuf",
+     "who": "Юсуф",
+     "x": 0.45,
+     "acts": [
+      [
+       "pose",
+       0,
+       2.2,
+       "T",
+       3
+      ],
+      [
+       "walk",
+       2.2,
+       3.5,
+       0.45,
+       0.75
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "03",
+   "bg": "agent/assets/clay/bg/bg_street_day.jpg",
+   "ground": 0.84,
+   "lines": [
+    [
+     "Юсуф",
+     "Бабушка Халима, давайте я помогу!"
+    ],
+    [
+     "Халима",
+     "Ой, спасибо, сынок!"
+    ]
+   ],
+   "actors": [
+    {
+     "hero": "yusuf",
+     "who": "Юсуф",
+     "acts": [
+      [
+       "walk",
+       0,
+       1.3,
+       0.12,
+       0.36
+      ],
+      [
+       "pose",
+       1.3,
+       20,
+       "T",
+       3,
+       "hold"
+      ]
+     ]
+    },
+    {
+     "hero": "halima",
+     "who": "Халима",
+     "x": 0.6,
+     "acts": [
+      [
+       "pose",
+       0,
+       20,
+       "T",
+       5,
+       "hold"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "04",
+   "bg": "agent/assets/clay/bg/bg_crossroad.jpg",
+   "ground": 0.84,
+   "birds": 2,
+   "lines": [
+    [
+     "Халима",
+     "Да благословит тебя Аллах."
+    ]
+   ],
+   "actors": [
+    {
+     "hero": "halima",
+     "who": "Халима",
+     "acts": [
+      [
+       "walk",
+       0,
+       4.5,
+       0.05,
+       0.5
+      ]
+     ]
+    },
+    {
+     "hero": "yusuf",
+     "who": "Юсуф",
+     "acts": [
+      [
+       "carry",
+       0,
+       4.5,
+       0.17,
+       0.64,
+       "P",
+       2
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "05",
+   "bg": "agent/assets/clay/bg/bg_halima_door.jpg",
+   "ground": 0.84,
+   "lines": [
+    [
+     "Рассказчик",
+     "У своей двери бабушка угостила его тёплой лепёшкой."
+    ],
+    [
+     "Юсуф",
+     "Спасибо, бабушка!"
+    ]
+   ],
+   "actors": [
+    {
+     "hero": "halima",
+     "who": "Халима",
+     "x": 0.42,
+     "acts": [
+      [
+       "pose",
+       0,
+       1.2,
+       "T",
+       3
+      ],
+      [
+       "pose",
+       1.2,
+       20,
+       "X",
+       2,
+       "hold"
+      ]
+     ]
+    },
+    {
+     "hero": "yusuf",
+     "who": "Юсуф",
+     "x": 0.62,
+     "flip": true,
+     "acts": [
+      [
+       "face",
+       0,
+       20,
+       "left"
+      ],
+      [
+       "pose",
+       0,
+       1.2,
+       "T",
+       3
+      ],
+      [
+       "pose",
+       1.2,
+       3.8,
+       "X",
+       3
+      ],
+      [
+       "pose",
+       3.8,
+       20,
+       "T",
+       5,
+       "hold"
+      ]
+     ]
+    }
+   ],
+   "props": [
+    {
+     "sheet": "props_town",
+     "i": 5,
+     "x": 0.52,
+     "h": 0.12
+    }
+   ]
+  },
+  {
+   "id": "06",
+   "bg": "agent/assets/clay/bg/bg_courtyard_day.jpg",
+   "ground": 0.82,
+   "lines": [
+    [
+     "Дедушка",
+     "Пророк, мир ему, сказал: кто верует в Аллаха и в Последний день, пусть оказывает почтение своему соседу."
+    ]
+   ],
+   "actors": [
+    {
+     "hero": "mahmud",
+     "who": "Дедушка",
+     "x": 0.4,
+     "acts": [
+      [
+       "pose",
+       0,
+       30,
+       "X",
+       7,
+       "hold"
+      ]
+     ]
+    },
+    {
+     "hero": "yusuf",
+     "who": "Юсуф",
+     "x": 0.62,
+     "flip": true,
+     "acts": [
+      [
+       "face",
+       0,
+       30,
+       "left"
+      ],
+      [
+       "pose",
+       0,
+       30,
+       "X",
+       7,
+       "hold"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "07",
+   "bg": "agent/assets/clay/bg/bg_street_evening.jpg",
+   "ground": 0.84,
+   "birds": 4,
+   "dur": 3.5,
+   "lines": [
+    [
+     "Рассказчик",
+     "Помогай соседу — и Аллах поможет тебе."
+    ]
+   ],
+   "actors": []
+  }
+ ]
+}

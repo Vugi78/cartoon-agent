@@ -11,13 +11,35 @@ from cut_sheet import panels, cut
 
 W, H, FPS = 1920, 1080, 24
 LIB = 'agent/assets/clay/libg'
-HEIGHT = {'yusuf': .50, 'maryam': .47, 'timur': .50, 'amina': .64, 'ahmad': .68, 'mahmud': .66, 'halima': .62}
+HEIGHT = {'yusuf': .44, 'maryam': .41, 'timur': .44, 'amina': .56, 'ahmad': .60, 'mahmud': .58, 'halima': .54}
 STAND = {'W': range(1, 10), 'T': range(1, 11), 'X': range(1, 6), 'D': [1, 2, 3, 4, 5, 10], 'P': [2, 7, 8, 10], 'E': range(1, 11)}
 WALK = {'W': list(range(1, 9))}
 # кадры ходьбы по листам W (шаг/проход чередуются) и поза «стоит боком»; лист проверен глазами 08.12
 WALKMAP = {'yusuf': ([4, 8, 5, 9], 3), 'ahmad': ([3, 6, 4, 7], 6), 'mahmud': ([2, 4, 3, 5, 7, 4], 4), 'timur': ([2, 3, 5, 4, 7, 9], 9),
            'halima': ([5, 8, 6, 9, 7, 8], 9), 'maryam': ([1, 2, 3, 4, 5, 6, 7, 8], 9), 'amina': ([1, 2, 3, 5, 6, 7], 9)}
 _cache, _scale = {}, {}
+PROPS = json.load(open('agent/assets/clay/props.json')) if os.path.exists('agent/assets/clay/props.json') else {}
+
+def qa(S):
+    """Проверка до рендера: поза с впечатанной дверью/стеной/ступенькой — только у такого же предмета на фоне
+    (shot.anchors: [{"kind":"door","x":0.5}]), иначе ошибка. Крупные планы B/E — только в shot.closeup."""
+    errs = []
+    for sh in S['shots']:
+        anchors = sh.get('anchors', [])
+        for a in sh.get('actors', []):
+            for act in a['acts']:
+                poses = []
+                if act[0] in ('pose', 'carry'): poses = [(act[3] if act[0] == 'pose' else act[5], act[4] if act[0] == 'pose' else act[6])]
+                if act[0] == 'seq': poses = [(act[3], i) for i in act[4]]
+                for sht, i in poses:
+                    k = PROPS.get(f"{a['hero']}_{sht}_{i:02d}")
+                    if k:
+                        x = a.get('x', .5) if act[0] != 'carry' else act[4]
+                        if not any(an['kind'] == k and abs(an['x'] - x) < .08 for an in anchors):
+                            errs.append(f"кадр {sh.get('id')}: {a['hero']} поза {sht}{i} содержит «{k}», а на фоне в x={x:.2f} такого нет")
+                    if sht in 'BE' and not sh.get('closeup'):
+                        errs.append(f"кадр {sh.get('id')}: {a['hero']} {sht}{i} — крупный план в общем кадре")
+    return errs
 
 def sprite(hero, sheet, i):
     k = (hero, sheet, i)
@@ -35,6 +57,16 @@ def place(hero, sheet, i, flip=False):
     s = sprite(hero, sheet, i); sc = _scale[(hero, sheet)]
     s = s.resize((max(1, int(s.width * sc)), max(1, int(s.height * sc))), Image.LANCZOS)
     return s.transpose(Image.FLIP_LEFT_RIGHT) if flip else s
+
+_pc = {}
+def prop_sprite(sheet, i, h):
+    if (sheet, i) not in _pc:
+        img = np.asarray(Image.open(f'agent/assets/clay/bg/bg_{sheet}.jpg').convert('RGB'))
+        for j, (x0, y0, x1, y1) in enumerate(panels(img)):
+            s = cut(img[y0 + 14:y1 - 14, x0 + 14:x1 - 14])
+            if s: _pc[(sheet, j + 1)] = s
+    s = _pc[(sheet, i)]; k = h * H / s.height
+    return s.resize((int(s.width * k), int(s.height * k)), Image.LANCZOS)
 
 def wind_warp(s, t, amp):
     """Ветер: нижняя часть (подол, одежда) колышется синусом; верх неподвижен."""
@@ -117,6 +149,8 @@ def subtitle(fr, who, text):
 def render(EP):
     global DUR, AUD
     D = f'episodes/{EP}'; S = json.load(open(f'{D}/script.json'))
+    E = qa(S)
+    if E: print('ОШИБКИ ПРОВЕРКИ (рендер остановлен):\n' + '\n'.join(E)); sys.exit(1)
     DUR = json.load(open(f'{D}/tts/durations.json')) if os.path.exists(f'{D}/tts/durations.json') else {}; AUD = []
     os.makedirs(f'output/{EP}', exist_ok=True)
     ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
@@ -143,6 +177,9 @@ def render(EP):
             fr = bg.crop((int(ox), int((bg.height - H) * .5), int(ox) + W, int((bg.height - H) * .5) + H)).convert('RGBA')
             if sh.get('clouds', 1): clouds(fr, t + T0, k)
             birds(fr, t + T0, sh.get('birds', 2))
+            for pr in sh.get('props', []):          # предметы из листов (корзина, кувшин…) — стоят на земле
+                ps = prop_sprite(pr['sheet'], pr['i'], pr.get('h', .12))
+                fr.alpha_composite(ps, (int(pr['x'] * W - ps.width / 2), int(ground - ps.height)))
             for i, a in enumerate(sorted(sh.get('actors', []), key=lambda a: a.get('z', 0))):
                 a['_talk'] = any(lt <= t <= lt + ld for (lt, ld, who, _) in sh.get('subs', []) if who == a.get('who'))
                 s, x = actor_frame(a, t)
