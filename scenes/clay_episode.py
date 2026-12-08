@@ -12,12 +12,14 @@ from cut_sheet import panels, cut
 W, H, FPS = 1920, 1080, 24
 LIB = 'agent/assets/clay/libg'
 HEIGHT = {'yusuf': .44, 'maryam': .41, 'timur': .44, 'amina': .56, 'ahmad': .60, 'mahmud': .58, 'halima': .54}
-STAND = {'W': range(1, 10), 'T': range(1, 11), 'X': range(1, 6), 'D': [1, 2, 3, 4, 5, 10], 'P': [2, 7, 8, 10], 'E': range(1, 11), 'S': [2, 4]}
+STAND = {'W': range(1, 10), 'T': range(1, 11), 'X': range(1, 6), 'D': [1, 2, 3, 4, 5, 10], 'P': [2, 7, 8, 10], 'E': range(1, 11), 'S': [2, 4], 'R': [7, 10]}
 WALK = {'W': list(range(1, 9))}
 # кадры ходьбы по листам W (шаг/проход чередуются) и поза «стоит боком»; лист проверен глазами 08.12
 WALKMAP = {'yusuf': ([4, 8, 5, 9], 3), 'ahmad': ([3, 6, 4, 7], 6), 'mahmud': ([2, 4, 3, 5, 7, 4], 4), 'timur': ([2, 3, 5, 4, 7, 9], 9),
            'halima': ([5, 8, 6, 9, 7, 8], 9), 'maryam': ([1, 2, 3, 4, 5, 6, 7, 8], 9), 'amina': ([1, 2, 3, 5, 6, 7], 9)}
 _cache, _scale = {}, {}
+# жест во время речи: поза → поза-жест того же листа
+GESTURE = {('T', 1): ('T', 7), ('T', 3): ('T', 7), ('T', 5): ('T', 7), ('S', 6): ('S', 7), ('R', 2): ('R', 5), ('R', 4): ('R', 5)}
 PROPS = json.load(open('agent/assets/clay/props.json')) if os.path.exists('agent/assets/clay/props.json') else {}
 
 FLOOR = json.load(open('agent/assets/clay/bg/floor.json')) if os.path.exists('agent/assets/clay/bg/floor.json') else {}
@@ -78,6 +80,19 @@ def fix_ground(S):
         top = floor_from_notes(sh['bg'])                 # разметка надёжнее; автоопределение — запасной путь
         if top is None: top, _ = floor_model(Image.open(sh['bg']).convert('RGB'))
         g = sh.get('ground', .84)
+        k = os.path.basename(sh['bg'])[3:-4]; car = FLOOR.get(k, {}).get('carpet')
+        pray = [a for a in sh.get('actors', []) if any(act[0] == 'pose' and act[3] == 'S' for act in a['acts'])]
+        if car and pray:
+            # намаз на ковре: все молящиеся целиком на ковре, между соседями место для земного поклона (≥0.22 кадра),
+            # имам — справа впереди (кибла справа), остальные — позади него
+            pray.sort(key=lambda a: a.get('x', .5)); n = len(pray); hw = max(HEIGHT[a['hero']] for a in pray) * .3 * H / W
+            lo, hi = car[0] + hw, car[1] - hw; gap = min(.26, (hi - lo) / max(1, n - 1)) if n > 1 else 0
+            if n > 1 and gap < .22: notes.append(f"кадр {sh.get('id')}: ОШИБКА — на ковре не помещаются {n} молящихся")
+            xs = [hi - gap * (n - 1 - i) for i in range(n)]
+            for a, nx in zip(pray, xs):
+                if abs(a.get('x', .5) - nx) > .005: notes.append(f"кадр {sh.get('id')}: {a['hero']} поставлен на ковёр ({a.get('x', .5):.2f}→{nx:.2f})")
+                a['x'] = round(nx, 3)
+            continue
         acts = sh.get('actors', []); allx = [x for a in acts for x in actor_xs(a)]
         HW = {id(a): HEIGHT[a['hero']] * (.32 if any(act[0] == 'pose' and act[3] in 'XD' for act in a['acts']) else .22) * H / W for a in acts}
         pts = [(x, HW[id(a)]) for a in acts for x in actor_xs(a)]
@@ -178,7 +193,12 @@ def find_face(key, s):
                 if 3 < ar < fa * .03 and max(ww, hh) / max(1, min(ww, hh)) < 1.8 and fy + fh * .15 < cen[i][1] < fy + fh * .7:
                     eyes.append((cen[i][0], cen[i][1], max(ww, hh) / 2, ar))
             eyes.sort(key=lambda e: -e[3]); eyes = eyes[:2]
-            if len(eyes) == 2 and abs(eyes[0][1] - eyes[1][1]) < fh * .12 and abs(eyes[0][0] - eyes[1][0]) > fw * .15:   # профиль — без подрисовки
+            if len(eyes) == 2 and not (abs(eyes[0][1] - eyes[1][1]) < fh * .12 and abs(eyes[0][0] - eyes[1][0]) > fw * .15): eyes = eyes[:1]
+            if len(eyes) == 1:                                   # профиль: один глаз, рот — впереди-внизу лица
+                (x, y, r, _), right = eyes[0], eyes[0][0] > fx + fw / 2
+                res = dict(eyes=[(x, y, r)], skin=tuple(np.median(rgb[face > 0], 0).astype(int)), profile=True,
+                           mx=x + (fw * .16 if right else -fw * .16), my=y + fh * .33, d=max(fw * .3, 6), fw=fw)
+            elif len(eyes) == 2:
                 skin_c = np.median(rgb[face > 0], 0).astype(int)
                 ex = np.mean([e[0] for e in eyes]); ey = np.mean([e[1] for e in eyes])
                 dist = abs(eyes[0][0] - eyes[1][0]) if len(eyes) == 2 else fw * .3
@@ -206,7 +226,11 @@ def animate_face(s, f, t, open_amt, seed):
         elif look:
             d.ellipse([x - r - 1, y - r - 1, x + r + 1, y + r + 1], fill=sk)
             d.ellipse([x - r + look, y - r, x + r + look, y + r], fill=(35, 25, 25, 255))
-    if open_amt is not None:
+    if open_amt is not None and f.get('profile'):            # профиль: маленький рот открывается по громкости
+        if open_amt > .15:
+            mw, mh = f['d'] * .32, max(2, f['d'] * .3 * open_amt)
+            d.ellipse([f['mx'] - mw / 2, f['my'] - mh / 2, f['mx'] + mw / 2, f['my'] + mh / 2], fill=(110, 35, 40, 255))
+    elif open_amt is not None:
         mw = f['d'] * .55; mh = max(1.5, f['d'] * .45 * open_amt)
         x, y = f['mx'], f['my']
         d.ellipse([x - mw * .6, y - f['d'] * .16, x + mw * .6, y + f['d'] * .2], fill=sk)      # стереть старый рот
@@ -286,7 +310,18 @@ def actor_frame(a, t):
         elif kind == 'face':                       # ["face",t0,t1,"left"/"right"]
             flip = act[3] == 'left'
     if img is None: img = ('T', 1)
+    # длинная речь без движения выглядит мёртво: во время речи раз в ~3 с герой жестикулирует (поза того же листа)
+    if a.get('_open') is not None and img in GESTURE and 1.4 < (t + sum(map(ord, hero)) % 3) % 3.4 < 2.6: img = GESTURE[img]
     s = place(hero, img[0], img[1], flip)
+    key = (img, flip)
+    if a.get('_key') not in (None, key) and not a['_moving']: a['_from'], a['_tchg'] = a.get('_last'), t   # смена позы
+    a['_key'] = key
+    if a.get('_from') is not None and t - a['_tchg'] < .15 and .8 < a['_from'].height / s.height < 1.25 and .7 < a['_from'].width / s.width < 1.4:   # плавный переход похожих поз; сильно разные — сразу
+        q = (t - a['_tchg']) / .15; A = a['_from']; Wd, Hd = max(A.width, s.width), max(A.height, s.height)
+        c1 = Image.new('RGBA', (Wd, Hd)); c1.alpha_composite(A, ((Wd - A.width) // 2, Hd - A.height))
+        c2 = Image.new('RGBA', (Wd, Hd)); c2.alpha_composite(s, ((Wd - s.width) // 2, Hd - s.height))
+        s = Image.blend(c1, c2, q)
+    a['_last'] = place(hero, img[0], img[1], flip)
     f = find_face((hero, img[0], img[1], flip, s.size), s)
     s = animate_face(s, f, t, a.get('_open'), sum(map(ord, hero)) % 7)
     # лицо не видно (профиль/спиной) — тело НЕ двигаем: ноги стоят на месте, говорит только голос
@@ -314,13 +349,15 @@ def dust(fr, t, seed=3):
         r = rng.uniform(1.5, 3.5); d.ellipse([x - r, y - r, x + r, y + r], fill=(255, 240, 210, int(60 + 40 * math.sin(t * 2 + i))))
 
 FONT = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 46)
-def subtitle(fr, who, text):
+def subtitle(fr, who, text, avoid=()):
     d = ImageDraw.Draw(fr); words = (text if who == 'Рассказчик' else who + ': ' + text).split(); rows, cur = [], ''
     for w in words:
         if d.textlength(cur + ' ' + w, font=FONT) > W * .78 and cur: rows.append(cur); cur = w
         else: cur = (cur + ' ' + w).strip()
-    rows.append(cur); rows = rows[-2:]; y = H - 50 - 62 * len(rows)
-    ov = Image.new('RGBA', fr.size); ImageDraw.Draw(ov).rounded_rectangle([W * .08, y - 18, W * .92, H - 32], 26, fill=(20, 20, 30, 150))
+    rows.append(cur); rows = rows[-2:]; y = H - 50 - 62 * len(rows); y2 = H - 32
+    # субтитры не закрывают героев: если внизу герой — плашка уходит наверх
+    if any(ry1 > y - 18 and rx1 > W * .08 and rx0 < W * .92 for (rx0, ry0, rx1, ry1) in avoid): y, y2 = 40 + 18, 40 + 18 + 62 * len(rows) + 14
+    ov = Image.new('RGBA', fr.size); ImageDraw.Draw(ov).rounded_rectangle([W * .08, y - 18, W * .92, y2], 26, fill=(20, 20, 30, 150))
     fr.alpha_composite(ov); d = ImageDraw.Draw(fr)
     for r in rows: d.text(((W - d.textlength(r, font=FONT)) / 2, y), r, font=FONT, fill='white'); y += 62
 
@@ -342,9 +379,32 @@ def render(EP):
                 lt, subs = sh.get('start', .4), []
                 for i, (who, text) in enumerate(sh['lines']):
                     dd = DUR.get(f"{sh['id']}_{i}", max(1.5, len(text) / 14)); subs.append((lt, dd, who, text)); AUD.append((T0 + lt, f"{D}/tts/{sh['id']}_{i}.wav")); lt += dd + .35
-                sh['subs'] = subs; sh['_wavs'] = [f"{D}/tts/{sh['id']}_{i}.wav" for i in range(len(sh['lines']))]; sh['dur'] = max(sh.get('dur', 0), lt + .3)
+                sh['subs'] = subs; sh['_wavs'] = [f"{D}/tts/{sh['id']}_{i}.wav" for i in range(len(sh['lines']))]
+                sh['dur'] = lt + .5 if not sh.get('actors') else max(sh.get('dur', 0), lt + .3)   # пустой кадр не затягиваем
         T0 += sh['dur']
     TOTAL = T0
+    # непрерывность: тот же фон в соседних кадрах → герой начинает там, где закончил (без скачков и «раздвоения»)
+    for k in range(1, len(S['shots'])):
+        pv, sh = S['shots'][k - 1], S['shots'][k]
+        if pv['bg'] != sh['bg']: continue
+        ends = {}
+        for a in pv.get('actors', []):
+            _, xe = actor_frame(dict(a), pv['dur'] - .01); ends[a['hero']] = xe
+        for a in sh.get('actors', []):
+            if a['hero'] in ends and a['acts'] and a['acts'][0][0] != 'walk' and abs(a.get('x', .5) - ends[a['hero']]) > .01:
+                print(f"непрерывность: кадр {sh.get('id')}: {a['hero']} {a.get('x', .5):.2f}→{ends[a['hero']]:.2f}"); a['x'] = round(ends[a['hero']], 3)
+    # герои не стоят друг в друге: идущий останавливается рядом, а не внутри другого героя
+    for sh in S['shots']:
+        acts = sh.get('actors', [])
+        for a in acts:
+            for act in a['acts']:
+                if act[0] != 'walk': continue
+                for b in acts:
+                    if b is a: continue
+                    _, xb = actor_frame(dict(b), act[2]); need = (HEIGHT[a['hero']] + HEIGHT[b['hero']]) * .2 * H / W
+                    if abs(act[4] - xb) < need:
+                        new = xb + need * (1 if act[3] > xb else -1)
+                        print(f"расстановка: кадр {sh.get('id')}: {a['hero']} останавливается в {new:.2f} (был бы в {b['hero']})"); act[4] = round(new, 3)
     T0 = 0; LAST = None
     for k, sh in enumerate(S['shots']):
         bg = Image.open(sh['bg']).convert('RGB'); s_ = max(W * 1.06 / bg.width, H * 1.06 / bg.height)
@@ -361,23 +421,26 @@ def render(EP):
             for pr in sh.get('props', []):          # предметы из листов (корзина, кувшин…) — стоят на земле
                 ps = prop_sprite(pr['sheet'], pr['i'], pr.get('h', .12))
                 fr.alpha_composite(ps, (int(pr['x'] * W - ps.width / 2), int(ground - ps.height)))
+            rects = []
             for i, a in enumerate(sorted(sh.get('actors', []), key=lambda a: a.get('z', 0))):
                 a['_open'] = None
                 for (lt, ld, who, _), wav in zip(sh.get('subs', []), sh.get('_wavs', [])):
                     if who == a.get('who') and lt <= t <= lt + ld:
-                        env = envelope(wav); i = int((t - lt) * FPS)
-                        a['_open'] = float(env[i]) if env is not None and i < len(env) else .5 * (1 + math.sin(t * 22)) * .8
+                        env = envelope(wav); j = int((t - lt) * FPS)
+                        a['_open'] = float(env[j]) if env is not None and j < len(env) else .5 * (1 + math.sin(t * 22)) * .8
                 s, x = actor_frame(a, t)
                 s = breathe(s, t, i * 1.7)
                 arr = np.asarray(s).astype(np.float32); arr[..., :3] = np.clip(arr[..., :3] * tint, 0, 255); s = Image.fromarray(arr.astype(np.uint8), 'RGBA')
                 s = wind_warp(s, t + i, sh.get('wind', 1) * 2.0)
                 JIT.append((sh.get('id'), a['hero'], round(t, 3), round(ground - (a.get('dy', 0) - a.get('_bob', 0)) * H, 2), a.get('_moving', False)))
-                fr.alpha_composite(s, (int(x * W - s.width / 2), int(ground - s.height + (a.get('dy', 0) - a.get('_bob', 0)) * H)))
+                px, py = int(x * W - s.width / 2), int(ground - s.height + (a.get('dy', 0) - a.get('_bob', 0)) * H)
+                fr.alpha_composite(s, (px, py)); rects.append((px, py, px + s.width, py + s.height))
             dust(fr, t + T0, k + 7)
             for (lt, ld, who, text) in sh.get('subs', []):
-                if lt <= t <= lt + ld: subtitle(fr, who, text)
+                if lt <= t <= lt + ld: subtitle(fr, who, text, rects)
             if t < .4 and k == 0: fr = Image.blend(Image.new('RGBA', fr.size, 'black'), fr, t / .4)
-            if k > 0 and t < .4 and LAST is not None: fr = Image.blend(LAST, fr, t / .4)   # мягкая смена кадра
+            same = k > 0 and S['shots'][k - 1]['bg'] == sh['bg']   # тот же фон → прямая склейка (иначе герои «раздваиваются»)
+            if k > 0 and t < .4 and LAST is not None and not same: fr = Image.blend(LAST, fr, t / .4)   # мягкая смена кадра
             if T0 + t > TOTAL - .6: fr = Image.blend(fr, Image.new('RGBA', fr.size, 'black'), min(1, (T0 + t - TOTAL + .6) / .6))
             ff.stdin.write(fr.convert('RGB').tobytes())
             if f == n - 1: LAST = fr
