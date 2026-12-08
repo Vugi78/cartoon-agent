@@ -1,0 +1,29 @@
+# Мультфильм из 3D-кадров Leonardo: озвучка (если нет) → сборка → видео в ветку previews
+name: still
+on:
+  workflow_dispatch:
+    inputs: {ep: {description: 'серия', default: help30}}
+permissions: {contents: write}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env: {EP: '${{ inputs.ep }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - uses: actions/cache@v4
+        with: {path: "~/.cache/huggingface\n~/.cache/torch", key: tts-models-v1}
+      - run: sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null && pip install -q pillow numpy soundfile
+      - name: Озвучка
+        run: |
+          test -f episodes/$EP/tts/durations.json || { pip install -q chatterbox-tts omegaconf && python3 agent/voice/ep_voices.py $EP; }
+      - run: python3 scenes/still_episode.py $EP
+      - uses: actions/upload-artifact@v4
+        with: {name: video, path: output/${{ inputs.ep }}/${{ inputs.ep }}.mp4}
+      - name: В ветку previews
+        run: |
+          cp output/$EP/$EP.mp4 /tmp/v.mp4; git fetch -q origin previews && git checkout -q previews || git checkout -q --orphan previews
+          mkdir -p $EP; cp /tmp/v.mp4 $EP/$EP.mp4
+          git add $EP && git -c user.name=bot -c user.email=bot@localhost commit -qm "video $EP" && git push -q origin previews

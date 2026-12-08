@@ -34,7 +34,7 @@ options:
   props_theme: [dates_and_baskets, pottery, books_and_lanterns, fabrics_and_rugs, fruit_trees, water_and_wells]
 
 constant:                       # что НЕ меняется между сериями (узнаваемость канала)
-  - стиль персонажей (объёмный 3D, лица как на эталоне refs_v1.jpg)
+  - стиль персонажей (объёмный 3D, стиль 4 пластилин, style_test.jpg)
   - постоянные герои и их одежда
   - шариатские рамки и правила реализма
   - структура серии: хадис → история → итог

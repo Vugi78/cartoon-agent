@@ -10,7 +10,7 @@ proportions:                     # доли полного роста h (от н
   legs: long_straight_tubes      # длинные прямые ноги с маленьким зазором
   shoes: dark_ovals
   outline: uniform_navy_0.015h   # ровный тёмно-синий контур, плоские цвета
-face: as_reference_3d             # лица как на эталоне agent/assets/gemini3d/refs_v1.jpg (решение владельца 08.12.2026)
+face: claymation_style4            # стиль 4 «пластилин» (art/leo/style_test.jpg №4): пластилиновые 3D-фигурки, круглое простое лицо, глаза-точки, румяные щёки, мягкие округлые формы; лица НЕ человеческие-реалистичные (решение владельца 08.12.2026)
 motion:
   idle: arms_hang_along_body_slight_sway
   walk: legs_scissor_from_hip    # ноги «ножницами» от бедра, ступни на земле

@@ -1,0 +1,26 @@
+{
+ "title": "Помоги соседу",
+ "hadith": "Сахих аль-Бухари 6019: «Кто верует в Аллаха и в Последний день, пусть оказывает почтение своему соседу»",
+ "style": "Single cinematic frame from a 3D animated movie like Pixar, 16:9, warm sunny old Middle-Eastern town with clay houses, wooden doors and date palms, soft golden lighting, detailed background, characters stand firmly on the ground, no text, no letters. ",
+ "chars": {
+  "yusuf": "Yusuf, a 10-year-old Muslim boy, white kufi cap, long blue shirt, dark trousers, light shoes",
+  "halima": "Halima, a kind elderly Muslim woman about 75, beige hijab covering hair and neck, long brown-grey dress to the ankles",
+  "mahmud": "Mahmud, a kind Muslim grandfather about 70, white beard, white kufi cap, long grey robe, brown sandals"
+ },
+ "shots": [
+  {"id":"01","sec":4,"say":["Рассказчик","Бабушка Халима возвращалась с рынка с тяжёлой корзиной."],
+   "img":"Wide shot of a quiet sunny street. {halima} walks slowly from left to right, bent a little, carrying a heavy wicker basket full of vegetables with both hands, tired face."},
+  {"id":"02","sec":4,"say":["Рассказчик","Юсуф увидел это из своего двора."],
+   "img":"Medium shot. {yusuf} stands at an open courtyard gate, looking to the right with a caring, worried face, one hand on the gate."},
+  {"id":"03","sec":4,"say":["Юсуф","Бабушка Халима, давайте я помогу!"],
+   "img":"Medium shot on the street. {yusuf} on the left reaches out both hands toward the basket, smiling kindly. {halima} on the right holds the heavy basket and looks at him surprised and happy."},
+  {"id":"04","sec":5,"say":["Халима","Спасибо, сынок. Да благословит тебя Аллах."],
+   "img":"Wide shot. {yusuf} carries the wicker basket with both hands, walking right along the street; {halima} walks beside him smiling, hand on her heart. Long soft shadows."},
+  {"id":"05","sec":4,"say":["Рассказчик","У своей двери бабушка угостила его инжиром."],
+   "img":"Medium shot at an old wooden door of a clay house. {halima} gives {yusuf} a few fresh figs in her open palm; the basket stands on the ground beside the door. Both smile."},
+  {"id":"06","sec":6,"say":["Дедушка","Пророк, мир ему, сказал: кто верует в Аллаха и в Последний день, пусть оказывает почтение своему соседу."],
+   "img":"Medium shot in a cozy courtyard with a date palm. {mahmud} sits on a low wooden bench and talks warmly; {yusuf} sits next to him listening with a happy face. Evening warm light."},
+  {"id":"07","sec":3,"say":["Рассказчик","Помогай соседу — и Аллах поможет тебе."],
+   "img":"Wide establishing shot of the same old town at sunset, clay houses, date palms, glowing sky, empty street, peaceful."}
+ ]
+}

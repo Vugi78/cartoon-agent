@@ -98,3 +98,8 @@ YouTube: секретов YOUTUBE_CLIENT_SECRET и YOUTUBE_REFRESH_TOKEN нет 
 - Leonardo (бесплатно, ~8 токенов/лист): 14 листов A+C для 7 героев в agent/assets/gemini3d/sheets/.
 - Метод: JS в вкладке Leonardo (go/take/runQ), картинка → base64 одним вызовом, сборка tools/assemble.py.
 - Дальше: листы сцен (gemini_art.yaml, 10 кадров на сцену) → озвучка → сборка.
+
+## 08.12 11:20 — новый стиль: ПЛАСТИЛИН (вариант 4, art/leo/style_test.jpg)
+- Владелец: 3D-лица слишком человеческие → выбран пластилин. Правила обновлены (CLAUDE.md, characters/gemini_art/variety.yaml).
+- 14 листов героев в стиле пластилин: agent/assets/clay/sheets/ (старые 3D-листы gemini3d/sheets — не эталон).
+- Leonardo: подписка 8500 кредитов (~8 за лист). Короткий мультфильм help30 (30 с, хадис 6019): episodes/help30/shots.json + script.json; сборщик scenes/still_episode.py + workflow still.yml (кадры нужно перерисовать в пластилине).
