@@ -32,7 +32,7 @@ jobs:
           ls -R assets3d | head -80
       - name: Запуск
         run: |
-          JOB=${{ github.event.inputs.job || 'probe' }}
+          JOB=${{ github.event.inputs.job || 'test' }}
           blender-bin/blender -b --python blender/$JOB.py 2>&1 | tail -40
       - name: Результат в ветку out3d
         run: |
