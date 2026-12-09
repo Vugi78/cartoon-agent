@@ -19,6 +19,7 @@ SKIN = (0.96, 0.74, 0.55)
 def clay(name, col, rough=.55):
     m = bpy.data.materials.new(name); m.use_nodes = True
     nt = m.node_tree; b = nt.nodes['Principled BSDF']
+    col = tuple(c ** 2.2 for c in col)                 # цвета заданы как на экране (sRGB) → в линейные для Blender
     b.inputs['Base Color'].default_value = (*col, 1); b.inputs['Roughness'].default_value = rough
     n = nt.nodes.new('ShaderNodeTexNoise'); n.inputs['Scale'].default_value = 40; n.inputs['Detail'].default_value = 3
     bump = nt.nodes.new('ShaderNodeBump'); bump.inputs['Strength'].default_value = .12
@@ -93,7 +94,7 @@ def load_hero(key):
     ink = clay('ink', (.05, .03, .03), .3); cheek = clay('cheek', (.95, .45, .45))
     add('primitive_uv_sphere_add', c, (hr,) * 3, mats['skin'], 'head')
     for s in (-1, 1):
-        add('primitive_uv_sphere_add', c + fwd * hr * .9 + side * s * hr * .33 + up * hr * .08, (hr * .1, hr * .1, hr * .14), ink, f'eye{s}')
+        add('primitive_uv_sphere_add', c + fwd * hr * .9 + side * s * hr * .33 + up * hr * .08, (hr * .12, hr * .12, hr * .17), ink, f'eye{s}')
         add('primitive_uv_sphere_add', c + fwd * hr * .8 + side * s * hr * .52 - up * hr * .22, (hr * .08, hr * .17, hr * .1), cheek, f'cheek{s}')
     add('primitive_torus_add', c + fwd * hr * .93 - up * hr * .3, (hr * .18, hr * .18, hr * .1), ink, 'mouth').rotation_euler = (0, math.radians(90), 0)
     add('primitive_uv_sphere_add', c + up * hr * .35, (hr * 1.02, hr * 1.02, hr * .7), clay('cap', st['cap']), 'cap')

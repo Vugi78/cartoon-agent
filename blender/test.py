@@ -2,7 +2,7 @@
 import bpy, sys, os, subprocess
 sys.path.insert(0, 'blender'); import hero3d as h
 bpy.ops.wm.read_factory_settings(use_empty=True)
-N = 8 * h.FPS
+N = 10 * h.FPS
 h.scene_setup(N)
 z = h.load_hero('zaid'); d = h.load_hero('dada')
 v = h.stride_speed(z, h.act('Walk_Loop')) * z.scale[0]
@@ -17,7 +17,7 @@ h.camera((x0 + x1 + 1.6) / 2 + .4)
 os.makedirs('out3d/frames', exist_ok=True)
 MODE = os.environ.get('MODE', 'stills')
 if MODE == 'stills':                      # быстрая проверка: 4 кадра
-    for f in (20, 90, 130, 175):
+    for f in (20, 90, 130, 235):
         bpy.context.scene.frame_set(f); bpy.context.scene.render.filepath = f'out3d/frames/f{f:04d}.png'; bpy.ops.render.render(write_still=True)
         subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', 'agent/assets/clay/bg/bg_street_sand.jpg', '-i', f'out3d/frames/f{f:04d}.png',
                         '-filter_complex', '[0]scale=1280:720[b];[b][1]overlay', f'out3d/k{f}.jpg'])
