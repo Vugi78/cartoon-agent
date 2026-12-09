@@ -106,10 +106,12 @@ def stride_speed(rig, action):
     for f in range(f0, f1 + 1):
         sc.frame_set(f); bpy.context.view_layer.update()
         l = rig.matrix_world @ rig.pose.bones['DEF-foot.L'].head; r = rig.matrix_world @ rig.pose.bones['DEF-foot.R'].head
-        xs.append(l.x - r.x)
+        xs.append(Vector(((l - r).x, (l - r).y)))
     rig.animation_data.action = None
     cyc = (f1 - f0) / FPS
-    return 2 * (max(xs) - min(xs)) / cyc        # за цикл — два шага
+    span = max((a - b).length for a in xs for b in xs)   # ступни расходятся от −S до +S; за цикл тело проходит 2S = span
+    print('цикл', round(cyc, 2), 'с, размах ступней', round(span, 3))
+    return span / cyc / rig.scale[0]
 
 
 def timeline(rig, clips):
@@ -121,7 +123,7 @@ def timeline(rig, clips):
         st.repeat = max(1, (e - s) / L) if loop else 1
         if not loop: st.scale = 1
         st.frame_end = e if loop else st.frame_end
-        st.blend_in = 6 if i else 0; st.extend_mode = 'HOLD_FORWARD' if i == len(clips) - 1 else 'HOLD_FORWARD'
+        st.blend_in = 6 if i else 0; st.extrapolation = 'HOLD_FORWARD'
         st.use_auto_blend = False
 
 
