@@ -16,8 +16,9 @@ jobs:
           set -e
           sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libgl1 libegl1 libsm6 ffmpeg > /dev/null
           if [ ! -x blender-bin/blender ]; then
-            curl -sL https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar xJ
-            mv blender-4.2.3-linux-x64 blender-bin
+            F=$(curl -s https://download.blender.org/release/Blender4.2/ | grep -o 'blender-4\.2\.[0-9]*-linux-x64\.tar\.xz' | sort -V | tail -1); echo "$F"
+            curl -sL https://download.blender.org/release/Blender4.2/$F | tar xJ
+            mv ${F%.tar.xz} blender-bin
           fi
           mkdir -p assets3d out3d
           if [ ! -f assets3d/.done ]; then
