@@ -33,9 +33,9 @@ def scene_setup(frames):
     sc.view_settings.view_transform = 'Standard'; sc.render.film_transparent = True; sc.frame_start, sc.frame_end = 1, frames
     sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
-    w.node_tree.nodes['Background'].inputs['Color'].default_value = (.75, .85, 1, 1); w.node_tree.nodes['Background'].inputs['Strength'].default_value = .9
+    w.node_tree.nodes['Background'].inputs['Color'].default_value = (.75, .85, 1, 1); w.node_tree.nodes['Background'].inputs['Strength'].default_value = .55
     bpy.ops.object.light_add(type='SUN', rotation=(math.radians(50), math.radians(10), math.radians(-40)))
-    s = bpy.context.object; s.data.energy = 3.5; s.data.angle = math.radians(12)
+    s = bpy.context.object; s.data.energy = 2.2; s.data.angle = math.radians(12)
     bpy.ops.mesh.primitive_plane_add(size=60)          # земля: ловит только тень (персонаж «стоит» на фоне)
     g = bpy.context.object; g.name = 'ground'; g.is_shadow_catcher = True
 
@@ -55,8 +55,10 @@ def load_hero(key):
     # смотреть вдоль +X: направление стопы → +X
     fb = rig.pose.bones['DEF-foot.L']; tb = rig.pose.bones['DEF-toe.L']
     d = (rig.matrix_world @ tb.head) - (rig.matrix_world @ fb.head); yaw = math.atan2(d.y, d.x)
-    rig.rotation_euler = (rig.rotation_euler[0], rig.rotation_euler[1], rig.rotation_euler[2] - yaw)
+    root = bpy.data.objects.new(key + '_root', None); bpy.context.scene.collection.objects.link(root)
+    rig.parent = root; root.rotation_euler = (0, 0, -yaw)           # поворот через «корень»: смотрит вдоль +X
     bpy.context.view_layer.update()
+    d2 = (rig.matrix_world @ tb.head) - (rig.matrix_world @ fb.head); print('DBG facing', key, [round(v, 2) for v in d], '->', [round(v, 2) for v in d2])
     # одежда по частям тела
     mats = {k: clay(f'{key}_{k}', v) for k, v in (('skin', SKIN), ('shirt', st['shirt']), ('pants', st['pants']), ('shoes', st['shoes']))}
     body.data.materials.clear()
@@ -77,7 +79,7 @@ def load_hero(key):
     # голова-шар с лицом (как стиль №4): шар крупнее головы манекена, глаза-точки, щёки, улыбка, шапочка
     hb = rig.pose.bones['DEF-head']; hm = rig.matrix_world @ hb.matrix
     top = rig.matrix_world @ hb.tail; base = rig.matrix_world @ hb.head
-    hr = (top - base).length * .95; c = base + (top - base) * .55
+    hr = .17 * rig.scale[0]; c = base + Vector((0, 0, hr * .75))          # крупная круглая голова (стиль №4)
     fwd = Vector((1, 0, 0)); up = Vector((0, 0, 1)); side = fwd.cross(up)
     def add(prim, loc, scale, mat, name):
         getattr(bpy.ops.mesh, prim)(location=loc); o = bpy.context.object; o.name = f'{key}_{name}'
@@ -148,7 +150,8 @@ def camera(target_x, ground_frac=.92, height_frac_vis=3.6, yaw=25):
 
 
 def move(rig, keys):
-    """keys: [(кадр, x)] — перемещение по земле (между ключами — линейно)."""
+    """keys: [(кадр, x)] — перемещение по земле (между ключами — линейно); двигается «корень» героя."""
+    rig = rig.parent
     for f, x in keys:
         rig.location.x = x; rig.keyframe_insert('location', index=0, frame=f)
     for fc in rig.animation_data.action.fcurves if rig.animation_data.action else []:

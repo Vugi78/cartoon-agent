@@ -11,7 +11,7 @@ walk_end = 4 * h.FPS; x0 = -2.2; x1 = x0 + v * walk_end / h.FPS
 h.timeline(z, [('Walk_Loop', 1, walk_end, True), ('Idle_Loop', walk_end, walk_end + 18, True), ('Interact', walk_end + 18, walk_end + 60, False),
                ('Sitting_Enter', walk_end + 66, walk_end + 100, False), ('Sitting_Idle_Loop', walk_end + 100, N, True)])
 h.move(z, [(1, x0), (walk_end, x1)])
-h.timeline(d, [('Idle_Loop', 1, N, True)]); d.location.x = x1 + 1.6; d.rotation_euler[2] += 3.14159
+h.timeline(d, [('Idle_Loop', 1, N, True)]); d.parent.location.x = x1 + 1.6; d.parent.rotation_euler[2] += 3.14159
 h.seat_under(z, N - 5)
 h.camera((x0 + x1 + 1.6) / 2 + .4)
 os.makedirs('out3d/frames', exist_ok=True)
