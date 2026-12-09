@@ -3,7 +3,7 @@
 поверх — большая круглая голова, глаза-точки, румянец, шапочка/платок, одежда цветом. Движения — только из библиотеки
 (ходьба, сесть, толкать, взять…), поэтому руки и ноги всегда на месте и ноги не скользят."""
 import bpy, math, os
-from mathutils import Vector
+from mathutils import Vector, Matrix
 from bpy_extras.object_utils import world_to_camera_view
 
 UAL1 = 'assets3d/universal_animation_librarystandard/Animation Library[Standard]/Godot/AnimationLibrary_Godot_Standard.glb'
@@ -30,7 +30,7 @@ def scene_setup(frames):
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'; sc.cycles.samples = 12; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 3
     sc.render.resolution_x, sc.render.resolution_y = W, H; sc.render.fps = FPS
-    sc.render.film_transparent = True; sc.frame_start, sc.frame_end = 1, frames
+    sc.view_settings.view_transform = 'Standard'; sc.render.film_transparent = True; sc.frame_start, sc.frame_end = 1, frames
     sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
     w = bpy.data.worlds.new('w'); sc.world = w; w.use_nodes = True
     w.node_tree.nodes['Background'].inputs['Color'].default_value = (.75, .85, 1, 1); w.node_tree.nodes['Background'].inputs['Strength'].default_value = .9
@@ -82,7 +82,11 @@ def load_hero(key):
     def add(prim, loc, scale, mat, name):
         getattr(bpy.ops.mesh, prim)(location=loc); o = bpy.context.object; o.name = f'{key}_{name}'
         o.scale = scale; bpy.ops.object.shade_smooth(); o.data.materials.append(mat)
-        mw = o.matrix_world.copy(); o.parent = rig; o.parent_type = 'BONE'; o.parent_bone = 'DEF-head'; o.matrix_world = mw
+        bpy.context.view_layer.update(); mw = o.matrix_world.copy()
+        o.parent = rig; o.parent_type = 'BONE'; o.parent_bone = 'DEF-head'
+        pb = rig.pose.bones['DEF-head']                    # родитель-кость считается от её конца (tail)
+        o.matrix_parent_inverse = (rig.matrix_world @ pb.matrix @ Matrix.Translation((0, pb.bone.length, 0))).inverted()
+        o.matrix_basis = mw
         return o
     ink = clay('ink', (.05, .03, .03), .3); cheek = clay('cheek', (.95, .45, .45))
     add('primitive_uv_sphere_add', c, (hr,) * 3, mats['skin'], 'head')
@@ -147,3 +151,13 @@ def move(rig, keys):
         rig.location.x = x; rig.keyframe_insert('location', index=0, frame=f)
     for fc in rig.animation_data.action.fcurves if rig.animation_data.action else []:
         for k in fc.keyframe_points: k.interpolation = 'LINEAR'
+
+
+def seat_under(rig, frame, mat_col=(.55, .35, .2)):
+    """Сидит — значит под ним есть на чём сидеть: табурет ставится точно под таз (не висит в воздухе)."""
+    sc = bpy.context.scene; sc.frame_set(frame); bpy.context.view_layer.update()
+    p = rig.matrix_world @ rig.pose.bones['DEF-hips'].head; top = p.z - .08 * rig.scale[0]
+    bpy.ops.mesh.primitive_cube_add(location=(p.x, p.y, top / 2)); s = bpy.context.object
+    s.scale = (.2 * rig.scale[0], .2 * rig.scale[0], top / 2); s.data.materials.append(clay('stool', mat_col))
+    bpy.ops.object.modifier_add(type='BEVEL'); s.modifiers[-1].width = .03
+    return s
