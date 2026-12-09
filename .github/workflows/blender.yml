@@ -14,7 +14,7 @@ jobs:
       - name: Blender и библиотека движений (бесплатно, CC0)
         run: |
           set -e
-          sudo apt-get install -y -qq libxi6 libxkbcommon0 libgl1 libegl1 libsm6 ffmpeg > /dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq libxi6 libxkbcommon0 libgl1 libegl1 libsm6 ffmpeg > /dev/null
           if [ ! -x blender-bin/blender ]; then
             curl -sL https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar xJ
             mv blender-4.2.3-linux-x64 blender-bin
