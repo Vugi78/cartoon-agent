@@ -73,13 +73,15 @@ def person(d, who, x, fy, f=1, walk=None, crouch=0., arms=None, mouth='smile', b
     arms = arms or ((10 + (25 * math.sin(walk) if walk is not None else 0), 15), (10 - (25 * math.sin(walk) if walk is not None else 0), 15))
     hands = []
     for i, (sa, ea) in enumerate(arms):
-        sh = (x + f * (.11 if i == 0 else -.11) * Hh, neck_y + .05 * Hh)
-        a1 = math.radians(sa); a2 = math.radians(sa + ea)
-        el = (sh[0] + f * math.sin(a1) * .14 * Hh, sh[1] + math.cos(a1) * .14 * Hh)
-        hd = (el[0] + f * math.sin(a2) * .13 * Hh, el[1] + math.cos(a2) * .13 * Hh)
-        col = st.get('shirt', st.get('robe'))
-        line(d, [sh, el, hd], .075 * Hh, tuple(int(c * (1 if i == 0 else .85)) for c in col))
-        d.ellipse([hd[0] - .04 * Hh, hd[1] - .04 * Hh, hd[0] + .04 * Hh, hd[1] + .04 * Hh], fill=SKIN, outline=INK, width=2)
+        side = 1 if i == 0 else -1                      # руки чуть в стороны от тела — видны, не сливаются с рубашкой
+        sh = (x + f * side * .14 * Hh, neck_y + .05 * Hh)
+        a1 = math.radians(sa); a2 = math.radians(sa + ea); out = f * side * .045 * Hh
+        el = (sh[0] + f * math.sin(a1) * .14 * Hh + out, sh[1] + math.cos(a1) * .14 * Hh)
+        hd = (el[0] + f * math.sin(a2) * .13 * Hh + out * .6, el[1] + math.cos(a2) * .13 * Hh)
+        col = st.get('shirt', st.get('robe')); col = tuple(int(c * (1 if i == 0 else .8)) for c in col)
+        line(d, [sh, el, hd], .095 * Hh, INK)                       # контур
+        line(d, [sh, el, hd], .07 * Hh, col)
+        d.ellipse([hd[0] - .045 * Hh, hd[1] - .045 * Hh, hd[0] + .045 * Hh, hd[1] + .045 * Hh], fill=SKIN, outline=INK, width=3)
         hands.append(hd)
     if carry: carry(d, ((hands[0][0] + hands[1][0]) / 2, (hands[0][1] + hands[1][1]) / 2), Hh)
     # голова
