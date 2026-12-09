@@ -28,7 +28,7 @@ def clay(name, col, rough=.55):
 
 def scene_setup(frames):
     sc = bpy.context.scene
-    sc.render.engine = 'CYCLES'; sc.cycles.samples = 24; sc.cycles.use_denoising = True
+    sc.render.engine = 'CYCLES'; sc.cycles.samples = 12; sc.cycles.use_denoising = True; sc.cycles.max_bounces = 3
     sc.render.resolution_x, sc.render.resolution_y = W, H; sc.render.fps = FPS
     sc.render.film_transparent = True; sc.frame_start, sc.frame_end = 1, frames
     sc.render.image_settings.file_format = 'PNG'; sc.render.image_settings.color_mode = 'RGBA'
