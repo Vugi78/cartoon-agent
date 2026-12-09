@@ -4,6 +4,7 @@ on:
     inputs: {job: {description: "probe | test | episode", default: probe}}
   push:
     paths: [blender/**, .github/workflows/blender.yml]
+permissions: {contents: write}
 jobs:
   b3d:
     runs-on: ubuntu-latest
@@ -33,5 +34,8 @@ jobs:
         run: |
           JOB=${{ github.event.inputs.job || 'probe' }}
           blender-bin/blender -b --python blender/$JOB.py 2>&1 | tail -40
-      - uses: actions/upload-artifact@v4
-        with: {name: out3d, path: out3d}
+      - name: Результат в ветку out3d
+        run: |
+          cp -r out3d /tmp/o; git checkout -q --orphan otmp; git rm -rqf . > /dev/null; rm -rf out3d assets3d blender-bin
+          cp -r /tmp/o/. .; git add -f -A
+          git -c user.name=bot -c user.email=bot@localhost commit -qm "out3d" && git push -qf origin otmp:out3d
