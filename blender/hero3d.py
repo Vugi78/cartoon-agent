@@ -97,6 +97,8 @@ def load_hero(key):
     add('primitive_uv_sphere_add', c + up * hr * .35, (hr * 1.02, hr * 1.02, hr * .7), clay('cap', st['cap']), 'cap')
     if st.get('beard'): add('primitive_uv_sphere_add', c + fwd * hr * .45 - up * hr * .55, (hr * .65, hr * .9, hr * .6), clay('beard', st['beard']), 'beard')
     bpy.context.view_layer.update()
+    print('DBG', key, 'body', body.name, 'mats', [m.name for m in body.data.materials], 'mods', [m.type for m in body.modifiers],
+          'head', [round(v, 2) for v in c], 'hr', round(hr, 3), 'obj', [(o.name, [round(v, 2) for v in o.matrix_world.translation]) for o in bpy.data.objects if o.name.startswith(key + '_')][:3])
     return rig
 
 
@@ -156,7 +158,7 @@ def move(rig, keys):
 def seat_under(rig, frame, mat_col=(.55, .35, .2)):
     """Сидит — значит под ним есть на чём сидеть: табурет ставится точно под таз (не висит в воздухе)."""
     sc = bpy.context.scene; sc.frame_set(frame); bpy.context.view_layer.update()
-    p = rig.matrix_world @ rig.pose.bones['DEF-hips'].head; top = p.z - .08 * rig.scale[0]
+    p = rig.matrix_world @ rig.pose.bones['DEF-hips'].head; print('DBG seat', frame, [round(v, 2) for v in p], 'rig', [round(v, 2) for v in rig.location]); top = p.z - .08 * rig.scale[0]
     bpy.ops.mesh.primitive_cube_add(location=(p.x, p.y, top / 2)); s = bpy.context.object
     s.scale = (.2 * rig.scale[0], .2 * rig.scale[0], top / 2); s.data.materials.append(clay('stool', mat_col))
     bpy.ops.object.modifier_add(type='BEVEL'); s.modifiers[-1].width = .03

@@ -33,7 +33,7 @@ jobs:
       - name: Запуск
         run: |
           JOB=${{ github.event.inputs.job || 'test' }}
-          blender-bin/blender -b --python blender/$JOB.py 2>&1 | tail -40
+          blender-bin/blender -b --python blender/$JOB.py 2>&1 | grep -v -E '^Fra:|Sample|Denois|Synchron|Updating|Loading|Path Tracing' | tail -80
       - name: Результат в ветку out3d
         run: |
           cp -r out3d /tmp/o; git checkout -q --orphan otmp; git rm -rqf . > /dev/null; rm -rf out3d assets3d blender-bin
