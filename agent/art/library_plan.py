@@ -29,15 +29,15 @@ SH = ("Character pose sheet, ONE image, 16:9, 10 numbered panels in a 5x2 grid s
 # лист: (для кого, что даёт движку, позы 1..10)
 SHEETS = {
  'M': ('all', 'бег по кадрам, идёт к камере и от камеры (вход/выход вглубь)',
-       "1 standing straight side view; 2-7 RUNNING cycle side view, six consecutive phases (contact, down, passing, up, contact other leg, passing), arms swinging opposite to legs; "
+       "1 standing straight side view; 2-7 fast RUNNING cycle side view (NOT walking): body leaning forward, knees high, elbows bent, in phases 3 and 6 BOTH feet are off the ground; "
        "8 walking TOWARD the camera, front view, left leg forward; 9 walking toward the camera, front view, right leg forward; 10 walking AWAY from the camera, back view."),
  'SIT': ('all', 'правильно садится и встаёт, сидит на полу/коленях/табурете, ест, снимает обувь, спит',
        "1 standing straight; 2 starting to sit down, knees bending, hand reaching down; 3 half squat lowering to the floor; 4 sitting cross-legged on the floor, back straight; "
        "5 sitting kneeling on the heels; 6 sitting on a low wooden stool, both feet flat on the floor; 7 getting up from the floor, one knee up, hand on the knee; "
        "8 sitting on the floor eating bread with the RIGHT hand; 9 taking off one shoe, standing on one leg, holding the shoe; 10 lying asleep on the RIGHT side, hand under the cheek."),
  'PP': ('all', 'толкать и тянуть в движении (цикл шагов), поднять и опустить тяжёлое правильно',
-       "1 standing straight; 2-5 PUSHING a wooden handcart forward while walking, four step phases, body leaning forward, arms straight on the handles, feet pushing back; "
-       "6-8 PULLING a rope while stepping backward, three step phases, body leaning back, knees bent, both hands on the rope; "
+       "1 standing straight; 2-5 PUSHING a wooden handcart: the cart is IN FRONT of the character on the RIGHT side, the character walks BEHIND it to the right, body leaning forward, both hands on the cart handles, four step phases; "
+       "6-8 PULLING a rope: the rope goes to the LEFT edge, the character FACES LEFT toward the load and steps backward, body leaning back, knees bent, both hands on the rope, three phases; "
        "9 lifting a heavy box from the floor with bent knees and straight back; 10 putting the heavy box down with bent knees."),
  'WU': ('all', 'омовение (вуду) по порядку',
        "Islamic ablution (wudu) at a small water tap, BAREFOOT: 1 standing straight, sleeves rolled up; 2 washing both hands under the tap; 3 rinsing the mouth with water from the right hand; "

@@ -21,6 +21,8 @@ jobs:
       - run: sudo apt-get install -y -qq ffmpeg fonts-dejavu-core > /dev/null && pip install -q pillow numpy soundfile opencv-python-headless scipy
       - name: Озвучка
         run: test -f episodes/$EP/tts/durations.json || { pip install -q chatterbox-tts omegaconf && python3 agent/voice/ep_voices.py $EP; }
+      - name: Библиотека — чего не хватает (заказать в Leonardo)
+        run: python3 agent/art/library_plan.py || true
       - run: python3 scenes/clay_episode.py $EP
       - uses: actions/upload-artifact@v4
         with:

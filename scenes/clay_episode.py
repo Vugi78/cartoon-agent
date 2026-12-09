@@ -22,6 +22,10 @@ _cache, _scale = {}, {}
 SCALE_FROM = {'K2': 'SB', 'Q2': 'SB', 'Q': 'SB', 'K': 'SB'}
 # жест во время речи: поза → поза-жест того же листа
 GESTURE = {('T', 1): ('T', 7), ('T', 3): ('T', 7), ('T', 5): ('T', 7), ('S', 6): ('S', 7), ('R', 2): ('R', 5), ('R', 4): ('R', 5)}
+ACTMAP = json.load(open('agent/assets/clay/actmap.json')) if os.path.exists('agent/assets/clay/actmap.json') else {'default': {}}
+def amap(hero, k, d=None):
+    v = ACTMAP.get(hero, {}).get(k, ACTMAP['default'].get(k, d)) if k in ACTMAP.get(hero, {}) else ACTMAP['default'].get(k, d)
+    return v
 PROPS = json.load(open('agent/assets/clay/props.json')) if os.path.exists('agent/assets/clay/props.json') else {}
 
 FLOOR = json.load(open('agent/assets/clay/bg/floor.json')) if os.path.exists('agent/assets/clay/bg/floor.json') else {}
@@ -414,22 +418,25 @@ def actor_frame(a, t):
         elif kind == 'carry':                      # ["carry",t0,t1,x_from,x_to,"P",2] — несёт: поза листа + шаг-покачивание
             x0, x1 = act[3], act[4]; flip = x1 < x0; x = x0 + (x1 - x0) * q if t <= t1 else x1
             img = (act[5], act[6]); a['_bob'] = abs(math.sin((t - t0) * 6)) * .006 if t <= t1 else 0; a['_moving'] = t <= t1
-        elif kind in ('run', 'push', 'pull'):      # ["run"|"push"|"pull",t0,t1,x_from,x_to] — цикл шагов по пройденному пути (лист M / PP)
+        elif kind in ('run', 'push', 'pull', 'tow'):   # ["run"|"push"|"pull"|"tow",t0,t1,x_from,x_to] — цикл шагов по пройденному пути (лист M / PP; панели — actmap.json)
             x0, x1 = act[3], act[4]
-            cyc, stride, bob = {'run': ([2, 3, 4, 5, 6, 7], .34, .010), 'push': ([2, 3, 4, 5], .14, .004), 'pull': ([6, 7, 8], .10, .003)}[kind]
-            sheet = 'M' if kind == 'run' else 'PP'
-            flip = (x1 > x0) if kind == 'pull' else (x1 < x0)   # тянет — идёт спиной вперёд, лицом к грузу
+            stride, bob = {'run': (.34, .010), 'push': (.14, .004), 'pull': (.12, .003), 'tow': (.12, .003)}[kind]
+            cyc = amap(hero, kind); sheet = 'M' if kind == 'run' else 'PP'
+            if not cyc and kind == 'push': cyc, sheet = [4], 'P'           # нет цикла — поза «толкает тележку» из листа P
+            if not cyc: cyc = amap(hero, 'pull') or [1]
+            backward = kind == 'pull' and amap(hero, 'pull_faces', 'load') == 'load'
+            flip = (x1 > x0) if backward else (x1 < x0)          # тянет лицом к грузу — идёт спиной вперёд
             if t <= t1:
                 x = x0 + (x1 - x0) * q; ph = abs(x1 - x0) * q * W / (HEIGHT[hero] * H * stride)
                 img = (sheet, cyc[int(ph) % len(cyc)]); a['_bob'] = bob * abs(math.sin(ph * math.pi)); a['_moving'] = True
-            else: x = x1; img = (sheet, 1)
+            else: x = x1; img = (sheet, 1) if sheet != 'P' else ('P', 4)
         elif kind in ('sit_down', 'stand_up'):     # ["sit_down",t0,t1,"floor"|"knees"|"stool"] / ["stand_up",t0,t1] — переход по фазам, потом держит позу
-            end = {'floor': 4, 'knees': 5, 'stool': 6}.get(act[3] if len(act) > 3 else 'floor', 4)
+            end = amap(hero, 'sit_' + (act[3] if len(act) > 3 else 'floor'), 4)
             fr = [1, 2, 3, end] if kind == 'sit_down' else [a.get('_seat', 4), 7, 2, 1]
             if kind == 'sit_down': a['_seat'] = end
             img = ('SIT', fr[min(len(fr) - 1, int(q * len(fr)))])
         elif kind == 'wudu':                       # ["wudu",t0,t1] — омовение по порядку: руки, рот, нос, лицо, правая, левая рука, голова, уши, ноги
-            fr = [2, 3, 4, 5, 6, 7, 8, 9, 10]
+            fr = amap(hero, 'wudu', [2, 3, 4, 5, 6, 7, 8, 9, 10])
             img = ('WU', fr[min(len(fr) - 1, int(q * len(fr)))]) if t <= t1 else ('WU', 1)
         elif kind == 'greet':                      # ["greet",t0,t1,("hand"|"heart"|"wave")] — приветствие
             img = ('G', {'heart': 2, 'hand': 3, 'wave': 4}.get(act[3] if len(act) > 3 else 'heart', 2)) if t <= t1 else ('G', 1)
