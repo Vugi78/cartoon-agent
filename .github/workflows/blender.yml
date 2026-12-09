@@ -1,7 +1,7 @@
 name: 3D (Blender + Quaternius)
 on:
   workflow_dispatch:
-    inputs: {job: {description: "probe | test | episode", default: probe}}
+    inputs: {job: {description: "probe | test | episode", default: test}, mode: {description: "stills | video", default: stills}}
   push:
     paths: [blender/**, .github/workflows/blender.yml]
 permissions: {contents: write}
@@ -32,7 +32,7 @@ jobs:
           ls -R assets3d | head -80
       - name: Запуск
         run: |
-          JOB=${{ github.event.inputs.job || 'test' }}
+          JOB=${{ github.event.inputs.job || 'test' }}; export MODE=${{ github.event.inputs.mode || 'stills' }}
           blender-bin/blender -b --python blender/$JOB.py 2>&1 | grep -v -E '^Fra:|Sample|Denois|Synchron|Updating|Loading|Path Tracing' | tail -80
       - name: Результат в ветку out3d
         run: |

@@ -97,7 +97,7 @@ def load_hero(key):
         add('primitive_uv_sphere_add', c + fwd * hr * .9 + side * s * hr * .33 + up * hr * .08, (hr * .12, hr * .12, hr * .17), ink, f'eye{s}')
         add('primitive_uv_sphere_add', c + fwd * hr * .8 + side * s * hr * .52 - up * hr * .22, (hr * .08, hr * .17, hr * .1), cheek, f'cheek{s}')
     add('primitive_torus_add', c + fwd * hr * .93 - up * hr * .3, (hr * .18, hr * .18, hr * .1), ink, 'mouth').rotation_euler = (0, math.radians(90), 0)
-    add('primitive_uv_sphere_add', c + up * hr * .35, (hr * 1.02, hr * 1.02, hr * .7), clay('cap', st['cap']), 'cap')
+    add('primitive_uv_sphere_add', c + up * hr * .55, (hr * .9, hr * .9, hr * .48), clay('cap', st['cap']), 'cap')   # шапочка-тюбетейка только на макушке
     if st.get('beard'): add('primitive_uv_sphere_add', c + fwd * hr * .45 - up * hr * .55, (hr * .65, hr * .9, hr * .6), clay('beard', st['beard']), 'beard')
     bpy.context.view_layer.update()
     print('DBG', key, 'body', body.name, 'mats', [m.name for m in body.data.materials], 'mods', [m.type for m in body.modifiers],
