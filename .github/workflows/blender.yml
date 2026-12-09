@@ -1,0 +1,36 @@
+name: 3D (Blender + Quaternius)
+on:
+  workflow_dispatch:
+    inputs: {job: {description: "probe | test | episode", default: probe}}
+  push:
+    paths: [blender/**, .github/workflows/blender.yml]
+jobs:
+  b3d:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: {path: "blender-bin\nassets3d", key: b3d-v1}
+      - name: Blender и библиотека движений (бесплатно, CC0)
+        run: |
+          set -e
+          sudo apt-get install -y -qq libxi6 libxkbcommon0 libgl1 libegl1 libsm6 ffmpeg > /dev/null
+          if [ ! -x blender-bin/blender ]; then
+            curl -sL https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz | tar xJ
+            mv blender-4.2.3-linux-x64 blender-bin
+          fi
+          mkdir -p assets3d out3d
+          if [ ! -f assets3d/.done ]; then
+            cd assets3d
+            for z in universal_animation_librarystandard.zip universal_animation_library_2standard.zip; do
+              curl -sL -o $z https://opengameart.org/sites/default/files/$z && unzip -q -o $z -d ${z%.zip} || echo "нет $z"
+            done
+            touch .done; cd ..
+          fi
+          ls -R assets3d | head -80
+      - name: Запуск
+        run: |
+          JOB=${{ github.event.inputs.job || 'probe' }}
+          blender-bin/blender -b --python blender/$JOB.py 2>&1 | tail -40
+      - uses: actions/upload-artifact@v4
+        with: {name: out3d, path: out3d}
