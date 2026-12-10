@@ -10,12 +10,12 @@ text:
 youtube:
   title: {en: "PPE — why the hard hat matters | SafeToon", ru: "СИЗ — зачем нужна каска | SafeToon", az: "FMV — kaska niyə vacibdir | SafeToon"}
   description:
-    en: "A bolt falls from the scaffold: without a hard hat — injury, with PPE — just a 'clang'. Put on your hard hat, gloves and safety glasses before you enter the site.\n\nSafeToon — workplace safety in cartoons.\nBusiness enquiries: info@qhseexpert.com"
-    ru: "С лесов падает болт: без каски — травма, в СИЗ — только «дзынь». Надевай каску, перчатки и очки до входа на площадку.\n\nSafeToon — безопасность труда в мультфильмах.\nСотрудничество: info@qhseexpert.com"
-    az: "İskeledən bolt düşür: kaskasız — zədə, FMV ilə — sadəcə «dzınq». Sahəyə girməzdən əvvəl kaska, əlcək və qoruyucu eynək tax.\n\nSafeToon — iş təhlükəsizliyi cizgi filmlərində.\nƏməkdaşlıq: info@qhseexpert.com"
+    en: "A bolt falls from the scaffold: without a hard hat — injury, with PPE — just a 'clang'. Put on your hard hat, gloves and safety glasses before you enter the site.\n\nSafeToon — workplace safety in cartoons.\nWebsite: https://qhseexpert.com\nBusiness enquiries: info@qhseexpert.com"
+    ru: "С лесов падает болт: без каски — травма, в СИЗ — только «дзынь». Надевай каску, перчатки и очки до входа на площадку.\n\nSafeToon — безопасность труда в мультфильмах.\nСайт: https://qhseexpert.com\nСотрудничество: info@qhseexpert.com"
+    az: "İskeledən bolt düşür: kaskasız — zədə, FMV ilə — sadəcə «dzınq». Sahəyə girməzdən əvvəl kaska, əlcək və qoruyucu eynək tax.\n\nSafeToon — iş təhlükəsizliyi cizgi filmlərində.\nSayt: https://qhseexpert.com\nƏməkdaşlıq: info@qhseexpert.com"
   tags: [workplace safety, PPE, hard hat, HSE, safety cartoon, SafeToon]
 scenes:
-  - {type: title, dur: 3.5, text: title, number: 2, cast: [ali, sam]}
+  - {type: title, dur: 3.5, text: title, number: 4, cast: [ali, sam]}
   - name: wrong
     chip: wrong
     items:

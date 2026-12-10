@@ -718,6 +718,8 @@ class Scene:
         self.freeze = parse_time(cfg['freeze'], self.marks) if 'freeze' in cfg else None
         if 'dur' in cfg:
             self.dur = float(cfg['dur'])
+            if self.type == 'outro':
+                self.dur = max(self.dur, PROMO_MIN)
         elif self.freeze is not None:
             self.dur = self.freeze + 3.4
         else:
@@ -747,6 +749,7 @@ class Scene:
 
 # ================================================================ drawing
 CAM_Z = 1.3
+NO_UI = False
 
 
 def cam(ctx, cx, z=CAM_Z, cy=690.0):
@@ -855,7 +858,8 @@ def draw_scene(sc, ctx, t, T, Q, tx):
     for it, x, y in floor:
         draw_item(ctx, it, x, y)
     ctx.restore()
-    ui(sc, ctx, t, tx)
+    if not NO_UI:
+        ui(sc, ctx, t, tx)
 
 
 def effects(ctx, sc, a, p, b, act, tt, t):
@@ -906,6 +910,35 @@ def ui(sc, ctx, t, tx):
         Wd.caption(ctx, tx(row[1]), t, t0, t1)
 
 
+PROMO_MIN = 6.0
+SITE = 'qhseexpert.com'
+MAIL = 'info@qhseexpert.com'
+
+
+def promo(ctx, t, tx):
+    """Website ad on the last card (shown for the whole card, at least PROMO_MIN s)."""
+    k = Wd.eob(prog(t, 0.9, 1.4))
+    if k <= 0.01:
+        return
+    ctx.save()
+    ctx.translate(W / 2, 655)
+    ctx.scale(k, k)
+    line = tx('promo_line')
+    w = max(Wd.text_w(ctx, line, 44), Wd.text_w(ctx, SITE, 104)) + 170
+    ctx.new_path()
+    rig.rrect(ctx, -w / 2, -135, w, 270, 40)
+    rig.blob(ctx, WHT, 8)
+    Wd.otext(ctx, line, 0, -74, 44, rig.OUT, ol=0.01)
+    pul = 1 + 0.03 * math.sin(t * 5)
+    ctx.save()
+    ctx.translate(0, 14)
+    ctx.scale(pul, pul)
+    Wd.otext(ctx, SITE, 0, 0, 104, '#FF5A36', ol=6)
+    ctx.restore()
+    Wd.otext(ctx, MAIL, 0, 94, 38, '#4A5568', ol=0.01)
+    ctx.restore()
+
+
 def draw_card(sc, ctx, t, Q, tx):
     c = sc.cfg
     if sc.type == 'title':
@@ -926,10 +959,12 @@ def draw_card(sc, ctx, t, Q, tx):
             ctx.save(); ctx.translate(W / 2, 430); ctx.scale(k, k)
             Wd.otext(ctx, tx(c.get('text', 'outro')), 0, 0, 84, YEL)
             ctx.restore()
+        promo(ctx, t, tx)
     cast = c.get('cast', ['ali', 'sam'])
     n = len(cast)
+    spread = 520 if sc.type == 'title' else 1280
     for i, name in enumerate(cast):
-        x = W / 2 + (i - (n - 1) / 2) * 520 / max(1, n - 1) * (1 if n > 1 else 0)
+        x = W / 2 + (i - (n - 1) / 2) * spread / max(1, n - 1) * (1 if n > 1 else 0)
         f = 1 if x < W / 2 else -1
         p = Pose(x, 1020, f, 1.25)
         breathe(p, t, i)
@@ -937,7 +972,10 @@ def draw_card(sc, ctx, t, Q, tx):
             if t > 1.0:
                 gesture(p, 'wave', 1.0, t + i * 1.3)
         else:
-            gesture(p, 'thumbs', smooth(prog(t, 0.6, 1.0)), t)
+            if t < 2.6:
+                gesture(p, 'thumbs', smooth(prog(t, 0.6, 1.0)), t)
+            else:
+                gesture(p, 'point', smooth(prog(t, 2.6, 3.0)), t)
             p.mood = 'joy' if t > 0.8 else 'happy'
         p.blink = ((t + i * 1.1) % 3.4) < 0.11
         b = rig.draw(ctx, LOOKS[name], p, t)
@@ -1150,6 +1188,51 @@ def sheet(ep, path, lang='en'):
     sh.save(path)
 
 
+def thumbnail(ep, lang='en', path=None):
+    """1280x720 JPG: left = wrong-way freeze, right = right-way end, big title + logo."""
+    from PIL import Image
+    global NO_UI
+    NO_UI = True
+    tx = Text(ep.cfg, lang)
+    wi = next((i for i, s in enumerate(ep.scenes) if s.cfg.get('chip') == 'wrong'), None)
+    ri = next((i for i, s in enumerate(ep.scenes) if s.cfg.get('chip') == 'right'), None)
+    out = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
+    ctx = cairo.Context(out)
+    for k, (i, side) in enumerate(((wi, 0), (ri, 1))):
+        if i is None:
+            continue
+        sc = ep.scenes[i]
+        t = (sc.freeze + 0.8) if (side == 0 and sc.freeze is not None) else sc.dur - 1.2
+        fr = render_frame(ep, i, t, QA(), tx)
+        ctx.save()
+        ctx.rectangle(side * W / 2, 0, W / 2, H)
+        ctx.clip()
+        ctx.set_source_surface(fr, side * W / 2 - W / 4, 0)
+        ctx.paint()
+        ctx.restore()
+    rig.col(ctx, rig.OUT)
+    ctx.rectangle(W / 2 - 8, 0, 16, H)
+    ctx.fill()
+    g = cairo.LinearGradient(0, H * 0.55, 0, H)
+    g.add_color_stop_rgba(0, 0, 0, 0, 0)
+    g.add_color_stop_rgba(1, 0, 0, 0, 0.6)
+    ctx.set_source(g)
+    ctx.paint()
+    title = tx(ep.scenes[0].cfg.get('text', 'title'))
+    size = 150
+    while Wd.text_w(ctx, title, size) > W - 120 and size > 70:
+        size -= 6
+    Wd.otext(ctx, title, W / 2, H - 150, size, YEL, ol=size * 0.09)
+    NO_UI = False
+    Wd.chip(ctx, tx('wrong'), RED, 1.0, 0.0, x=W / 4, y=230, icon='x')
+    Wd.chip(ctx, tx('right'), GRN, 1.0, 0.0, x=3 * W / 4, y=230)
+    Wd.logo(ctx, W / 2, 110, 100, 0.0)
+    path = path or os.path.join(OUTDIR, 'SafeToon-%s-%s-thumb.jpg' % (ep.id, lang.upper()))
+    Image.frombuffer('RGBA', (W, H), bytes(out.get_data()), 'raw', 'BGRA', 0, 1).convert('RGB') \
+        .resize((1280, 720), Image.LANCZOS).save(path, quality=90)
+    return path
+
+
 if __name__ == '__main__':
     ep = Episode(sys.argv[1])
     mode = sys.argv[2] if len(sys.argv) > 2 else 'qa'
@@ -1162,6 +1245,8 @@ if __name__ == '__main__':
         out = sys.argv[3] if len(sys.argv) > 3 else os.path.join(OUTDIR, ep.id + '-sheet.png')
         sheet(ep, out)
         print(out)
+    elif mode == 'thumb':
+        print(thumbnail(ep, sys.argv[3] if len(sys.argv) > 3 else 'en'))
     elif mode == 'render':
         langs = (sys.argv[3] if len(sys.argv) > 3 else 'en').split(',')
         for lg in langs:

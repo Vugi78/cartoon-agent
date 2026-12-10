@@ -32,7 +32,7 @@ CLIENT = os.path.join(SECRETS, 'youtube_client.json')
 TOKEN = os.path.join(SECRETS, 'youtube_token.json')
 PUBLISHED = os.path.join(HERE, 'published.json')
 CHANNEL = os.path.join(HERE, 'channel.yaml')
-SCOPES = 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly'
+SCOPES = 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.force-ssl'
 
 
 def client():
@@ -137,7 +137,7 @@ def channel_cfg():
 
 def published():
     if os.path.exists(PUBLISHED):
-        with open(PUBLISHED, encoding='utf-8') as fh:
+        with open(PUBLISHED, encoding='utf-8-sig') as fh:
             return json.load(fh)
     return {}
 
@@ -162,17 +162,19 @@ def upload(ep_path, lang, privacy=None, at=None):
         return v.get(lang) or v.get('en') if isinstance(v, dict) else v
     privacy = privacy or ch.get('privacy', 'private')
     status = {'privacyStatus': privacy, 'selfDeclaredMadeForKids': bool(ch.get('made_for_kids', False)),
-              'embeddable': True, 'license': 'youtube'}
+              'embeddable': True, 'license': 'youtube', 'publicStatsViewable': True,
+              'containsSyntheticMedia': False}  # cartoon, not realistic altered media
     if at:
         status['privacyStatus'] = 'private'
         status['publishAt'] = at
     body = {'snippet': {'title': pick(yt.get('title', ep.id))[:100], 'description': pick(yt.get('description', '')),
                         'tags': yt.get('tags', []), 'categoryId': str(ch.get('category', 27)),
                         'defaultLanguage': lang, 'defaultAudioLanguage': lang},
-            'status': status}
+            'status': status,
+            'localizations': localizations(yt)}
     tok = access_token()
     size = os.path.getsize(path)
-    r = api('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', tok,
+    r = api('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status,localizations', tok,
             json.dumps(body).encode('utf-8'), 'POST',
             {'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': 'video/mp4',
              'X-Upload-Content-Length': str(size)})
@@ -184,7 +186,63 @@ def upload(ep_path, lang, privacy=None, at=None):
     with open(PUBLISHED, 'w', encoding='utf-8') as fh:
         json.dump(done, fh, ensure_ascii=False, indent=1)
     print('Загружено: https://youtu.be/%s (%s)' % (vid['id'], vid['status'].get('privacyStatus')))
+    try:
+        set_thumb(ep_path, lang)
+    except SystemExit as e:
+        print('Обложку поставить не удалось:', e)
+    if vid['status'].get('privacyStatus') == 'public' and ch.get('site', True) and lang == 'en':
+        try:  # load by path: the name "site" clashes with Python's own module
+            import importlib.util
+            spec = importlib.util.spec_from_file_location('st_site', os.path.join(HERE, 'site.py'))
+            st_site = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(st_site)
+            st_site.add(ep_path, lang)
+        except (Exception, SystemExit) as e:
+            print('Сайт не обновлён:', e)
     return vid['id']
+
+
+def set_thumb(ep_path, lang):
+    sys.path.insert(0, HERE)
+    import engine
+    ep = engine.Episode(ep_path)
+    vid = published()['%s-%s' % (ep.id, lang)]['id']
+    path = engine.thumbnail(ep, lang)
+    with open(path, 'rb') as fh:
+        data = fh.read()
+    api('https://www.googleapis.com/upload/youtube/v3/thumbnails/set?videoId=' + vid, access_token(), data, 'POST',
+        {'Content-Type': 'image/jpeg', 'Content-Length': str(len(data))})
+    print('Обложка установлена:', vid)
+
+
+def localizations(yt):
+    """Title/description in every language of the episode: viewers see their own language."""
+    out = {}
+    titles, descs = yt.get('title', {}), yt.get('description', {})
+    if isinstance(titles, dict):
+        for lg, ttl in titles.items():
+            d = descs.get(lg, '') if isinstance(descs, dict) else descs
+            out[lg] = {'title': ttl[:100], 'description': d}
+    return out
+
+
+def localize(ep_path, lang):
+    """Add translated titles/descriptions to an already uploaded video."""
+    sys.path.insert(0, HERE)
+    import engine
+    ep = engine.Episode(ep_path)
+    key = '%s-%s' % (ep.id, lang)
+    vid = published()[key]['id']
+    tok = access_token()
+    cur = json.loads(api('https://www.googleapis.com/youtube/v3/videos?part=snippet&id=' + vid, tok).read())['items'][0]
+    sn = cur['snippet']
+    sn['defaultLanguage'] = lang
+    body = {'id': vid, 'snippet': {k: sn[k] for k in ('title', 'description', 'tags', 'categoryId', 'defaultLanguage') if k in sn},
+            'localizations': localizations(ep.cfg.get('youtube', {}))}
+    r = api('https://www.googleapis.com/youtube/v3/videos?part=snippet,localizations', tok,
+            json.dumps(body).encode('utf-8'), 'PUT', {'Content-Type': 'application/json; charset=UTF-8'})
+    d = json.loads(r.read())
+    print('Переводы добавлены: %s → %s' % (vid, ', '.join(sorted(d.get('localizations', {})))))
 
 
 def publish_next():
@@ -219,3 +277,7 @@ if __name__ == '__main__':
         upload(args[0], args[1], privacy, at)
     elif cmd == 'publish-next':
         publish_next()
+    elif cmd == 'thumb':
+        set_thumb(sys.argv[2], sys.argv[3])
+    elif cmd == 'localize':
+        localize(sys.argv[2], sys.argv[3])

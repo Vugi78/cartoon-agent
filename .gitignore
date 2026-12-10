@@ -12,3 +12,4 @@ secrets/
 # картинки агента храним
 !agent/assets/**/*.png
 !agent/assets/**/*.jpg
+site/

@@ -11,12 +11,12 @@ text:
 youtube:
   title: {en: "Manual Lifting — lift without back injury | SafeToon", ru: "Ручной подъём грузов — как не сорвать спину | SafeToon", az: "Yükün əl ilə qaldırılması — beli qoru | SafeToon"}
   description:
-    en: "Wrong way vs right way to lift a box at work: bend your knees, keep your back straight, hold the load close, and use a trolley for heavy loads.\n\nSafeToon — workplace safety in cartoons.\nBusiness enquiries: info@qhseexpert.com"
-    ru: "Как неправильно и как правильно поднимать груз на работе: сгибай колени, держи спину прямо, груз ближе к телу, тяжёлое — на тележку.\n\nSafeToon — безопасность труда в мультфильмах.\nСотрудничество: info@qhseexpert.com"
-    az: "Yükü işdə səhv və düzgün qaldırmaq: dizlərini bük, belini düz saxla, yükü bədəninə yaxın tut, ağır yük üçün araba götür.\n\nSafeToon — iş təhlükəsizliyi cizgi filmlərində.\nƏməkdaşlıq: info@qhseexpert.com"
+    en: "Wrong way vs right way to lift a box at work: bend your knees, keep your back straight, hold the load close, and use a trolley for heavy loads.\n\nSafeToon — workplace safety in cartoons.\nWebsite: https://qhseexpert.com\nBusiness enquiries: info@qhseexpert.com"
+    ru: "Как неправильно и как правильно поднимать груз на работе: сгибай колени, держи спину прямо, груз ближе к телу, тяжёлое — на тележку.\n\nSafeToon — безопасность труда в мультфильмах.\nСайт: https://qhseexpert.com\nСотрудничество: info@qhseexpert.com"
+    az: "Yükü işdə səhv və düzgün qaldırmaq: dizlərini bük, belini düz saxla, yükü bədəninə yaxın tut, ağır yük üçün araba götür.\n\nSafeToon — iş təhlükəsizliyi cizgi filmlərində.\nSayt: https://qhseexpert.com\nƏməkdaşlıq: info@qhseexpert.com"
   tags: [workplace safety, manual handling, lifting, HSE, safety cartoon, SafeToon]
 scenes:
-  - {type: title, dur: 3.5, text: title, cast: [ali, sam]}
+  - {type: title, dur: 3.5, text: title, number: 3, cast: [ali, sam]}
   - name: wrong
     chip: wrong
     items:

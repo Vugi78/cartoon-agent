@@ -1,8 +1,9 @@
 # YouTube settings for SafeToon (used by safetoon/youtube.py)
 langs: [en]              # which language versions to upload: en, ru, az
-privacy: private         # private | unlisted | public  (unaudited Google apps can only upload private)
+privacy: public          # private | unlisted | public  (Google lifted the private-only rule for unaudited apps on 2026-11-02)
 made_for_kids: false     # workplace safety for adults
 category: 27             # Education
+site: true               # add every public EN episode to qhseexpert.com/#safetoon
 queue:                   # publish-next uploads the first episode not yet published
   - E01-manual-lifting.yaml
   - E02-ppe.yaml
