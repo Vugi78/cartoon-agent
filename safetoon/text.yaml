@@ -1,0 +1,6 @@
+# Common on-screen text. Episode files add their own keys under `text:`.
+wrong: {en: WRONG WAY, ru: НЕПРАВИЛЬНО, az: SƏHV}
+right: {en: RIGHT WAY, ru: ПРАВИЛЬНО, az: DÜZGÜN}
+episode: {en: Episode, ru: Серия, az: Seriya}
+outro: {en: Work safe. Go home safe!, ru: Работай безопасно!, az: Təhlükəsiz işlə!}
+ppe_label: {en: PPE, ru: СИЗ, az: FMV}

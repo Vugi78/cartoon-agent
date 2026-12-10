@@ -1,0 +1,49 @@
+id: E01-Manual-Lifting
+text:
+  title: {en: Manual Lifting, ru: Ручной подъём грузов, az: Yükün əl ilə qaldırılması}
+  bad_cap: {en: Straight legs + bent back = back injury, ru: Прямые ноги + согнутая спина = травма спины, az: Düz ayaqlar + əyilmiş bel = bel zədəsi}
+  knees: {en: Bend your knees, ru: Сгибай колени, az: Dizlərini bük}
+  back: {en: Keep your back straight, ru: Держи спину прямо, az: Belini düz saxla}
+  close: {en: Hold the load close, ru: Держи груз ближе к телу, az: Yükü bədəninə yaxın tut}
+  trolley: {en: "HEAVY? USE A TROLLEY", ru: "ТЯЖЕЛО? ВОЗЬМИ ТЕЛЕЖКУ", az: "AĞIRDIR? ARABA GÖTÜR"}
+  push_cap: {en: "Push, don't pull. Keep your arms bent.", ru: "Толкай, а не тяни. Руки согнуты.", az: "Dartma, it. Qollarını bükülü saxla."}
+  slogan: {en: Lift smart. Stay safe!, ru: Поднимай с умом. Береги себя!, az: Ağıllı qaldır. Təhlükəsiz qal!}
+youtube:
+  title: {en: "Manual Lifting — lift without back injury | SafeToon", ru: "Ручной подъём грузов — как не сорвать спину | SafeToon", az: "Yükün əl ilə qaldırılması — beli qoru | SafeToon"}
+  description:
+    en: "Wrong way vs right way to lift a box at work: bend your knees, keep your back straight, hold the load close, and use a trolley for heavy loads.\n\nSafeToon — workplace safety in cartoons.\nBusiness enquiries: info@qhseexpert.com"
+    ru: "Как неправильно и как правильно поднимать груз на работе: сгибай колени, держи спину прямо, груз ближе к телу, тяжёлое — на тележку.\n\nSafeToon — безопасность труда в мультфильмах.\nСотрудничество: info@qhseexpert.com"
+    az: "Yükü işdə səhv və düzgün qaldırmaq: dizlərini bük, belini düz saxla, yükü bədəninə yaxın tut, ağır yük üçün araba götür.\n\nSafeToon — iş təhlükəsizliyi cizgi filmlərində.\nƏməkdaşlıq: info@qhseexpert.com"
+  tags: [workplace safety, manual handling, lifting, HSE, safety cartoon, SafeToon]
+scenes:
+  - {type: title, dur: 3.5, text: title, cast: [ali, sam]}
+  - name: wrong
+    chip: wrong
+    items:
+      box1: {kind: box, x: 1000}
+      c1: {kind: cone, x: 1500}
+      c2: {kind: cone, x: 1640}
+    actors:
+      sam: {x: 240, do: [lift box1 bad !lift]}
+    freeze: lift.end
+    captions: [[lift.end+0.5, bad_cap]]
+  - name: right
+    chip: right
+    items:
+      box1: {kind: box, x: 760}
+      bench: {kind: bench, x0: 1400}
+    actors:
+      ali: {x: 180, do: [lift box1 !lift, put box1 bench !put, thumbs]}
+    checks: [[lift+2.6, knees], [lift+3.9, back], [lift+5.6, close]]
+  - name: trolley
+    chip: info
+    chip_text: trolley
+    sky_t: 20
+    camera: {lead: 260}
+    items:
+      cart: {kind: trolley, gx: 260}
+      c1: {kind: cone, x: 1750}
+    actors:
+      ali: {x: 160, do: [push cart 1180, thumbs]}
+    captions: [[1.4, push_cap]]
+  - {type: outro, dur: 3.5, text: slogan, cast: [sam, ali]}
