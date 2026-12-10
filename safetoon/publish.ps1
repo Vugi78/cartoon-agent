@@ -9,3 +9,4 @@ New-Item -ItemType Directory -Force (Join-Path $root 'out') | Out-Null
 "==== $(Get-Date -Format 'yyyy-MM-dd HH:mm') ====" | Out-File $log -Append -Encoding utf8
 $env:PYTHONIOENCODING = 'utf-8'
 & $py safetoon\youtube.py publish-next *>&1 | Out-File $log -Append -Encoding utf8
+& $py safetoon\site.py missing *>&1 | Out-File $log -Append -Encoding utf8

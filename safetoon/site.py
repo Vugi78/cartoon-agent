@@ -77,8 +77,40 @@ def add(ep_path, lang='en'):
     print('На сайте: %s %s → https://qhseexpert.com/#safetoon' % (no, t['en']))
 
 
+def missing():
+    """List public channel videos that are not in the site's SafeToon list."""
+    sys.path.insert(0, HERE)
+    import youtube as y
+    tok = y.access_token()
+    up = json.loads(y.api('https://www.googleapis.com/youtube/v3/channels?part=contentDetails&mine=true', tok).read()
+                    )['items'][0]['contentDetails']['relatedPlaylists']['uploads']
+    ids, page = [], ''
+    while True:
+        d = json.loads(y.api('https://www.googleapis.com/youtube/v3/playlistItems?part=contentDetails&maxResults=50'
+                             '&playlistId=%s&pageToken=%s' % (up, page), tok).read())
+        ids += [i['contentDetails']['videoId'] for i in d['items']]
+        page = d.get('nextPageToken')
+        if not page:
+            break
+    sync()
+    with open(INDEX, encoding='utf-8') as fh:
+        html = fh.read()
+    lost = []
+    for k in range(0, len(ids), 50):
+        v = json.loads(y.api('https://www.googleapis.com/youtube/v3/videos?part=snippet,status&id=' + ','.join(ids[k:k + 50]),
+                             tok).read())['items']
+        lost += [(x['id'], x['snippet']['title']) for x in v if x['status']['privacyStatus'] == 'public' and x['id'] not in html]
+    for vid, title in lost:
+        print('НЕТ НА САЙТЕ: %s  %s' % (vid, title))
+    if not lost:
+        print('Сайт и канал совпадают.')
+    return lost
+
+
 if __name__ == '__main__':
-    if len(sys.argv) >= 3 and sys.argv[1] == 'add':
+    if len(sys.argv) >= 2 and sys.argv[1] == 'missing':
+        missing()
+    elif len(sys.argv) >= 3 and sys.argv[1] == 'add':
         add(sys.argv[2], sys.argv[3] if len(sys.argv) > 3 else 'en')
     else:
         print(__doc__)
