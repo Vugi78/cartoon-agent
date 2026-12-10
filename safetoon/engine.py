@@ -533,6 +533,10 @@ def parse_time(ref, marks):
     if isinstance(ref, (int, float)):
         return float(ref)
     s = str(ref).strip()
+    try:
+        return float(s)
+    except ValueError:
+        pass
     delta = 0.0
     for sign in ('+', '-'):
         if sign in s[1:]:
@@ -713,6 +717,13 @@ class Scene:
         self.actors = []
         for name, acfg in (cfg.get('actors') or {}).items():
             self.actors.append(Actor(name, acfg, self))
+        if self.type == 'mg':
+            for e in cfg.get('els', []):
+                if e.get('el') not in ('text', 'person'):
+                    self.events.append((float(e.get('at', 0)), 'x', 'sound', 'pop'))
+        if self.type == 'screen':
+            for k in range(len(cfg.get('points', []))):
+                self.events.append((SCREEN_P0 + k * SCREEN_DP, 'x', 'sound', 'pop'))
         self.events.sort(key=lambda e: e[0])
         end = max([a.end_t for a in self.actors] + [0.0])
         self.freeze = parse_time(cfg['freeze'], self.marks) if 'freeze' in cfg else None
@@ -791,6 +802,10 @@ def draw_scene(sc, ctx, t, T, Q, tx):
     tt = min(t, sc.freeze) if sc.freeze is not None else t
     if sc.type in ('title', 'outro'):
         return draw_card(sc, ctx, t, Q, tx)
+    if sc.type == 'screen':
+        return draw_screen(sc, ctx, t, Q, tx)
+    if sc.type == 'mg':
+        return draw_mg(sc, ctx, t, Q, tx)
     poses = []
     for a in sc.actors:
         p, act = a.pose(tt)
@@ -939,11 +954,175 @@ def promo(ctx, t, tx):
     ctx.restore()
 
 
+SCREEN_P0, SCREEN_DP = 0.9, 0.75
+_IMG = {}
+
+
+def page_img(name):
+    """Website screenshot (safetoon/assets/site/<name>.png or any path) as a cairo surface, cached per process."""
+    if name not in _IMG:
+        path = name if os.path.isabs(name) or os.sep in name or '/' in name else \
+            os.path.join(HERE, 'assets', 'site', name + '.png')
+        if path.lower().endswith('.png'):
+            _IMG[name] = cairo.ImageSurface.create_from_png(path)
+        else:
+            from PIL import Image
+            im = Image.open(path).convert('RGBA')
+            b = bytearray(im.tobytes('raw', 'BGRA'))
+            _IMG[name] = cairo.ImageSurface.create_for_data(b, cairo.FORMAT_ARGB32, im.width, im.height, im.width * 4)
+            _IMG[name + '#buf'] = b
+    return _IMG[name]
+
+
+def qhse_logo(ctx, x, y, size, k=1.0):
+    if k <= 0.01:
+        return
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.scale(k, k)
+    w1, w2 = Wd.text_w(ctx, 'QHSE ', size), Wd.text_w(ctx, 'Expert', size)
+    x0 = -(w1 + w2) / 2
+    Wd.otext(ctx, 'QHSE ', x0, 0, size, '#22B38F', align='l', ol=size * 0.085)
+    Wd.otext(ctx, 'Expert', x0 + w1, 0, size, WHT, align='l', ol=size * 0.085)
+    ctx.restore()
+
+
+def laptop(ctx, t, img, url, x0=700, y0=150, sw=1140, sh=640, scroll=900):
+    """Laptop with a website page inside; the page scrolls slowly."""
+    bez = 26
+    ctx.new_path()
+    rig.rrect(ctx, x0 - bez, y0 - bez, sw + 2 * bez, sh + 2 * bez, 30)
+    rig.blob(ctx, '#2B3242', 8)
+    ctx.new_path()  # base
+    ctx.move_to(x0 - bez - 60, y0 + sh + bez)
+    ctx.line_to(x0 + sw + bez + 60, y0 + sh + bez)
+    ctx.line_to(x0 + sw + bez + 20, y0 + sh + bez + 44)
+    ctx.line_to(x0 - bez - 20, y0 + sh + bez + 44)
+    ctx.close_path()
+    rig.blob(ctx, '#C9D1DC', 8)
+    ctx.save()
+    ctx.rectangle(x0, y0, sw, sh)
+    ctx.clip()
+    rig.col(ctx, WHT)
+    ctx.paint()
+    bar = 54
+    if img is not None:
+        s = sw / img.get_width()
+        vis = (sh - bar) / s
+        travel = max(0.0, min(float(scroll), img.get_height() - vis))
+        off = travel * smooth(prog(t, 1.0, 5.2))
+        ctx.save()
+        ctx.translate(x0, y0 + bar)
+        ctx.scale(s, s)
+        ctx.set_source_surface(img, 0, -off)
+        ctx.get_source().set_filter(cairo.FILTER_GOOD)
+        ctx.paint()
+        ctx.restore()
+    rig.col(ctx, '#EEF1F5')  # browser bar
+    ctx.rectangle(x0, y0, sw, bar)
+    ctx.fill()
+    for i, c in enumerate(('#FF5F57', '#FEBC2E', '#28C840')):
+        rig.col(ctx, c)
+        ctx.new_path()
+        ctx.arc(x0 + 30 + i * 28, y0 + bar / 2, 9, 0, 2 * math.pi)
+        ctx.fill()
+    ctx.new_path()
+    rig.rrect(ctx, x0 + 130, y0 + 10, sw - 160, bar - 20, (bar - 20) / 2)
+    rig.col(ctx, WHT)
+    ctx.fill()
+    ctx.select_font_face('Segoe UI', cairo.FONT_SLANT_NORMAL, cairo.FONT_WEIGHT_NORMAL)
+    ctx.set_font_size(24)
+    rig.col(ctx, '#3A4556')
+    ctx.move_to(x0 + 156, y0 + bar / 2 + 8)
+    ctx.show_text(url)
+    ctx.restore()
+
+
+def draw_mg(sc, ctx, t, Q, tx):
+    """Motion-graphics scene (safetoon/mg.py): header + infographic elements + optional presenter."""
+    import mg as M
+    c = sc.cfg
+
+    def T(v):
+        return (v.get(tx.lang) or v.get('en')) if isinstance(v, dict) else tx(v)
+    acc = c.get('accent', M.ORG)
+    M.background(ctx, t, acc)
+    M.header(ctx, t, c.get('num'), T(c['title']) if c.get('title') else '', T(c['sub']) if c.get('sub') else '', acc)
+    for e in c.get('els', []):
+        te = t - float(e.get('at', 0))
+        if te < 0:
+            continue
+        if e['el'] == 'thumb':
+            M.el_thumb(ctx, te, e, T, page_img(e['img']))
+        elif e['el'] == 'person':
+            x = e.get('x', 1700)
+            f = e.get('f', -1)
+            k = M.ease(M.prog(te, 0, 0.5))
+            p = Pose(x, e.get('y', 1060), f, e.get('s', 1.15))  # fixed feet: fade in, no sliding
+            breathe(p, t, 0)
+            g = e.get('g', 'wave')
+            if g in ('point', 'thumbs', 'wave'):
+                gesture(p, g, smooth(prog(te, 0.4, 0.8)), t)
+            p.mood = e.get('mood', 'happy')
+            p.blink = (t % 3.4) < 0.11
+            ctx.push_group()
+            b = rig.draw(ctx, LOOKS[e.get('who', 'ali')], p, t)
+            ctx.pop_group_to_source()
+            ctx.paint_with_alpha(k)
+            Q.body(e.get('who', 'ali'), b)
+        else:
+            M.ELS[e['el']](ctx, te, e, T)
+    for lt in c.get('lower', []):
+        M.lower_third(ctx, t, T(lt[1]), float(lt[0]), float(lt[2]) if len(lt) > 2 else None)
+
+
+def draw_screen(sc, ctx, t, Q, tx):
+    """Promo scene: headline, ticked points on the left, a laptop with a website page, a presenter pointing at it."""
+    c = sc.cfg
+    c1, c2 = c.get('bg', ['#2E86DE', '#4A9BE8'])
+    Wd.sunburst(ctx, t, c1, c2, cx=1270, cy=470)
+    page = c.get('page')
+    if page:
+        k = Wd.eob(prog(t, 0.1, 0.55))
+        ctx.save()
+        ctx.translate(1270, 470)
+        ctx.scale(k, k)
+        ctx.translate(-1270, -470)
+        laptop(ctx, t, page_img(page), c.get('url', 'qhseexpert.com'), scroll=c.get('scroll', 900))
+        ctx.restore()
+    lab = tx(c['text'])
+    cx = (Wd.text_w(ctx, lab, 64) + 150) / 2 + 40 if page else W / 2
+    Wd.chip(ctx, lab, c.get('chip_color', '#FF5A36'), t, 0.15, x=c.get('chip_x', cx), y=96)
+    pts = [(tx(p), SCREEN_P0 + i * SCREEN_DP) for i, p in enumerate(c.get('points', []))]
+    if page:
+        Wd.checklist(ctx, pts, t, x=40, y=250, size=36)
+    else:
+        Wd.checklist(ctx, pts, t, x=560, y=250, size=48)
+    cast = c.get('cast', ['ali'])
+    xs = c.get('cast_x', [330] if page else [260, 1660])
+    for i, name in enumerate(cast):
+        x = xs[i]
+        f = 1 if x < W / 2 else -1
+        p = Pose(x, 1030, f, 1.12)
+        breathe(p, t, i)
+        if page:
+            gesture(p, 'point', smooth(prog(t, 0.5, 0.9)), t)
+        else:
+            gesture(p, 'thumbs', smooth(prog(t, 0.6, 1.0)), t)
+        p.mood = 'happy' if t < 1.5 else 'joy'
+        p.blink = ((t + i * 1.1) % 3.4) < 0.11
+        b = rig.draw(ctx, LOOKS[name], p, t)
+        Q.body(name, b)
+
+
 def draw_card(sc, ctx, t, Q, tx):
     c = sc.cfg
     if sc.type == 'title':
         Wd.sunburst(ctx, t, '#FFC93C', '#FFD866')
-        Wd.logo(ctx, W / 2, 300, 190, t, Wd.eob(prog(t, 0.2, 0.8)))
+        if c.get('logo') == 'qhse':
+            qhse_logo(ctx, W / 2, 300, 170, Wd.eob(prog(t, 0.2, 0.8)))
+        else:
+            Wd.logo(ctx, W / 2, 300, 190, t, Wd.eob(prog(t, 0.2, 0.8)))
         k = Wd.eob(prog(t, 0.7, 1.2))
         if k > 0.01:
             ctx.save(); ctx.translate(W / 2, 480); ctx.scale(k, k)
@@ -953,7 +1132,10 @@ def draw_card(sc, ctx, t, Q, tx):
             Wd.chip(ctx, tx('episode') + ' ' + str(c['number']), '#FF5A36', t, 0.9, y=110)
     else:
         Wd.sunburst(ctx, t, '#2EC4B6', '#3DD5C7')
-        Wd.logo(ctx, W / 2, 250, 150, t, Wd.eob(prog(t, 0.1, 0.6)))
+        if c.get('logo') == 'qhse':
+            qhse_logo(ctx, W / 2, 250, 140, Wd.eob(prog(t, 0.1, 0.6)))
+        else:
+            Wd.logo(ctx, W / 2, 250, 150, t, Wd.eob(prog(t, 0.1, 0.6)))
         k = Wd.eob(prog(t, 0.5, 1.0))
         if k > 0.01:
             ctx.save(); ctx.translate(W / 2, 430); ctx.scale(k, k)
@@ -1165,7 +1347,7 @@ def sheet(ep, path, lang='en'):
     shots = []
     for i, sc in enumerate(ep.scenes):
         if sc.type != 'site':
-            shots.append((i, min(1.8, sc.dur - 0.3)))
+            shots.append((i, sc.dur - 0.6 if sc.type == 'mg' else min(1.8, sc.dur - 0.3)))
             continue
         for a in sc.actors:
             for act in a.acts:
@@ -1196,6 +1378,15 @@ def thumbnail(ep, lang='en', path=None):
     tx = Text(ep.cfg, lang)
     wi = next((i for i, s in enumerate(ep.scenes) if s.cfg.get('chip') == 'wrong'), None)
     ri = next((i for i, s in enumerate(ep.scenes) if s.cfg.get('chip') == 'right'), None)
+    path = path or os.path.join(OUTDIR, 'SafeToon-%s-%s-thumb.jpg' % (ep.id, lang.upper()))
+    if wi is None or ri is None:  # promo etc.: one chosen frame (cfg thumb: {scene: -1, t: 5})
+        NO_UI = False
+        th = ep.cfg.get('thumb', {'scene': -1, 't': 5.0})
+        i = th['scene'] % len(ep.scenes)
+        fr = render_frame(ep, i, float(th['t']), QA(), tx)
+        Image.frombuffer('RGBA', (W, H), bytes(fr.get_data()), 'raw', 'BGRA', 0, 1).convert('RGB') \
+            .resize((1280, 720), Image.LANCZOS).save(path, quality=90)
+        return path
     out = cairo.ImageSurface(cairo.FORMAT_ARGB32, W, H)
     ctx = cairo.Context(out)
     for k, (i, side) in enumerate(((wi, 0), (ri, 1))):

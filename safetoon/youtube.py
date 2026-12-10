@@ -190,7 +190,7 @@ def upload(ep_path, lang, privacy=None, at=None):
         set_thumb(ep_path, lang)
     except SystemExit as e:
         print('Обложку поставить не удалось:', e)
-    if vid['status'].get('privacyStatus') == 'public' and ch.get('site', True) and lang == 'en':
+    if vid['status'].get('privacyStatus') == 'public' and ch.get('site', True) and ep.cfg.get('site_list', True) and lang == 'en':
         try:  # load by path: the name "site" clashes with Python's own module
             import importlib.util
             spec = importlib.util.spec_from_file_location('st_site', os.path.join(HERE, 'site.py'))

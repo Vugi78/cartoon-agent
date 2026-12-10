@@ -1,0 +1,435 @@
+# Promo film for qhseexpert.com, v2: corporate motion graphics (safetoon/mg.py), no website screenshots.
+# Facts are taken from qhseexpert.com (10.12.2026): check them again before each re-render.
+id: P01-QHSE-Expert
+site_list: false   # promo: goes to the homepage hero, not to the SafeToon episode list
+thumb: {scene: 1, t: 7.0}
+text:
+  pain1: {en: "Certification audit in 30 days?", ru: "Сертификационный аудит через 30 дней?", az: "Sertifikasiya auditi 30 gün sonradır?"}
+  pain2: {en: "A tender asks for HSE documents?", ru: "Тендер требует документы по ОТ?", az: "Tender SƏTƏM sənədləri tələb edir?"}
+  pain3: {en: "Nobody to check the site?", ru: "Некому проверить объект?", az: "Obyekti yoxlayan yoxdur?"}
+  answer: {en: "One partner for all of it: QHSE Expert", ru: "Один партнёр для всего: QHSE Expert", az: "Hamısı üçün bir tərəfdaş: QHSE Expert"}
+  tagline: {en: "Audit-ready HSE and quality systems, built by a Lead Auditor", ru: "Системы ОТ и качества, готовые к аудиту, от ведущего аудитора", az: "Auditə hazır SƏTƏM və keyfiyyət sistemləri — aparıcı auditordan"}
+  k_years: {en: "years in Quality and HSE", ru: "лет в качестве и охране труда", az: "il keyfiyyət və SƏTƏM-də"}
+  k_docs: {en: "ready documents", ru: "готовых документов", az: "hazır sənəd"}
+  k_courses: {en: "online courses", ru: "онлайн-курсов", az: "onlayn kurs"}
+  k_spec: {en: "vetted specialists", ru: "проверенных специалистов", az: "yoxlanılmış mütəxəssis"}
+  k_lang: {en: "languages: EN · AZ · RU", ru: "языка: EN · AZ · RU", az: "dil: EN · AZ · RU"}
+  k_svc: {en: "services in one place", ru: "услуг в одном месте", az: "xidmət bir yerdə"}
+  s_title: {en: "Seven services, one partner", ru: "Семь услуг — один партнёр", az: "Yeddi xidmət — bir tərəfdaş"}
+  s_sub: {en: "Order one service or combine them. Every price is fixed in a written proposal before work starts.", ru: "Заказывайте одну услугу или несколько. Цена фиксируется в письменном предложении до начала работ.", az: "Bir və ya bir neçə xidmət sifariş edin. Qiymət işdən əvvəl yazılı təklifdə sabitlənir."}
+  sv1: {en: "ISO template kits", ru: "Шаблоны ISO", az: "ISO şablonları"}
+  sv1d: {en: "Word & Excel, from $200", ru: "Word и Excel, от $200", az: "Word və Excel, $200-dan"}
+  sv2: {en: "ISO implementation", ru: "Внедрение ISO", az: "ISO tətbiqi"}
+  sv2d: {en: "9001 · 14001 · 45001", ru: "9001 · 14001 · 45001", az: "9001 · 14001 · 45001"}
+  sv3: {en: "Audits", ru: "Аудиты", az: "Auditlər"}
+  sv3d: {en: "Internal, pre-certification, contractor", ru: "Внутренние, предсертификационные, подрядчиков", az: "Daxili, sertifikatdan əvvəl, podratçı"}
+  sv4: {en: "On-site inspections", ru: "Инспекции на объекте", az: "Obyektdə yoxlamalar"}
+  sv4d: {en: "Ordered online, report in the portal", ru: "Заказ онлайн, отчёт в кабинете", az: "Onlayn sifariş, hesabat portalda"}
+  sv5: {en: "HSE training", ru: "Обучение по ОТ", az: "SƏTƏM təlimi"}
+  sv5d: {en: "Online courses and on-site", ru: "Онлайн и на объекте", az: "Onlayn və obyektdə"}
+  sv6: {en: "HSE & QA/QC specialists", ru: "Специалисты ОТ и QA/QC", az: "SƏTƏM və QA/QC mütəxəssisləri"}
+  sv6d: {en: "For projects and shutdowns", ru: "Для проектов и остановов", az: "Layihələr və dayanmalar üçün"}
+  sv7: {en: "SafeToon films", ru: "Мультфильмы SafeToon", az: "SafeToon filmləri"}
+  sv7d: {en: "Animated safety films to order", ru: "Анимация по безопасности на заказ", az: "Sifarişlə təhlükəsizlik animasiyası"}
+  lib_title: {en: "Document library", ru: "Библиотека документов", az: "Sənəd kitabxanası"}
+  lib_sub: {en: "Real documents from a completed implementation, made generic. Every document has a free PDF preview.", ru: "Реальные документы из завершённого внедрения, обезличенные. У каждого — бесплатный PDF-образец.", az: "Tamamlanmış tətbiqdən real sənədlər, ümumiləşdirilmiş. Hər sənədin pulsuz PDF nümunəsi var."}
+  docs_total: {en: "documents", ru: "документа", az: "sənəd"}
+  by_type: {en: "By document type", ru: "По типам документов", az: "Sənəd növlərinə görə"}
+  ty_form: {en: "Forms", ru: "Формы", az: "Formalar"}
+  ty_proc: {en: "Procedures", ru: "Процедуры", az: "Prosedurlar"}
+  ty_reg: {en: "Excel registers", ru: "Реестры Excel", az: "Excel reyestrləri"}
+  ty_pol: {en: "Policies", ru: "Политики", az: "Siyasətlər"}
+  ty_chk: {en: "Checklists", ru: "Чек-листы", az: "Yoxlama siyahıları"}
+  ty_wi: {en: "Work instructions", ru: "Рабочие инструкции", az: "İş təlimatları"}
+  ty_jd: {en: "Job descriptions", ru: "Должностные инструкции", az: "Vəzifə təlimatları"}
+  ty_itp: {en: "Plans / ITP", ru: "Планы / ITP", az: "Planlar / ITP"}
+  ty_ptw: {en: "Permits", ru: "Наряды-допуски", az: "İş icazələri"}
+  ty_man: {en: "Manuals", ru: "Руководства", az: "Təlimatlar"}
+  pr_title: {en: "Template kits and prices", ru: "Комплекты шаблонов и цены", az: "Şablon dəstləri və qiymətlər"}
+  pr_sub: {en: "ISO 9001: 106 documents · ISO 45001 with ISO 14001: 124 · QA/QC: 39 · Integrated kit: 269", ru: "ISO 9001: 106 документов · ISO 45001 с ISO 14001: 124 · QA/QC: 39 · Интегрированный: 269", az: "ISO 9001: 106 sənəd · ISO 45001 və ISO 14001: 124 · QA/QC: 39 · İnteqrasiya dəsti: 269"}
+  p_basic: {en: "Basic", ru: "Базовый", az: "Baza"}
+  p_pro: {en: "Professional", ru: "Профессиональный", az: "Peşəkar"}
+  p_bundle: {en: "Two standards", ru: "Два стандарта", az: "İki standart"}
+  p_impl: {en: "Implementation", ru: "Внедрение", az: "Tətbiq"}
+  per_std: {en: "per standard", ru: "за стандарт", az: "bir standart üçün"}
+  bundle_u: {en: "ISO 9001 + ISO 45001", ru: "ISO 9001 + ISO 45001", az: "ISO 9001 + ISO 45001"}
+  turnkey: {en: "turnkey", ru: "под ключ", az: "açar təhvil"}
+  on_req: {en: "On request", ru: "По запросу", az: "Sorğu ilə"}
+  hot: {en: "Most popular", ru: "Чаще всего выбирают", az: "Ən populyar"}
+  b1: {en: "Manual, procedures, forms, Excel registers", ru: "Руководство, процедуры, формы, реестры Excel", az: "Təlimat, prosedurlar, formalar, Excel reyestrləri"}
+  b2: {en: "Clause-by-clause guide", ru: "Таблица соответствия пунктам", az: "Bənd-bənd bələdçi"}
+  b3: {en: "E-mail delivery in 1 working day", ru: "Отправка за 1 рабочий день", az: "1 iş günündə e-poçtla"}
+  pp1: {en: "Everything in Basic", ru: "Всё из базового", az: "Bazadakı hər şey"}
+  pp2: {en: "Adapted to your company by a Lead Auditor", ru: "Адаптация под вашу компанию ведущим аудитором", az: "Aparıcı auditor şirkətinizə uyğunlaşdırır"}
+  pp3: {en: "2 online consultations + 30 days support", ru: "2 онлайн-консультации + 30 дней поддержки", az: "2 onlayn məsləhət + 30 gün dəstək"}
+  bb1: {en: "Both kits, one document structure", ru: "Оба комплекта, единая структура", az: "Hər iki dəst, vahid struktur"}
+  bb2: {en: "Save $100", ru: "Экономия $100", az: "$100 qənaət"}
+  bb3: {en: "Ready for an integrated system", ru: "Готово к интегрированной системе", az: "İnteqrasiya sisteminə hazır"}
+  ii1: {en: "Gap analysis at your site", ru: "Анализ на вашем объекте", az: "Obyektinizdə təhlil"}
+  ii2: {en: "Documents and staff training", ru: "Документы и обучение персонала", az: "Sənədlər və heyətin təlimi"}
+  ii3: {en: "Support at the certification audit", ru: "Поддержка на сертификационном аудите", az: "Sertifikasiya auditində dəstək"}
+  pr_low: {en: "Launch prices until 4 March 2027", ru: "Цены акции до 4 марта 2027", az: "Aksiya qiymətləri 4 mart 2027-dək"}
+  im_title: {en: "ISO implementation, step by step", ru: "Внедрение ISO шаг за шагом", az: "ISO tətbiqi addım-addım"}
+  im_sub: {en: "From a single procedure for a tender to a full management system ready for certification.", ru: "От одной процедуры для тендера до полной системы менеджмента, готовой к сертификации.", az: "Tender üçün bir prosedurdan sertifikasiyaya hazır tam idarəetmə sisteminə qədər."}
+  r1: {en: "Gap analysis", ru: "Анализ несоответствий", az: "Uyğunsuzluq təhlili"}
+  r1d: {en: "Your site against the standard, with a clear plan", ru: "Объект против требований стандарта и чёткий план", az: "Obyekt standarta qarşı, aydın planla"}
+  r2: {en: "Documented system", ru: "Документация системы", az: "Sənədləşdirilmiş sistem"}
+  r2d: {en: "Policies, procedures, forms, registers, KPIs", ru: "Политики, процедуры, формы, реестры, KPI", az: "Siyasətlər, prosedurlar, formalar, reyestrlər, KPI"}
+  r3: {en: "Team training", ru: "Обучение команды", az: "Komandanın təlimi"}
+  r3d: {en: "Managers and staff know their role", ru: "Руководители и персонал знают свою роль", az: "Rəhbərlər və heyət rolunu bilir"}
+  r4: {en: "Internal audit", ru: "Внутренний аудит", az: "Daxili audit"}
+  r4d: {en: "Plus management review", ru: "И анализ со стороны руководства", az: "Və rəhbərlik təhlili"}
+  r5: {en: "Certification", ru: "Сертификация", az: "Sertifikasiya"}
+  r5d: {en: "Support during the certification audit", ru: "Поддержка на сертификационном аудите", az: "Sertifikasiya auditində dəstək"}
+  c_ims: {en: "Integrated IMS", ru: "Интегрированная система", az: "İnteqrasiya sistemi"}
+  c_tender: {en: "Tender & pre-qualification documents", ru: "Документы для тендеров и преквалификации", az: "Tender və ilkin seçim sənədləri"}
+  c_qaqc: {en: "QA/QC: ITP and NCR control", ru: "QA/QC: ITP и контроль несоответствий", az: "QA/QC: ITP və NCR nəzarəti"}
+  in_title: {en: "Audits and on-site inspections", ru: "Аудиты и инспекции на объекте", az: "Auditlər və obyektdə yoxlamalar"}
+  in_sub: {en: "You are far from the site, but you need a professional's eyes on it. Order online.", ru: "Вы далеко от объекта, но нужен взгляд профессионала. Закажите онлайн.", az: "Obyektdən uzaqsınız, amma peşəkar baxış lazımdır. Onlayn sifariş edin."}
+  f1: {en: "Request", ru: "Заявка", az: "Sorğu"}
+  f1d: {en: "Online form, any site", ru: "Онлайн-форма, любой объект", az: "Onlayn forma, istənilən obyekt"}
+  f2: {en: "Quote", ru: "Предложение", az: "Təklif"}
+  f2d: {en: "Within 2 working days", ru: "За 2 рабочих дня", az: "2 iş günü ərzində"}
+  f3: {en: "Checklist & inspector", ru: "Чек-лист и инспектор", az: "Yoxlama siyahısı və müfəttiş"}
+  f3d: {en: "Agreed before the visit, vetted specialist", ru: "Согласован до визита, проверенный специалист", az: "Səfərdən əvvəl razılaşdırılır"}
+  f4: {en: "Site visit", ru: "Визит на объект", az: "Obyektə səfər"}
+  f4d: {en: "Time-stamped photo and video evidence", ru: "Фото и видео с отметкой времени", az: "Vaxt qeydli foto və video"}
+  f5: {en: "Signed report", ru: "Подписанный отчёт", az: "İmzalı hesabat"}
+  f5d: {en: "Findings and actions in your client portal", ru: "Замечания и меры в кабинете клиента", az: "Nəticələr müştəri portalında"}
+  a1: {en: "Internal audit", ru: "Внутренний аудит", az: "Daxili audit"}
+  a2: {en: "Pre-certification audit", ru: "Предсертификационный аудит", az: "Sertifikatdan əvvəl audit"}
+  a3: {en: "Contractor HSE audit", ru: "Аудит подрядчика по ОТ", az: "Podratçının SƏTƏM auditi"}
+  a4: {en: "Construction progress check", ru: "Проверка хода строительства", az: "Tikintinin gedişinin yoxlanması"}
+  a5: {en: "Pre-insurance risk survey", ru: "Оценка рисков для страхования", az: "Sığorta üçün risk qiymətləndirməsi"}
+  tr_title: {en: "Online training with a certificate", ru: "Онлайн-обучение с сертификатом", az: "Sertifikatlı onlayn təlim"}
+  tr_sub: {en: "Self-study courses built from real site practice. Employers check every certificate online.", ru: "Курсы на основе реальной практики. Работодатель проверяет сертификат онлайн.", az: "Real təcrübəyə əsaslanan kurslar. İşəgötürən sertifikatı onlayn yoxlayır."}
+  t1: {en: "Study", ru: "Учёба", az: "Təhsil"}
+  t1d: {en: "Free, no registration", ru: "Бесплатно, без регистрации", az: "Pulsuz, qeydiyyatsız"}
+  t2: {en: "Exam", ru: "Экзамен", az: "İmtahan"}
+  t2d: {en: "20 questions, 30 minutes", ru: "20 вопросов, 30 минут", az: "20 sual, 30 dəqiqə"}
+  t3: {en: "Preview", ru: "Просмотр", az: "Önbaxış"}
+  t3d: {en: "See your certificate at once", ru: "Сертификат виден сразу", az: "Sertifikatı dərhal görün"}
+  t4: {en: "Register · $20", ru: "Регистрация · $20", az: "Qeydiyyat · $20"}
+  t4d: {en: "Official PDF, number verifiable online", ru: "Официальный PDF, номер проверяется онлайн", az: "Rəsmi PDF, nömrə onlayn yoxlanılır"}
+  pass: {en: "pass mark · two attempts", ru: "проходной балл · две попытки", az: "keçid balı · iki cəhd"}
+  co1: {en: "Work at height", ru: "Работы на высоте", az: "Hündürlükdə iş"}
+  co2: {en: "Confined spaces", ru: "Замкнутые пространства", az: "Qapalı məkanlar"}
+  co3: {en: "Permit to work", ru: "Наряд-допуск", az: "İş icazəsi"}
+  co4: {en: "Electrical safety & LOTO", ru: "Электробезопасность и LOTO", az: "Elektrik təhlükəsizliyi və LOTO"}
+  co5: {en: "Lifting & rigging", ru: "Грузоподъёмные работы", az: "Yükqaldırma işləri"}
+  co6: {en: "H2S awareness", ru: "Сероводород H2S", az: "H2S təhlükəsi"}
+  co7: {en: "Hot work", ru: "Огневые работы", az: "Odlu işlər"}
+  co8: {en: "Risk assessment", ru: "Оценка рисков", az: "Risklərin qiymətləndirilməsi"}
+  co9: {en: "Incident investigation", ru: "Расследование происшествий", az: "Hadisələrin araşdırılması"}
+  co10: {en: "Internal audit ISO 19011", ru: "Внутренний аудит ISO 19011", az: "Daxili audit ISO 19011"}
+  co11: {en: "+ 7 more", ru: "+ ещё 7", az: "+ daha 7"}
+  tr_low: {en: "On-site training and toolbox talks in English, Azerbaijani or Russian", ru: "Обучение на объекте и инструктажи на английском, азербайджанском или русском", az: "Obyektdə təlim və təlimatlar: ingilis, Azərbaycan və ya rus dilində"}
+  sp_title: {en: "HSE and QA/QC specialists", ru: "Специалисты ОТ и QA/QC", az: "SƏTƏM və QA/QC mütəxəssisləri"}
+  sp_sub: {en: "Every specialist is selected and checked by a Lead Auditor with 25+ years in Quality and HSE.", ru: "Каждого специалиста отбирает и проверяет ведущий аудитор с опытом 25+ лет.", az: "Hər mütəxəssisi 25+ illik təcrübəli aparıcı auditor seçir və yoxlayır."}
+  sp_k: {en: "vetted HSE and QA/QC professionals", ru: "проверенных специалистов ОТ и QA/QC", az: "yoxlanılmış SƏTƏM və QA/QC mütəxəssisi"}
+  ro1: {en: "HSE Manager / Lead", ru: "Руководитель службы ОТ", az: "SƏTƏM meneceri"}
+  ro2: {en: "HSE Advisor / Officer", ru: "Специалист / инженер ОТ", az: "SƏTƏM mütəxəssisi"}
+  ro3: {en: "QA/QC Inspector / Engineer", ru: "Инспектор / инженер QA/QC", az: "QA/QC müfəttişi / mühəndisi"}
+  ro4: {en: "Lead Auditor / ISO consultant", ru: "Ведущий аудитор / консультант ISO", az: "Aparıcı auditor / ISO məsləhətçisi"}
+  ro5: {en: "Safety Supervisor / PTW", ru: "Супервайзер ОТ / наряды-допуски", az: "Təhlükəsizlik nəzarətçisi / PTW"}
+  ro6: {en: "HSE Trainer", ru: "Тренер по ОТ", az: "SƏTƏM təlimçisi"}
+  fm1: {en: "Project assignment", ru: "На проект", az: "Layihəyə"}
+  fm2: {en: "Rotation", ru: "Вахта", az: "Növbə"}
+  fm3: {en: "Shutdown cover", ru: "На останов", az: "Dayanma dövrü"}
+  fm4: {en: "Long-term placement", ru: "Долгосрочно", az: "Uzunmüddətli"}
+  sp_low: {en: "Azerbaijan · the Caspian region · abroad", ru: "Азербайджан · Каспийский регион · за рубежом", az: "Azərbaycan · Xəzər regionu · xaricdə"}
+  st_title: {en: "SafeToon safety films", ru: "Мультфильмы SafeToon", az: "SafeToon təhlükəsizlik filmləri"}
+  st_sub: {en: "Short animated films for toolbox talks and inductions: a common mistake, its result, and the safe way.", ru: "Короткие анимационные фильмы для инструктажей: ошибка, последствие и безопасный способ.", az: "Təlimatlar üçün qısa animasiya filmləri: səhv, nəticə və təhlükəsiz yol."}
+  st1: {en: "Your hazards, your rules, your PPE", ru: "Ваши опасности, правила и СИЗ", az: "Sizin təhlükələr, qaydalar və FMV"}
+  st2: {en: "English · Azərbaycan · Русский", ru: "English · Azərbaycan · Русский", az: "English · Azərbaycan · Русский"}
+  st3: {en: "Equipment drawn to real standards", ru: "Оборудование по реальным стандартам", az: "Avadanlıq real standartlara uyğun"}
+  st4: {en: "New episodes every week on YouTube", ru: "Новые серии каждую неделю на YouTube", az: "Hər həftə YouTube-da yeni seriyalar"}
+  pl_title: {en: "Everything online", ru: "Всё онлайн", az: "Hər şey onlayn"}
+  pl_sub: {en: "qhseexpert.com works for you around the clock.", ru: "qhseexpert.com работает на вас круглосуточно.", az: "qhseexpert.com sizin üçün gecə-gündüz işləyir."}
+  pl1: {en: "Client portal", ru: "Кабинет клиента", az: "Müştəri portalı"}
+  pl1d: {en: "Order, track status, download reports", ru: "Заказ, статус, загрузка отчётов", az: "Sifariş, status, hesabatlar"}
+  pl2: {en: "Certificate check", ru: "Проверка сертификата", az: "Sertifikat yoxlanışı"}
+  pl2d: {en: "Any certificate number, in seconds", ru: "Любой номер за секунды", az: "İstənilən nömrə saniyələrdə"}
+  pl3: {en: "HSE jobs", ru: "Вакансии ОТ", az: "SƏTƏM vakansiyaları"}
+  pl3d: {en: "Updated several times a day", ru: "Обновляются несколько раз в день", az: "Gündə bir neçə dəfə yenilənir"}
+  pl4: {en: "News and guides", ru: "Новости и статьи", az: "Xəbərlər və bələdçilər"}
+  pl4d: {en: "Incident lessons and practical how-tos", ru: "Уроки аварий и практические советы", az: "Hadisə dərsləri və praktik tövsiyələr"}
+  wy_title: {en: "Why QHSE Expert", ru: "Почему QHSE Expert", az: "Niyə QHSE Expert"}
+  w1: {en: "25+ years on oil & gas, EPC, energy and construction projects", ru: "25+ лет на проектах нефти и газа, EPC, энергетики и строительства", az: "Neft-qaz, EPC, enerji və tikintidə 25+ il"}
+  w2: {en: "ISO 9001 and ISO 45001 Lead Auditor", ru: "Ведущий аудитор ISO 9001 и ISO 45001", az: "ISO 9001 və ISO 45001 aparıcı auditoru"}
+  w3: {en: "Client side and contractor side experience", ru: "Опыт со стороны заказчика и подрядчика", az: "Sifarişçi və podratçı tərəfi təcrübəsi"}
+  w4: {en: "Fixed price in a written proposal", ru: "Фиксированная цена в письменном предложении", az: "Yazılı təklifdə sabit qiymət"}
+  w5: {en: "Systems that pass audits and make sense on site", ru: "Системы, которые проходят аудит и понятны на объекте", az: "Auditdən keçən və obyektdə anlaşılan sistemlər"}
+  cta_t: {en: "Book a free 30-minute consultation", ru: "Бесплатная консультация 30 минут", az: "Pulsuz 30 dəqiqəlik məsləhət"}
+  cta_btn: {en: "Request a proposal", ru: "Запросить предложение", az: "Təklif istəyin"}
+youtube:
+  title: {en: "QHSE Expert — ISO templates, implementation, audits, inspections, HSE training", ru: "QHSE Expert — шаблоны ISO, внедрение, аудиты, инспекции, обучение по ОТ", az: "QHSE Expert — ISO şablonları, tətbiq, audit, yoxlama, SƏTƏM təlimi"}
+  description:
+    en: "Everything QHSE Expert offers, in two minutes:\n• ISO 9001, 14001, 45001 and QA/QC template kits — 273 documents, from $200, free PDF previews\n• ISO implementation: gap analysis, documents, training, internal audit, certification support\n• Internal, pre-certification and contractor audits; on-site inspections ordered online\n• Online HSE courses with a certificate verifiable online; on-site training\n• 50+ vetted HSE and QA/QC specialists\n• SafeToon animated safety films to order\n\n25+ years in Quality and HSE · ISO Lead Auditor · English, Azərbaycan, Русский · free 30-minute consultation.\n\nWebsite: https://qhseexpert.com\nContact: info@qhseexpert.com"
+    ru: "Все услуги QHSE Expert за две минуты:\n• Комплекты шаблонов ISO 9001, 14001, 45001 и QA/QC — 273 документа, от $200, бесплатные PDF-образцы\n• Внедрение ISO: анализ, документы, обучение, внутренний аудит, поддержка на сертификации\n• Внутренние, предсертификационные аудиты и аудиты подрядчиков; инспекции объектов с заказом онлайн\n• Онлайн-курсы по охране труда с сертификатом, проверяемым онлайн; обучение на объекте\n• 50+ проверенных специалистов ОТ и QA/QC\n• Мультфильмы SafeToon по безопасности на заказ\n\n25+ лет в качестве и охране труда · ведущий аудитор ISO · английский, азербайджанский, русский · бесплатная консультация 30 минут.\n\nСайт: https://qhseexpert.com\nСвязь: info@qhseexpert.com"
+    az: "QHSE Expert-in bütün xidmətləri iki dəqiqədə:\n• ISO 9001, 14001, 45001 və QA/QC şablon dəstləri — 273 sənəd, $200-dan, pulsuz PDF nümunələr\n• ISO tətbiqi: təhlil, sənədlər, təlim, daxili audit, sertifikasiyaya dəstək\n• Daxili, sertifikatdan əvvəl və podratçı auditləri; onlayn sifarişlə obyekt yoxlamaları\n• Onlayn yoxlanılan sertifikatla SƏTƏM kursları; obyektdə təlim\n• 50+ yoxlanılmış SƏTƏM və QA/QC mütəxəssisi\n• Sifarişlə SafeToon təhlükəsizlik filmləri\n\nKeyfiyyət və SƏTƏM-də 25+ il · ISO aparıcı auditor · ingilis, Azərbaycan, rus · pulsuz 30 dəqiqəlik məsləhət.\n\nSayt: https://qhseexpert.com\nƏlaqə: info@qhseexpert.com"
+  tags: [QHSE Expert, ISO 45001, ISO 9001, ISO 14001, HSE consultant, HSE training, HSE Baku, safety inspection, ISO templates, SafeToon]
+scenes:
+  # 1. the problem (cartoon, close camera so captions read well)
+  - name: problem
+    camera: {x: 900, zoom: 1.4}
+    actors:
+      boss: {x: 420, do: [walk 760, talk 6.0]}
+      ali: {x: 1700, do: ['@6.4 walk 1080', point]}
+    captions: [[1.2, pain1, 3.2], [3.4, pain2, 5.2], [5.4, pain3, 7.0], [7.4, answer]]
+    tail: 1.4
+  # 2. brand + KPIs
+  - type: mg
+    dur: 8
+    els:
+      - {el: brand, at: 0.1, c: [960, 260], fs: 118}
+      - {el: text, at: 0.8, s: tagline, xy: [960, 410], fs: 40, c: '#9AA8BC', align: c, bold: false}
+      - el: kpis
+        at: 1.4
+        box: [110, 520, 1700, 300]
+        size: 80
+        items:
+          - {v: 25, suf: '+', label: k_years, icon: star}
+          - {v: 273, label: k_docs, icon: doc}
+          - {v: 17, label: k_courses, icon: cap}
+          - {v: 50, suf: '+', label: k_spec, icon: people}
+          - {v: 7, label: k_svc, icon: check}
+          - {v: 3, label: k_lang, icon: globe}
+  # 3. services overview
+  - type: mg
+    dur: 9.5
+    num: '01'
+    title: s_title
+    sub: s_sub
+    els:
+      - el: grid
+        at: 0.7
+        box: [110, 300, 1700, 700]
+        cols: 4
+        items:
+          - {icon: doc, t: sv1, d: sv1d, n: '01'}
+          - {icon: gear, t: sv2, d: sv2d, n: '02'}
+          - {icon: audit, t: sv3, d: sv3d, n: '03'}
+          - {icon: search, t: sv4, d: sv4d, n: '04'}
+          - {icon: cap, t: sv5, d: sv5d, n: '05'}
+          - {icon: people, t: sv6, d: sv6d, n: '06'}
+          - {icon: film, t: sv7, d: sv7d, n: '07'}
+  # 4. document library: donut + types
+  - type: mg
+    dur: 9.5
+    num: '02'
+    title: lib_title
+    sub: lib_sub
+    els:
+      - el: donut
+        at: 0.6
+        c: [400, 640]
+        r: 190
+        th: 50
+        csize: 96
+        clabel: docs_total
+        legend: [660, 520]
+        vx: 360
+        items:
+          - {v: 129, label: HSE, c: '#FF5B1F'}
+          - {v: 105, label: QMS, c: '#3D8BFF'}
+          - {v: 39, label: QA/QC, c: '#22B38F'}
+      - el: bars
+        at: 1.2
+        box: [1130, 360, 680, 600]
+        lw: 300
+        fs: 28
+        title: by_type
+        items:
+          - {label: ty_form, v: 61}
+          - {label: ty_proc, v: 41}
+          - {label: ty_reg, v: 41}
+          - {label: ty_pol, v: 31}
+          - {label: ty_chk, v: 29}
+          - {label: ty_wi, v: 24}
+          - {label: ty_jd, v: 22}
+          - {label: ty_itp, v: 14}
+          - {label: ty_ptw, v: 7}
+          - {label: ty_man, v: 3}
+  # 5. prices
+  - type: mg
+    dur: 10.5
+    num: '03'
+    title: pr_title
+    sub: pr_sub
+    lower: [[4.2, pr_low]]
+    els:
+      - el: prices
+        at: 0.7
+        box: [110, 330, 1700, 580]
+        items:
+          - {name: p_basic, old: '$500', price: '$200', unit: per_std, items: [b1, b2, b3]}
+          - {name: p_pro, old: '$1,200', price: '$900', unit: per_std, hot: true, tag: hot, items: [pp1, pp2, pp3]}
+          - {name: p_bundle, old: '$900', price: '$300', unit: bundle_u, items: [bb1, bb2, bb3]}
+          - {name: p_impl, price: on_req, unit: turnkey, items: [ii1, ii2, ii3]}
+  # 6. implementation roadmap
+  - type: mg
+    dur: 10
+    num: '04'
+    title: im_title
+    sub: im_sub
+    accent: '#3D8BFF'
+    els:
+      - el: road
+        at: 0.7
+        box: [110, 360, 1700, 170]
+        dt: 0.45
+        items:
+          - {t: r1, d: r1d, c: '#FF5B1F'}
+          - {t: r2, d: r2d, c: '#F27A2E'}
+          - {t: r3, d: r3d, c: '#E39A3B'}
+          - {t: r4, d: r4d, c: '#3D8BFF'}
+          - {t: r5, d: r5d, c: '#22B38F'}
+      - el: chips
+        at: 4.2
+        xy: [110, 820]
+        c: '#3D8BFF'
+        items: ['ISO 9001', 'ISO 14001', 'ISO 45001', c_ims, c_tender, c_qaqc]
+  # 7. audits & inspections
+  - type: mg
+    dur: 11
+    num: '05'
+    title: in_title
+    sub: in_sub
+    accent: '#22B38F'
+    els:
+      - el: flow
+        at: 0.6
+        x: 220
+        y: 470
+        w: 1480
+        tw: 320
+        c: '#22B38F'
+        items:
+          - {icon: pen, t: f1, d: f1d}
+          - {icon: money, t: f2, d: f2d}
+          - {icon: audit, t: f3, d: f3d}
+          - {icon: camera, t: f4, d: f4d}
+          - {icon: portal, t: f5, d: f5d}
+      - el: chips
+        at: 4.6
+        xy: [110, 900]
+        c: '#22B38F'
+        fs: 28
+        items: [a1, a2, a3, a4, a5]
+  # 8. training
+  - type: mg
+    dur: 11
+    num: '06'
+    title: tr_title
+    sub: tr_sub
+    accent: '#F5B83D'
+    lower: [[6.8, tr_low]]
+    els:
+      - el: flow
+        at: 0.6
+        x: 200
+        y: 430
+        w: 1060
+        tw: 300
+        c: '#F5B83D'
+        items:
+          - {icon: doc, t: t1, d: t1d}
+          - {icon: clock, t: t2, d: t2d}
+          - {icon: search, t: t3, d: t3d}
+          - {icon: shield, t: t4, d: t4d}
+      - {el: ring, at: 1.6, c: [1600, 440], r: 120, v: 80, label: pass, color: '#22B38F'}
+      - el: chips
+        at: 3.4
+        xy: [110, 800]
+        c: '#F5B83D'
+        fs: 27
+        dt: 0.07
+        items: [co1, co2, co3, co4, co5, co6, co7, co8, co9, co10, co11]
+  # 9. specialists
+  - type: mg
+    dur: 10
+    num: '07'
+    title: sp_title
+    sub: sp_sub
+    accent: '#8B6CF0'
+    lower: [[5.6, sp_low]]
+    els:
+      - el: kpis
+        at: 0.5
+        box: [110, 310, 440, 420]
+        size: 150
+        lsize: 32
+        items:
+          - {v: 50, suf: '+', label: sp_k, icon: people, c: '#8B6CF0'}
+      - el: grid
+        at: 0.9
+        box: [600, 310, 1210, 420]
+        cols: 3
+        stagger: 0.14
+        center: false
+        items:
+          - {icon: shield, t: ro1, c: '#8B6CF0'}
+          - {icon: helmet, t: ro2, c: '#8B6CF0'}
+          - {icon: search, t: ro3, c: '#8B6CF0'}
+          - {icon: audit, t: ro4, c: '#8B6CF0'}
+          - {icon: pen, t: ro5, c: '#8B6CF0'}
+          - {icon: cap, t: ro6, c: '#8B6CF0'}
+      - el: chips
+        at: 3.2
+        xy: [110, 820]
+        c: '#8B6CF0'
+        items: [fm1, fm2, fm3, fm4]
+  # 10. SafeToon
+  - type: mg
+    dur: 9
+    num: '08'
+    title: st_title
+    sub: st_sub
+    els:
+      - {el: thumb, at: 0.6, img: safetoon, box: [1010, 330, 800, 450]}
+      - el: checks
+        at: 1.0
+        xy: [110, 390]
+        fs: 36
+        dy: 104
+        items: [st1, st2, st3, st4]
+  # 11. platform
+  - type: mg
+    dur: 8.5
+    num: '09'
+    title: pl_title
+    sub: pl_sub
+    accent: '#3D8BFF'
+    els:
+      - el: grid
+        at: 0.6
+        box: [110, 330, 1700, 560]
+        cols: 4
+        items:
+          - {icon: portal, t: pl1, d: pl1d, c: '#3D8BFF'}
+          - {icon: shield, t: pl2, d: pl2d, c: '#22B38F'}
+          - {icon: people, t: pl3, d: pl3d, c: '#FF5B1F'}
+          - {icon: chart, t: pl4, d: pl4d, c: '#F5B83D'}
+  # 12. why us
+  - type: mg
+    dur: 9
+    title: wy_title
+    els:
+      - el: checks
+        at: 0.5
+        xy: [110, 330]
+        fs: 44
+        dy: 128
+        dt: 0.3
+        items: [w1, w2, w3, w4, w5]
+      - {el: person, at: 1.2, who: ali, x: 1690, f: -1, g: thumbs, mood: joy}
+  # 13. call to action
+  - type: mg
+    dur: 9
+    els:
+      - {el: brand, at: 0.1, c: [960, 190], fs: 96}
+      - {el: text, at: 0.6, s: cta_t, xy: [960, 340], fs: 52, align: c}
+      - {el: cta, at: 1.0, c: [960, 640]}
+      - {el: person, at: 1.6, who: ali, x: 190, f: 1, g: point}
+      - {el: person, at: 1.8, who: leyla, x: 1730, f: -1, g: point}
